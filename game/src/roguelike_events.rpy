@@ -117,9 +117,17 @@ screen s_result_screen():
     if rogue: # also shown after story battles (src/battle_rewards.rpy), which have no shop
         use s_shop_coin()
 
+# Over this many pilots on a side (BATTLE or RESERVE), the cards don't show the names: 16 fit in 6 rows of 3.
+define RESULT_NAMED_CARDS = 12
+define RESULT_CARD_HEIGHT = 240 # 4 rows of named cards fit
+define RESULT_CARD_HEIGHT_NAMELESS = 175 # 6 rows
+define RESULT_FACE_HEIGHT_NAMELESS = 80 # instead of 100, so the ship rooms' cards (3 lines under the face) fit in 175
+
 screen s_result_screen_mini(battle=True, state=None, original=None, original_xp=None):
     layer 'master'
     default team_length = len(TEAM) # so we dont display any new recruit in this screen
+    $ side_pilots = [pilot for pilot in TEAM[:team_length] if pilot.deployed == battle]
+    $ named = len(side_pilots) <= RESULT_NAMED_CARDS
     frame:
         style 'empty'
         if battle:
@@ -129,27 +137,16 @@ screen s_result_screen_mini(battle=True, state=None, original=None, original_xp=
         xysize(0.5,1.0)
         if not battle:
             xpos 0.5
-        if battle:
-            text _("BATTLE") color g.colors['magenta'] font 'Lithops-Regular.otf'  xalign 0.5 ypos 50 size 200
-        else:
-            text _("RESERVE") color g.colors['bluesky'] font 'Lithops-Regular.otf' xalign 0.5 ypos 50 size 200
 
         if state < 4:
             button:
                 # add "#fff"
                 action IncrementScreenVariable('state', 1), Return()
         fixed:
-            ysize 0.9
-            yalign 1.0
-
             vpgrid:
                 align (0.5, 0.5)
                 cols 3
-                for i, pilot in enumerate(TEAM):
-                    if i >= team_length:
-                        break
-                    if pilot.deployed!=battle:
-                        continue
+                for pilot in side_pilots:
                     button at t_interactive:
                         sensitive pilot.health
                         if state>=2:
@@ -157,14 +154,15 @@ screen s_result_screen_mini(battle=True, state=None, original=None, original_xp=
                             action Function(renpy.call_in_new_context, 'l_character_info', pilot)
                         else:
                             action IncrementScreenVariable('state', 1), Return()
-                        xysize 300,240
+                        xysize (300, RESULT_CARD_HEIGHT if named else RESULT_CARD_HEIGHT_NAMELESS)
                         vbox:
-                    
-                            text pilot.name.upper() style 'style_big_white_text'
+                            if named:
+                                text pilot.name.upper() style 'style_big_white_text'
+                            $ face_height = 100 if named else RESULT_FACE_HEIGHT_NAMELESS
                             fixed: # face
-                                xysize 280,100
-                                add pilot.img_side_eyes():
-                                    xysize 280,100
+                                xysize 280, face_height
+                                add (pilot.img_side_eyes() if named else pilot.img_side_eyes(280 / face_height)):
+                                    xysize 280, face_height
                                     if pilot.health == 1:
                                         at t_low_health
                                 hbox:
@@ -213,9 +211,9 @@ screen s_result_screen_mini(battle=True, state=None, original=None, original_xp=
                                 else:
                                     vbox:
                                         if pilot in original and original[pilot] == pilot.health:
-                                            text _("STAMINA: [original[pilot]]/[pilot.max_health]") xalign 0.0 style 'style_big_white_text'
+                                            text _("HP: [original[pilot]]/[pilot.max_health]") xalign 0.0 style 'style_big_white_text'
                                         else:
-                                            text _("STAMINA: [pilot.health]/[pilot.max_health]") xalign 0.0 style 'style_big_white_text' color '#ffa'
+                                            text _("HP: [pilot.health]/[pilot.max_health]") xalign 0.0 style 'style_big_white_text' color '#ffa'
 
                                             if state>=1:
                                                 $ rest_gain = pilot.rest_gain() # Red loyalty and the Rest skill add to it
@@ -272,7 +270,7 @@ screen s_recruit(recruitable_pilots):
                                 ypos 5
                                 xysize(300,140)
                                 vbox:
-                                    text _("STAMINA: [pilot.health]/[pilot.max_health]") xalign 0.0 style 'style_big_white_text' color g.colors['green']
+                                    text _("HP: [pilot.health]/[pilot.max_health]") xalign 0.0 style 'style_big_white_text' color g.colors['green']
                                     text _("EXP: [pilot.xp]") xalign 0.0 style 'style_big_white_text' color g.colors['green']
                     button:
                         if show_debug_menu:

@@ -1,3 +1,7 @@
+"""
+This is specifically to handle the small infobox with the stats
+"""
+
 define INFOBOX_WIDTH = 450
 define INFOBOX_HEIGHT = 210
 
@@ -43,15 +47,9 @@ screen s_infobox():
                                         if pilot is not None:
                                             vbox:
                                                 use s_battlefield_pilot(pilot, index, robot=piece)
-                                # elif piece.color == 1-chess.player and type(piece) == Robot_Piece:
-                                #     use s_battlefield_nopilot("")
-                                # else:
-                                #     use s_battlefield_nopilot(_("e m p t y"))
-
                             
                                 if piece.fen == 'i':
                                     pass
-                                    # use s_battlefield_nopilot("-")
                                 else:
                                     vbox:
                                         ypos 720
@@ -77,44 +75,45 @@ screen s_battlefield_nopilot(text_var, scale=1):
 screen s_battlefield_pilot(pilot, index, scale=1, robot=None):
     button:
         xsize INFOBOX_WIDTH
-        ypos 200
+        ypos 200 + index*130
         xpos -15
         vbox: # NAME ETC
             xfill True
             spacing 0
-            hbox: # SKILLS
-                ysize 64
-                xalign 1.0
-                spacing 5
-                $ i = 0
-                
-                if 'preparation' in g.state:
-                    for skill in pilot.can_drive:
-                        if pilot.can_drive[skill] == 'p' and 'promote_q' in pilot.skills['once']:
+            if robot is None or len(robot.pilots) < 2: # no skills line when co-driven
+                hbox: # SKILLS
+                    ysize 64
+                    xalign 1.0
+                    spacing 5
+                    $ i = 0
+                    
+                    if 'preparation' in g.state:
+                        for skill in pilot.can_drive:
+                            if pilot.can_drive[skill] == 'p' and 'promote_q' in pilot.skills['once']:
+                                add 'skill promote_q' xysize(64,64) nearest True
+                            else:
+                                add 'skill drive_[pilot.can_drive[skill]]' xysize(64,64) nearest True
+
+                    if 'battle' in g.state and robot and robot.fen == 'p':
+                        if 'promote_q' in pilot.skills['once']:
                             add 'skill promote_q' xysize(64,64) nearest True
                         else:
-                            add 'skill drive_[pilot.can_drive[skill]]' xysize(64,64) nearest True
-
-                if 'battle' in g.state and robot and robot.fen == 'p':
-                    if 'promote_q' in pilot.skills['once']:
-                        add 'skill promote_q' xysize(64,64) nearest True
-                    else:
-                        add 'skill drive_p' xysize(64,64) nearest True
+                            add 'skill drive_p' xysize(64,64) nearest True
 
 
-                if pilot.skills['setup']:
-                    for skill in pilot.skills['setup']:
-                        if len(SKILLLIST[skill].args) == 0 or robot is None or robot.fen in SKILLLIST[skill].args:
-                            $ i += 1
-                            if renpy.can_show('skill '+skill):
-                                add 'skill [skill]' xysize(64,64) nearest True
-                            else:
-                                add "#0f0" xysize(64,64)
+                    if pilot.skills['setup']:
+                        for skill in pilot.skills['setup']:
+                            if len(SKILLLIST[skill].args) == 0 or robot is None or robot.fen in SKILLLIST[skill].args:
+                                $ i += 1
+                                if renpy.can_show('skill '+skill):
+                                    add 'skill [skill]' xysize(64,64) nearest True
+                                else:
+                                    add "#0f0" xysize(64,64)
                         
             hbox: # HP EXP
                 ysize 80
                 xpos 70
-                text _("sta") style "style_info_field"
+                text _("hp") style "style_info_field"
                 fixed:
                     ypos 5
                     xysize(140,70)
@@ -173,7 +172,9 @@ screen s_battlefield_pilot(pilot, index, scale=1, robot=None):
 
 screen s_battlefield_robot(piece, scale=1):
     use s_info_field_layout(scale):
-    
+        if queen_affinity_too_low(piece): # two co-drivers with the skills, not the affinity (src/queen_co_drive.rpy)
+            text _("Not high enough affinity") style 'style_3d_txt' size 28 color "#ff4040" layout "nobreak" xalign 0.5 yanchor 1.0 ypos -8
+
         button:
             xysize (1.0,1.0)
             xpos -15
@@ -181,16 +182,6 @@ screen s_battlefield_robot(piece, scale=1):
             if chess.state == 'selecting':
                 action Function(renpy.call_in_new_context,'l_tutorial_piece', piece)
                 at t_interactive
-                
-            if show_debug_menu: # display _pilot
-                hbox:
-                    yoffset -40
-                    xalign 1.0
-                    text "_pilot: ("
-                    for i in range(2):
-                        if i < len(piece._pilot):
-                            text f"{piece._pilot[i]}"
-                    text ")"
             vbox:
                 hbox: # NAME
                     xpos INFOBOX_WIDTH//10

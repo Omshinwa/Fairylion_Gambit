@@ -1,6 +1,6 @@
 # PILOTS LIST
 # The PILOTS button of the world map (s_map_select in maps/s_map_select.rpy) opens this list:
-# PILOTS tab: one row per pilot in TEAM with a summary (stamina, EXP, loyalty). Click a row to open their
+# PILOTS tab: one row per pilot in TEAM with a summary (HP, EXP, loyalty). Click a row to open their
 # profile (s_character_info in src/PILOT_screen.rpy); closing the profile brings the list back.
 # RELATIONSHIPS tab: the affinity table of the whole TEAM (s_relationships_table in src/affinity.rpy).
 # The pairs who can talk show TALK in the table: click it to play the talk (src/talks.rpy).
@@ -95,7 +95,7 @@ screen s_pilot_list_row(pilot):
                 xysize (280, 100)
                 yalign 0.5
                 text pilot.name.upper() style 'style_big_white_text' yalign 0.5
-            fixed: # STAMINA, hearts like the STATS tab
+            fixed: # HP, hearts like the STATS tab
                 xysize (250, 100)
                 yalign 0.5
                 hbox:

@@ -75,6 +75,16 @@ screen s_character_info(pilot):
 
         add pilot.img_side_eyes() align (1.0,1.0) xysize (450, 150)
 
+        # how the face looks in the say screen when the pilot talks from inside a robot (screens.rpy)
+        $ preview_robot = get(pilot) if chess else None
+        if preview_robot and preview_robot.fen == 'i': # on foot: no cockpit
+            $ preview_robot = None
+        fixed:
+            xysize (400, 400)
+            xpos 520
+            yalign 1.0
+            use s_pilot_side_img_in_cockpit(None, pilot, preview_robot)
+
 
 # TABS: same width each and filling the parent, so they don't move when the content below changes.
 # Each tab sets the screen variable 'tab' of the screen using this one (s_character_info, s_pilot_list).
@@ -92,7 +102,7 @@ screen s_tab_bar(tabs): # tabs: [(tab_id, name), ...]
                 action SetScreenVariable('tab', tab_id)
                 text tab_name style 'style_purple_text' font "Venus+Plomb.otf" size 36 kerning 4 align (0.5, 0.5)
 
-# A PILOT'S ICON, as in the deployment's reserve: their face and their STAMINA (or EXP stars, with Pilot.sort_method).
+# A PILOT'S ICON, as in the deployment's reserve: their face and their HP (or EXP stars, with Pilot.sort_method).
 # Fills its parent (a 100x100 drag in the deployment, src/CHESS/s_preparation.rpy, and in the ship, src/ship.rpy).
 #   picked: the yellow tint of the pilot the player picked.   greyed: the grey tint of a pilot that can't be picked.
 screen s_pilot_icon(pilot, picked=False, greyed=False):
@@ -153,7 +163,7 @@ screen s_pilot_tab_stats(pilot):
         grid 2 stat_rows:
             yspacing -20
             xspacing 80
-            text _("STAMINA:") style 'style_3d_big_txt' align 1.0,0.5
+            text _("HEALTH:") style 'style_3d_big_txt' align 1.0,0.5
             hbox: #HEARTS
                 xsize 200
                 for heart in pilot._heart_display():

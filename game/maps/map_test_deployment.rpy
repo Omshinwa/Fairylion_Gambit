@@ -9,7 +9,7 @@ label l_test_story_deployment:
     scene
     scene onlayer screens
     $ rogue = False # story mode
-    $ g.progress = 101 # after map 1-0
+    $ g.progress = 102 # after map 1-1
     $ TEAM = [lelouch, kallen, kaworu, nunnally]
     $ affinity_reset()
     $ AFFINITY[('kallen', 'kaworu')] = QUEEN_CO_DRIVE_AFFINITY
@@ -37,7 +37,7 @@ label l_test_ship_rewards:
     scene
     scene onlayer screens
     $ rogue = False # story mode
-    $ g.progress = 101 # after map 1-0
+    $ g.progress = 102 # after map 1-1
     $ TEAM = [lelouch, kallen, kaworu, nunnally, cc, china, oghi, stanley, abel, suzaku]
     $ affinity_reset()
     $ ship_unlocked = True
@@ -50,7 +50,7 @@ label l_test_ship_rewards:
         rewards_seats = set()
         rewards_pending = True # l_map_select shows the day's rewards
         kallen.health = 2
-        for pilot in (kaworu, nunnally, cc, china, oghi, stanley, abel, suzaku): # stamina to recover, to see each room's rest
+        for pilot in (kaworu, nunnally, cc, china, oghi, stanley, abel, suzaku): # HP to recover, to see each room's rest
             pilot.health = 1
         stanley.xp = 5 # the classroom's teacher gives them to abel
         stanley.skills['can_learn'] = [] # MAX: nothing left to learn (a test shortcut: the skills aren't really learned)
@@ -77,4 +77,46 @@ label l_test_ship_rewards:
                 robot_add_upgrade(robot, 'tech')
     $ game = Game('l_map_1_test')
     "TEST: a won day. Next, the rewards screen: the RESERVE column shows who rested, and in which room of the ship."
+    jump l_map_select
+
+# TEST: the rewards screen with 16 pilots on each side, no card may spill out of the screen. Over 12 pilots on a side,
+# the cards don't show the names (RESULT_NAMED_CARDS in src/roguelike_events.rpy). Like l_test_ship_rewards, with
+# 16 pilots who fought (kallen made the checkmate) and 16 who rested: 7 in the ship's rooms, the others normally.
+# Start it from the console with:  jump l_test_rewards_16_16
+label l_test_rewards_16_16:
+    scene
+    scene onlayer screens
+    $ rogue = False # story mode
+    $ g.progress = 102 # after map 1-1
+    $ affinity_reset()
+    $ ship_unlocked = True
+    python:
+        TEAM = [lelouch, kallen, jagen, vv, kaguya, penny] + [GenericPilot() for i in range(10)] # they fought
+        TEAM += [kaworu, nunnally, cc, china, oghi, stanley, abel, suzaku] + [GenericPilot() for i in range(8)]
+        for i, pilot in enumerate(TEAM):
+            pilot.deployed = i < 16
+            if not pilot.deployed:
+                pilot.health = 1 # HP to recover
+        rewards_checkmate = [kallen]
+        rewards_seats = set()
+        rewards_pending = True # l_map_select shows the day's rewards
+        stanley.xp = 5 # the classroom's teacher gives them to abel
+        stanley.skills['can_learn'] = [] # MAX (a test shortcut, see l_test_ship_rewards)
+        SHIP_RESEARCHED = set(SHIP_ROOM_KINDS)
+        SHIP_ROOMS = {}
+        for kind in SHIP_ROOM_KINDS:
+            SHIP_ROOMS[kind] = ShipRoom(kind)
+        SHIP_ROOMS['rest'].size = 2
+        ship_assign(kaworu, SHIP_ROOMS['training'])
+        ship_assign(cc, SHIP_ROOMS['rest'])
+        ship_assign(china, SHIP_ROOMS['rest'])
+        ship_assign(nunnally, SHIP_ROOMS['gravity'])
+        ship_assign(oghi, SHIP_ROOMS['healing'])
+        ship_assign(stanley, SHIP_ROOMS['classroom'])
+        ship_assign(abel, SHIP_ROOMS['classroom'])
+        story_battles = Roguelike()
+        story_battles.round = 1
+        ROBOTS = [story_new_robot(fen) for fen in STORY_START_ROBOTS]
+    $ game = Game('l_map_1_test')
+    "TEST: 16 pilots fought, 16 rested. Next, the rewards screen: every card fits on the screen."
     jump l_map_select

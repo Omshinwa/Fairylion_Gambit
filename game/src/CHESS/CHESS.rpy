@@ -145,7 +145,10 @@ init python:
                 move.data = target
                 self._remove_piece(target)
                 new_piece = self.PieceClass(target.fen, color=2, pilot=piece._pilot[0], pos=move.to, engine=self)
-                new_piece.check_for_pilot()
+                # setup_piece already gave it the pilot's color if they drive it, except a PAWN's (it keeps its fen).
+                # Not check_for_pilot(): it moves the piece between lists, and it isn't in one before the drop.
+                if new_piece.color == 2 and new_piece.driven_fen():
+                    new_piece.color = new_piece._pilot[0].color
                 self.drop(new_piece)
             else:  # ENTER ALLY
                 target.add_pilot(piece._pilot[0])
@@ -186,7 +189,7 @@ init python:
 
         # we only add it in the case where 'promote_q' is in the skills
         def should_add_queen_to_promotions(self, piece):
-            if piece.pilots and 'promote_q' in piece._pilot[0].skills['once']:
+            if piece.pilot and 'promote_q' in piece.pilot.skills['once']: # the driver's skill only
                 return True
             return False
 

@@ -15,7 +15,7 @@
 default story_battles = None # the generator of the random battles, a Roguelike (src/roguelike.rpy)
 define STORY_START_ROBOTS = ['k', 'r', 'p'] # the robots the player gets when the random battles start
 define STORY_BATTLE_LABEL = 'l_story_battle'
-define STORY_RANDOM_FROM = 101 # g.progress of the first random battle: the written maps end there
+define STORY_RANDOM_FROM = 102 # g.progress of the first random battle: the written maps end there (map 1-2 would make it 103)
 define STORY_MONEY_PER_WIN = 7 # money of a won random battle, like the roguelite on normal (l_map_rogue_Win)
 
 init python:

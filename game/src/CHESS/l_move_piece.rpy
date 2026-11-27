@@ -140,13 +140,13 @@ label l_move_piece(list_of_moves, anim_time=None):
             $ i += 1
 
     $ chess.make_move(move, False)
-    $ f_create_animation_move(piece, chess.POS_TO_SXY(move.fr, piece.alignement()), chess.POS_TO_SXY(move.to, piece.alignement()), anim_time)
+    $ f_create_animation_move(piece, chess.POS_TO_SXY(move.fr, piece.alignement()), chess.POS_TO_SXY(move.to, piece.alignement()), anim_time, move=move)
     $ del anim_time, piece
     return
 
 init python:
     # Play a move animation, it has to finish at the end
-    def f_create_animation_move(piece, fr, to, time, capture=None, *, mute=False):
+    def f_create_animation_move(piece, fr, to, time, capture=None, *, mute=False, move=None): # move: for its sound. Not the store's move (Ren'Py's move transition until a l_move_piece sets it)
         chess.ui['animation_move'] = DotDict(piece=piece, fr=fr, to=to, time=time, capture=capture)
         if (not mute):
             f_play_move_piece_sound(piece, move)
