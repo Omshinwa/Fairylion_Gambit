@@ -5,14 +5,14 @@ What's left to do. `SPECS.md` (in this folder) has the full design of the game: 
 ## Story
 
 - Code the next 2 maps, each with a scripted fight (see Story in `SPECS.md`):
-  1. The two of them encounter kaworu, a friend of kallen. Then they fight some enemies, and kaworu takes part in a Pawn.
+  1. Done (draft): `maps/map_1_1.rpy`. The two of them encounter kaworu, a friend of kallen. Then they fight some enemies, and kaworu takes part in a Pawn.
   2. lelouch tells them they need to go to rendezvous point A to retrieve someone before they can go to the Prince (it's on the way anyway). He doesn't tell kallen who: it's nunnally, a scientist and a mercenary. After meeting them, they fight.
 - Write all the scenes for those maps. Design the maps and win conditions, and tweak or change the AI if needed.
-- After those 2 maps, the ship becomes available and the random battles start: move `STORY_RANDOM_FROM` (`src/story_battles.rpy`).
+- After those 2 maps, the ship becomes available and the random battles start: `STORY_RANDOM_FROM` (`src/story_battles.rpy`) is 102 for now (right after map 1-1). Make it 103 once map 1-2 is written.
 
 ## Characters
 
-- Add the scientist and the mercenary: new characters to invent. A quick draft is enough.
+- Add the scientist and the mercenary: new characters to invent. A quick draft is enough. Done (draft): `scientist` and `mercenary` in `PILOTS.csv`, see Characters in `SPECS.md`. Their portraits are placeholders.
 - Write a dummy social dialogue for every pair of characters the player has after those 2 maps (lelouch, kallen, kaworu, nunnally, the scientist and the mercenary).
 - suzaku's talk with lelouch. It must set the flag: `$ done_flag['oncePerRun'].add('suzaku_trusts_lelouch')`.
 - nunnally's scripted mission, to learn to drive a Ghost with cc, or a Cannon with china:

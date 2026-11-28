@@ -80,7 +80,7 @@ screen s_battlefield_pilot(pilot, index, scale=1, robot=None):
         vbox: # NAME ETC
             xfill True
             spacing 0
-            if index == 0:
+            if robot is None or len(robot.pilots) < 2: # no skills line when co-driven
                 hbox: # SKILLS
                     ysize 64
                     xalign 1.0
@@ -101,19 +101,19 @@ screen s_battlefield_pilot(pilot, index, scale=1, robot=None):
                             add 'skill drive_p' xysize(64,64) nearest True
 
 
-                if pilot.skills['setup']:
-                    for skill in pilot.skills['setup']:
-                        if len(SKILLLIST[skill].args) == 0 or robot is None or robot.fen in SKILLLIST[skill].args:
-                            $ i += 1
-                            if renpy.can_show('skill '+skill):
-                                add 'skill [skill]' xysize(64,64) nearest True
-                            else:
-                                add "#0f0" xysize(64,64)
+                    if pilot.skills['setup']:
+                        for skill in pilot.skills['setup']:
+                            if len(SKILLLIST[skill].args) == 0 or robot is None or robot.fen in SKILLLIST[skill].args:
+                                $ i += 1
+                                if renpy.can_show('skill '+skill):
+                                    add 'skill [skill]' xysize(64,64) nearest True
+                                else:
+                                    add "#0f0" xysize(64,64)
                         
             hbox: # HP EXP
                 ysize 80
                 xpos 70
-                text _("sta") style "style_info_field"
+                text _("hp") style "style_info_field"
                 fixed:
                     ypos 5
                     xysize(140,70)
@@ -172,7 +172,9 @@ screen s_battlefield_pilot(pilot, index, scale=1, robot=None):
 
 screen s_battlefield_robot(piece, scale=1):
     use s_info_field_layout(scale):
-    
+        if queen_affinity_too_low(piece): # two co-drivers with the skills, not the affinity (src/queen_co_drive.rpy)
+            text _("Not high enough affinity") style 'style_3d_txt' size 28 color "#ff4040" layout "nobreak" xalign 0.5 yanchor 1.0 ypos -8
+
         button:
             xysize (1.0,1.0)
             xpos -15

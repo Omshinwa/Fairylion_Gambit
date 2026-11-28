@@ -64,15 +64,17 @@ Each character has a story that can change their gameplay: unique rules that aff
 - `cc`: can teach nunnally to drive the Ghost.
 - `china`: can teach nunnally to drive the Cannon.
 - The scientist and the mercenary: new characters for you to invent. A quick draft is enough; I'll probably change them later.
+  - `scientist` (Alambic, draft): a Middle Kingdom engineer. Lelouch has paid for her research for years: she keeps his CHESSMEN running, and nunnally helps her in the lab. Curious and talkative, she treats every battle as an experiment. 2 HP, drives the PAWN and the BISHOP, can learn the KNIGHT and the QUEEN. Placeholder portrait (`images/char/scientist.webp`).
+  - `mercenary` (Sansou, "sans sou", draft): a veteran who left the United Nations army and fights for whoever pays. Lelouch hired them to guard nunnally and the scientist at rendezvous point A. Laid-back and always joking about money, but keeps their word once paid. 4 HP, drives the PAWN, KNIGHT and ROOK. Like vv, they have the Mercenary skill: 2 coins every battle they fight, until they learn the discounts. Placeholder portrait (`images/char/mercenary.webp`).
 
 
 # Gameplay
 
 ## World map
 
-Between fights there is a world map where the player can see the stamina of each character and every CHESSMAN they possess. They click on the next dot for the next scripted fight. Social discussions and the affinity tab are also on the world map (see Trust and affinity). The full world map unlocks after `map_1_1`, my last written map.
+Between fights there is a world map where the player can see the HP of each character and every CHESSMAN they possess. They click on the next dot for the next scripted fight. Social discussions and the affinity tab are also on the world map (see Trust and affinity). The full world map unlocks after `map_1_1`, my last written map.
 
-Done so far: a PILOTS button on the map opens a list with two tabs. PILOTS: one row per pilot in TEAM (stamina hearts in loyalty colors, EXP, "can learn a skill", loyalty emoji); clicking a row opens their profile, where they can learn skills. RELATIONSHIPS: the affinity table of the whole TEAM (`s_relationships_table` in `src/affinity.rpy`). CHESSMEN (story mode): one row per robot the player owns (`ROBOTS`), with its class and upgrades. See `src/pilot_list.rpy`. Once the random battles start, the United Nations' country on the map opens their shop (see Robots), with the player's money under it.
+Done so far: a PILOTS button on the map opens a list with two tabs. PILOTS: one row per pilot in TEAM (HP hearts in loyalty colors, EXP, "can learn a skill", loyalty emoji); clicking a row opens their profile, where they can learn skills. RELATIONSHIPS: the affinity table of the whole TEAM (`s_relationships_table` in `src/affinity.rpy`). CHESSMEN (story mode): one row per robot the player owns (`ROBOTS`), with its class and upgrades. See `src/pilot_list.rpy`. Once the random battles start, the United Nations' country on the map opens their shop (see Robots), with the player's money under it.
 
 The world map also has a PREPARATION menu, similar to the pilot and robot stats screen. There, the player builds their tactic card deck (if they have any cards) and their team presets: many slots, each a 2x8 (or 2x6) grid where they place robots and pilots, so they don't have to place every piece by hand before each battle.
 
@@ -106,13 +108,13 @@ Rooms are places in the ship where the player puts pilots to spend a day. Pilots
 
 - Heavy gravity room: +2 XP, but they don't rest.
 - Training room: +1 XP, and they also rest.
-- Rest room: +2 stamina instead of +1. If it's big enough for 2 pilots and 2 pilots are in it, they take a break together (sometimes show a small dialogue of the two sharing a coffee).
-- Healing tank: restores all stamina, but costs a lot to build.
+- Rest room: +2 HP instead of +1. If it's big enough for 2 pilots and 2 pilots are in it, they take a break together (sometimes show a small dialogue of the two sharing a coffee).
+- Healing tank: restores all HP, but costs a lot to build.
 - Radar room: the player can preview the enemy composition of the next fight from the world map. It works by itself once built, with no pilot needed.
 - Classroom: must be 2 pilots. One pilot must have learned all their skills: they become the teacher and transfer all their XP to the second pilot, the student for that day.
 
 Done so far (parts 1 and 2, `src/ship.rpy`): a SHIP button on the world map, and one under START in the story-mode deployment, shown when `ship_unlocked` is True (set when the random battles start, see Random battles). The deployment picks who fights; the ship, opened from there, shows only the pilots who don't fight and lets the player put them in rooms. The ship screen is a placeholder: 6 empty spaces in a grid (`SHIP_HULL_SPACES`), a RESEARCH row and the rest space with every pilot who isn't in a room and doesn't fight today. Five rooms: training, rest, heavy gravity, healing tank and classroom. Each one is researched (2 TECH), then built (2 TECH), then extended once to 2 seats (2 TECH, `SHIP_ROOM_MAX_SIZE`). The healing tank costs more: 4 to research, 6 to build or extend (`SHIP_ROOM_COST`). The classroom is built with its 2 seats (`SHIP_ROOM_START_SIZE`). An extended room is closed until the next day and its pilots go back to the rest space. Pilots are moved like in the deployment: drag one onto a room (or back onto the rest space), or click it, then click the room; the rooms it can go to light up. Anyone can go in a room, Lelouch too (then he doesn't fight that day). The pilots in the ship use the same icon as the deployment's reserve (`s_pilot_icon` in `src/PILOT_screen.rpy`). Pilots stay in their room from day to day until moved, and they're left out of the deployment.
-- The rewards screen (see below) shows the pilots in a room in its RESERVE column, with the room's name: their room's effect replaces their rest (`ship_room_rest`). Training: +1 EXP and a normal rest; rest room: the pilot's usual rest +1 STAMINA; heavy gravity: +2 EXP, no rest; healing tank: all their STAMINA back; classroom: both rest, and if one of them learned every skill (MAX) and the other didn't, the MAX one gives all their EXP to the other (`ship_classroom_teacher`). Nunnally's scripted lesson (a teacher who isn't MAX) isn't done yet.
+- The rewards screen (see below) shows the pilots in a room in its RESERVE column, with the room's name: their room's effect replaces their rest (`ship_room_rest`). Training: +1 EXP and a normal rest; rest room: the pilot's usual rest +1 HP; heavy gravity: +2 EXP, no rest; healing tank: all their HP back; classroom: both rest, and if one of them learned every skill (MAX) and the other didn't, the MAX one gives all their EXP to the other (`ship_classroom_teacher`). Nunnally's scripted lesson (a teacher who isn't MAX) isn't done yet.
 - Then at each new day (`l_ship_day`, called by `l_new_day` when the ship is unlocked), a report shows +3 affinity between pilots of the same room (`AFFINITY_ROOM`) and the TECH: 10 every day (`SHIP_TECH_PER_DAY`), +2 per robot with a RESEARCH LAB that didn't fight (`ROBOT_UPGRADE_TECH`). Half the time (`SHIP_COFFEE_CHANCE`), two pilots in the rest room share a coffee: the report says so, then the label `l_coffee_<id>_<id>` plays if it's written (ids in alphabetical order).
 - Not done yet: the radar room (it needs the next battle to be made in advance), the hangar, days without a battle.
 - Test labels in `maps/map_test_deployment.rpy`: `l_test_story_deployment` (a deployment with the ship unlocked) and `l_test_ship_rewards` (the rewards screen with a pilot in every room, then the world map with the random battles).
@@ -120,7 +122,7 @@ Done so far (parts 1 and 2, `src/ship.rpy`): a SHIP button on the world map, and
 # Pilots
 
 Each character can pilot certain robots.
-Each has a STAMINA (`health` in the code, `max_health` in `PILOTS.csv`). It decreases by 1 every time they are captured in battle. Every pilot who doesn't fight rests by default and gets +1 stamina, like in roguelike mode (`pilot.rest()` in `src/roguelike.rpy`). Pilots in the heavy gravity room are the exception.
+Each has a HEALTH, shown as HP (`health` in the code, `max_health` in `PILOTS.csv`). It decreases by 1 every time they are captured in battle. Every pilot who doesn't fight rests by default and gets +1 HP, like in roguelike mode (`pilot.rest()` in `src/roguelike.rpy`). Pilots in the heavy gravity room are the exception.
 
 After each won battle, the rewards screen (the roguelite one, `s_result_screen`) gives +1 EXP to every pilot who fought, rests the others (or gives their ship room's effect), and gives +2 EXP to the pilot(s) of the piece that made the checkmate (the winning move). In story mode it starts at map 1-0 (not during the tutorial maps 0-x) and shows once per day, on the world map right before the new day (`l_new_day`): a day can have several battles (map 1-0 has two), everyone who fought in one of them gets the +1 EXP, and the last battle's checkmate gets the +2. See `src/battle_rewards.rpy`.
 
@@ -128,13 +130,13 @@ After each won battle, the rewards screen (the roguelite one, `s_result_screen`)
 
 The pilot screen (`s_character_info` in `src/PILOT_screen.rpy`) has three tabs:
 
-- STATS (`s_pilot_tab_stats`): stamina, experience, value, LOYALTY (for example "5 (Average)", only the name in roguelite), the loyalty passive, the robot row, and the icons of the other learned skills.
+- STATS (`s_pilot_tab_stats`): HP, experience, value, LOYALTY (for example "5 (Average)", only the name in roguelite), the loyalty passive, the robot row, and the icons of the other learned skills.
 - SKILLS (`s_pilot_tab_skills`): the learned skills with what each one does, and the skills to learn.
 - RELATIONSHIPS (`s_pilot_relationships` in `src/affinity.rpy`, story mode only): the pilot's row of the affinity table, their affinity with every other pilot in TEAM, colored like the loyalty levels. With Lelouch it's Trust. The whole table is in the PILOTS list of the world map.
 
 ## Permadeath
 
-Characters can die if they lose all their stamina. Then, when they should talk, the Ren'Py engine skips them (I set up a special condition in the Character arguments).
+Characters can die if they lose all their health. Then, when they should talk, the Ren'Py engine skips them (I set up a special condition in the Character arguments).
 
 - `DEAD_OR_DESERT` (in `src/game_manager.rpy`): the list of characters who died or left the group. A character in this list doesn't talk anymore: their Character condition `canTalk()` returns False.
 - `IN_FLASHBACK` (in `src/CONSTANTS.rpy`): set it to True during flashbacks. Then `canTalk()` ignores `DEAD_OR_DESERT`, so dead or departed characters still talk.
@@ -158,14 +160,14 @@ Since Trust is lelouch's affinity, it follows the same rules: it goes up when a 
 
 Trust sets a loyalty level, and each level has its own color and effect. Implemented in `src/loyalty.rpy` (`TRUST_TO_LOYALTY`, `loyalty_of()`).
 
-Small hearts show the stamina a pilot won't risk: they can only be deployed with more stamina than that. Pilots with 1 max stamina can't be deployed if their Trust is too low. Show each level's effect in the pilot stats menu as a passive, so the player remembers it. The STATS tab also shows an emoji after LOYALTY, from Grey to Red: 💀 🤢 😐 🙂 😄 (`LOYALTY_EMOJI` in `src/loyalty.rpy`).
+Small hearts show the HP a pilot won't risk: they can only be deployed with more HP than that. Pilots with 1 max HP can't be deployed if their Trust is too low. Show each level's effect in the pilot stats menu as a passive, so the player remembers it. The STATS tab also shows an emoji after LOYALTY, from Grey to Red: 💀 🤢 😐 🙂 😄 (`LOYALTY_EMOJI` in `src/loyalty.rpy`).
 
 | Trust | Color | Effect |
 |---|---|---|
-| 20 or more | Red | +2 stamina per rest instead of +1. |
+| 20 or more | Red | +2 HP per rest instead of +1. |
 | 10 to 19 | Blue | Normal. |
-| 0 to 9 | Green | Default. Won't fight if they could die: 1 small heart, so they need 2 stamina to be deployed. |
-| -10 to -1 | Yellow | Only fights with full stamina: every heart is small except the last one. |
+| 0 to 9 | Green | Default. Won't fight if they could die: 1 small heart, so they need 2 HP to be deployed. |
+| -10 to -1 | Yellow | Only fights with full health: every heart is small except the last one. |
 | below -10 | Grey | Same as Yellow, and 50% chance to leave the group at the start of each day. |
 
 In roguelite mode, every pilot is locked at Blue (for now `loyalty_of()` returns Blue whenever a roguelite run is active).
@@ -176,7 +178,7 @@ A character who leaves goes into `DEAD_OR_DESERT`. Before they leave, a short co
 
 ## Skills
 
-Each pilot has skills (see `PILOTS.csv` and `src/PILOT_SKILLS.rpy`): driving skills (which robots they can pilot), setup skills like Castle or Initiative, and one-time skills like Stamina Up.
+Each pilot has skills (see `PILOTS.csv` and `src/PILOT_SKILLS.rpy`): driving skills (which robots they can pilot), setup skills like Castle or Initiative, and one-time skills like HP Up.
 
 ### Tactic cards
 

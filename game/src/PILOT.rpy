@@ -41,7 +41,7 @@ init -2 python:
                 'setup':[],     # ex: castle, pacifist
                 'move':[],      # NOT USED YET? ex: , movement modifier       trigger: on every movement generation      arg: piece
                 'card':[],
-                'once':[],      # ex: +1 stamina; can drive L            trigger: when they learn it, usable once
+                'once':[],      # ex: +1 max HP; can drive L            trigger: when they learn it, usable once
             }
             self.can_drive = {}
 
@@ -81,14 +81,14 @@ init -2 python:
             self.xp_all += value
 
         def _heart_display(self):
-            # return an array representing the stamina to display
+            # return an array representing the HP to display
             # '*' = gray/empty
             # ('small', level) or ('big', level): level is the loyalty color (see src/loyalty.rpy)
-            # small hearts are the stamina the pilot won't risk in a battle
+            # small hearts are the HP the pilot won't risk in a battle
             # left to right: small hearts first, then big hearts, then empty ones
             heart_list = []
             level = loyalty_of(self)
-            reserved = loyalty_reserved_stamina(self)
+            reserved = loyalty_reserved_health(self)
             for heart in range(self.max_health):
                 if heart >= self.health:
                     heart_list.append('*')
@@ -100,7 +100,7 @@ init -2 python:
             return heart_list
 
         def rest_gain(self):
-            """STAMINA gained each time this pilot rests."""
+            """HP gained each time this pilot rests."""
             gain = 1 + loyalty_rest_bonus(self) # Red loyalty: +1
             if 'rest' in self.skills['once']:
                 gain += 1
@@ -143,8 +143,10 @@ init -2 python:
                 print(f"{self} has no .img_side_xy")
                 return Crop((220,220,500,500), self.id)
 
-        def img_side_eyes(self):
-            return Transform(self.img_side(), crop=(0,130,450,150), fit='cover')
+        def img_side_eyes(self, aspect=3.0):
+            """The strip of the side image around the eyes, `aspect` times wider than tall (3.0: 450x150)."""
+            height = int(450 / aspect)
+            return Transform(self.img_side(), crop=(0, 205 - height // 2, 450, height), fit='cover')
 
         @staticmethod
         def sort(TEAM, mode=None):

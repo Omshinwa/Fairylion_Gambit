@@ -29,9 +29,9 @@ define SHIP_ROOM_NAME = {
 }
 define SHIP_ROOM_DESC = { # one line: about 32 characters at most
     'training': _("+1 EXP, and they rest."),
-    'rest': _("They rest, +1 more STAMINA."),
-    'gravity': _("+2 EXP, but they don't rest."),
-    'healing': _("Restores all their STAMINA."),
+    'rest': _("They rest, +1 more HP."),
+    'gravity': _("+2 EXP, but no rest."),
+    'healing': _("Restores all their HP."),
     'classroom': _("A MAX pilot teaches the other."), # MAX: learned every skill, like in the deployment's EXP sort
 }
 define SHIP_RESEARCH_COST = 2
@@ -50,6 +50,7 @@ define SHIP_HULL_POS = (160, 100)
 define SHIP_HULL_GAP = 20
 define SHIP_REST_RECT = (160, 780, 1600, 280) # x, y, width, height
 define SHIP_REST_PER_ROW = 12
+define SHIP_SLIDE_TIME = 0.4 # seconds the ship screen takes to slide in or out (t_ship_push)
 
 default ship_selected = None # the pilot picked in the ship screen, before clicking where they go
 default ship_coffee = None # the two pilots of the day's coffee break (ship_new_day)
@@ -281,11 +282,32 @@ label l_ship:
     $ renpy.layer_at_list([t_blur], layer="master")
     $ renpy.retain_after_load() # a save made while the ship is open keeps what was built in it
     $ ship_selected = None
-    call screen s_ship with Dissolve(0.2)
+    # the ship comes from the right and pushes the deployment (or the world map) out to the left
+    call screen s_ship(_with_none=False) with t_ship_push(1)
     $ ship_selected = None
     $ remove_blur_master()
-    with Dissolve(0.2)
+    # back: the deployment comes from the left and pushes the ship out to the right.
+    # _with_none=False above keeps the ship's last frame as the scene this transition starts from.
+    with t_ship_push(-1)
     return
+
+# a transition (ATL: Ren'Py gives the old and new scenes): the new scene comes from the right (direction 1)
+# or from the left (-1), and pushes the old one out on the other side
+transform t_ship_push(direction, old_widget=None, new_widget=None):
+    delay SHIP_SLIDE_TIME
+    contains:
+        old_widget
+        events False
+        xoffset 0
+        easein SHIP_SLIDE_TIME xoffset -direction * config.screen_width
+    contains:
+        new_widget
+        xoffset direction * config.screen_width
+        easein SHIP_SLIDE_TIME xoffset 0
+
+transform t_ship_vertical_text: # read from top to bottom (style_3d_big_txt_vertical puts its shadow under it)
+    rotate 90
+    rotate_pad False
 
 # called by l_new_day
 label l_ship_day:
@@ -337,7 +359,7 @@ screen s_ship():
     hbox: # research: up to two lines, between the hull and the rest space
         xalign 0.5
         ypos 668
-        xmaximum 1700
+        xmaximum 1600 # as wide as the hull: 1700 ran into the RETURN column
         box_wrap True
         spacing 20
         $ to_research = [kind for kind in SHIP_ROOM_KINDS if kind not in SHIP_RESEARCHED]
@@ -391,15 +413,14 @@ screen s_ship():
     # texts and buttons on top of the rooms (they're not drop targets: the room under them is)
     for i, room in enumerate(rooms):
         use s_ship_room_text(room, ship_space_pos(i))
-    text _("REST SPACE: drag a pilot to a room, or click them then the room. Pilots in a room don't fight.") style 'style_big_white_text' size 30:
-        xalign 0.5
-        ypos SHIP_REST_RECT[1] + 12
 
-    button at t_interactive:
-        align (1.0, 0.0)
-        xysize 100,100
+    button at t_interactive: # RETURN: a column left of the hull, from its top to the rest space's bottom
+        pos (20, SHIP_HULL_POS[1])
+        xysize (SHIP_HULL_POS[0] - 40, SHIP_REST_RECT[1] + SHIP_REST_RECT[3] - SHIP_HULL_POS[1])
+        background Solid("#ffffff0c")
+        hover_background Solid("#ffffff22")
         action Return()
-        text 'X' style 'style_3d_big_txt' size 60 align 0.5,0.5
+        text _("RETURN") style 'style_3d_big_txt_vertical' align (0.5, 0.5) at t_ship_vertical_text
 
 screen s_ship_pilot(pilot, xy, picked):
     drag:
@@ -455,11 +476,16 @@ screen s_result_room_gains(pilot, room, state, original_health, original_xp):
     vbox: # compact: the card has 140 pixels for the room, the stat and up to two gains
         spacing -4
         text __(SHIP_ROOM_NAME[room.kind]) style 'style_big_white_text' size 22 color "#8cf"
-        if room.kind == 'gravity':
+        if room.kind in ('training', 'classroom'): # they change both (ship_room_rest)
+            hbox:
+                spacing 12
+                text _("HP: [pilot.health]/[pilot.max_health]") style 'style_big_white_text' size 34 color ("#ffa" if health_gain else "#fff")
+                text _("EXP: [pilot.xp]") style 'style_big_white_text' size 34 color ("#ffa" if xp_gain else "#fff")
+        elif room.kind == 'gravity':
             text _("EXP: [pilot.xp]") xalign 0.0 style 'style_big_white_text' size 34 color ("#ffa" if xp_gain else "#fff")
         else:
-            text _("STAMINA: [pilot.health]/[pilot.max_health]") xalign 0.0 style 'style_big_white_text' size 34 color ("#ffa" if health_gain else "#fff")
+            text _("HP: [pilot.health]/[pilot.max_health]") xalign 0.0 style 'style_big_white_text' size 34 color ("#ffa" if health_gain else "#fff")
         if state >= 1 and (xp_gain or health_gain): # one line: a second one would run under the next row
             $ gains = [__("{:+d} EXP").format(xp_gain)] if xp_gain else [] # a teacher of the classroom loses theirs
-            $ gains += [__("{:+d} STAMINA").format(health_gain)] if health_gain else []
+            $ gains += [__("{:+d} HP").format(health_gain)] if health_gain else []
             text "> " + ", ".join(gains) xalign 0.0 font "fonts/Compagnon-Medium.otf" style 'style_big_white_text' size 24 at t_emphazise_text

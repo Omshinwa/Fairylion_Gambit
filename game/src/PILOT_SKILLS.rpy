@@ -233,10 +233,10 @@ define -1 SKILLLIST = {
     'drive_q':  Skill(_("Queen"),  effect='drive', type='once', args=['*','q'], cost=4,
                 desc=_("Can pilot a QUEEN alone."), ), # without it, 2 pilots can co-drive one (src/queen_co_drive.rpy)
 
-    'stamina': Skill(_("Stamina Up"), effect ='stamina', type='once', cost=2,
-                desc='Increases Max Stamina by 1.',),
+    'stamina': Skill(_("HP Up"), effect ='stamina', type='once', cost=2,
+                desc='Increases max HP by 1.',),
     'rest': Skill(_("Rest Up"), effect ='no_eff', type='once', cost=2,
-                desc='When Resting, restore 1 extra Stamina.', ),
+                desc='When resting, restore 1 extra HP.', ),
 
     'promote_q': Skill(_("Queen Promotion"),   effect='no_eff', type='once', cost=1,
                 desc=_("When promoting: [pilot.name] can promote to a QUEEN.")),
@@ -259,7 +259,7 @@ define -1 SKILLLIST = {
                 desc=_("Sacrifice [pilot.name]. Their EXPs is shared to the remaining pilots."), ),
 
     'fatigue': Skill(_("Fatigue"), effect ='fatigue', type='setup', cost=-4,
-                desc=_("[pilot.name] loses 1 Stamina when deployed."), ),
+                desc=_("[pilot.name] loses 1 HP when deployed."), ),
 
     'mercenary': Skill(_("Mercenary"), effect ='mercenary', type='setup', cost=-10,
                 desc=_("Lose 2 coins everytime [pilot.name] is deployed."), ),
@@ -271,12 +271,12 @@ define -1 SKILLLIST = {
 
     # TODO
     'veteran': Skill(_("Veteran"), effect ='veteran', type='once', cost=3, condition="pilot.exp>=3",
-                desc=_("Trade 3 EXP to restore 1 Stamina."), ),
+                desc=_("Trade 3 EXP to restore 1 HP."), ),
 
     'rook' : Skill(_("Rook+"), effect ='initiative', type='setup', cost=0, condition="len(pilot.skills['can_learn'])==0",
                 desc=_("When deployed on foot, produce a new Rook."), ),
     'adrenaline': Skill(_("Adrenaline"), effect ='initiative', type='once', cost=0,
-                desc=_("If [pilot.name] is deployed with 1 Stamina and survive, at the end of the battle: restore 1 Stamina."), ),
+                desc=_("If [pilot.name] is deployed with 1 HP and survive, at the end of the battle: restore 1 HP."), ),
 
     'rookie': Skill(_("Fast-Learner"), effect ='no_eff', type='once', cost=2,
                 desc=_("Gains 1 extra EXP on deployments"), ),

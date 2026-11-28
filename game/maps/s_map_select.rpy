@@ -56,7 +56,7 @@ screen s_map_select():
             align (1.0, 0.0)
             offset (-20, 20)
             spacing 10
-            button at t_interactive: # list of the pilots and their stamina, see src/pilot_list.rpy
+            button at t_interactive: # list of the pilots and their HP, see src/pilot_list.rpy
                 xalign 1.0
                 action Call('l_pilot_list')
                 text _('PILOTS') style 'style_3d_big_txt'

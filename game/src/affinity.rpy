@@ -98,7 +98,8 @@ init python:
         members.sort(key=lambda p: p.id != 'lelouch') # stable: Lelouch first, then TEAM order
         return members
 
-# RELATIONSHIPS: each cell is the affinity between two pilots, colored like loyalty (TRUST_TO_LOYALTY).
+# RELATIONSHIPS: each cell is the affinity between two pilots, as a letter graded and colored like loyalty
+# (TRUST_TO_LOYALTY, LOYALTY_LETTERS).
 # Lelouch's row and column are Trust.
 #   s_relationships_table():       every pilot in TEAM as a row and a column
 #                                  (RELATIONSHIPS tab of the PILOTS list, src/pilot_list.rpy)
@@ -112,22 +113,26 @@ screen s_affinity_face(member, cell, highlight=False):
             add Solid(COLOR_HIGHLIGHT())
         add member.img_side() xysize (cell - 8, cell - 8) fit 'cover' align (0.5, 0.5)
 
+define AFFINITY_CELL_COLOR = "#4a4a4a"
+
 screen s_affinity_value(a, b, cell, talk=False): # talk: show (and play) the talk the pair can have, src/talks.rpy
-    $ value = get_affinity(a, b)
-    $ color = LOYALTY_COLORS[TRUST_TO_LOYALTY(value)]
+    # a grade on a grey square: S (Red loyalty), A (Blue), B (Green), C (Yellow), D (Grey), in the loyalty's color
+    $ level = TRUST_TO_LOYALTY(get_affinity(a, b))
+    $ letter = LOYALTY_LETTERS[level]
+    $ color = LOYALTY_COLORS[level][0]
     if talk and talk_available(a, b):
         button at t_interactive:
             style 'empty'
             xysize (cell, cell)
-            background Solid(color[0])
+            background Solid(AFFINITY_CELL_COLOR)
             action Return(('talk', a, b)) # l_pilot_list plays it
-            text str(value) font "fonts/cmu_b.ttf" size max(18, int(cell * 0.35)) xalign 0.5 ypos 0.1 color "#222"
+            text letter style 'style_3d_big_txt' size max(18, int(cell * 0.4)) xalign 0.5 ypos 0.05 color color
             text _("TALK") style 'style_3d_big_txt' size max(16, int(cell * 0.28)) xalign 0.5 yalign 0.9 at t_talk_pulse
     else:
         fixed:
             xysize (cell, cell)
-            add Solid(color[0])
-            text str(value) font "fonts/cmu_b.ttf" size max(18, int(cell * 0.45)) align (0.5, 0.5) color "#222"
+            add Solid(AFFINITY_CELL_COLOR)
+            text letter style 'style_3d_big_txt' size max(18, int(cell * 0.55)) align (0.5, 0.5) color color
 
 screen s_relationships_table():
     $ members = affinity_table_members(None)

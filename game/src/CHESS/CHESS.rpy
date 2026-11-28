@@ -145,7 +145,10 @@ init python:
                 move.data = target
                 self._remove_piece(target)
                 new_piece = self.PieceClass(target.fen, color=2, pilot=piece._pilot[0], pos=move.to, engine=self)
-                new_piece.check_for_pilot()
+                # setup_piece already gave it the pilot's color if they drive it, except a PAWN's (it keeps its fen).
+                # Not check_for_pilot(): it moves the piece between lists, and it isn't in one before the drop.
+                if new_piece.color == 2 and new_piece.driven_fen():
+                    new_piece.color = new_piece._pilot[0].color
                 self.drop(new_piece)
             else:  # ENTER ALLY
                 target.add_pilot(piece._pilot[0])
