@@ -11,7 +11,9 @@ init -1 python:
     class Robot_Piece(Simple_Piece, object): #(object,)
         def __init__(self, piece:str, color=None, pilot=None, pos=None, *, movement=None, pid=None, engine=None, **kwargs):
             global chess
-            if color is None:
+            if piece == c.RUBBLE: # always neutral
+                color = 2
+            elif color is None:
                 if piece.isupper():
                     color = 0
                 else:
@@ -23,6 +25,8 @@ init -1 python:
             self._pilot = [None]
             if self.type == '*' and not globals().get('rogue'): # story mode: room for two co-drivers (src/queen_co_drive.rpy)
                 self._pilot = [None, None]
+            if self.fen == c.RUBBLE: # no seat: nobody can enter it
+                self._pilot = []
             self.pilot = pilot # Robot_Piece has a ._pilot property; capacity = len(_pilot), empty slot = None
 
             self.range = Robot_Piece.get_range_of(self.fen, self.engine, self.color)
@@ -107,7 +111,7 @@ init -1 python:
             4. Set movement and killable
             """
             # change the type based on the main pilot's candrive skills
-            if self.fen != 'i' and self.type != '^' and self._pilot[0] is not None:
+            if self.fen != 'i' and self.type != '^' and self.pilot is not None: # .pilot: RUBBLE has no seat at all
                 driven_fen = self.driven_fen()
                 if driven_fen:
                     # in the promotion case, we must NOT remove piece:

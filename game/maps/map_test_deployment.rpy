@@ -1,5 +1,5 @@
 # TEST MAP, not part of the story yet: a story-mode deployment, like the fights after kaworu joins
-# will have (they use the roguelite battle generator, see ai_prompt/prompt.md).
+# will have (they use the roguelite battle generator, see ai_prompt/SPECS.md).
 # Start it from the console with:  jump l_test_story_deployment
 #
 # kallen (ROOK) and kaworu (KNIGHT) have an affinity of 10: put them both in the QUEEN to co-drive it
@@ -9,7 +9,7 @@ label l_test_story_deployment:
     scene
     scene onlayer screens
     $ rogue = False # story mode
-    $ g.progress = 102 # after map 1-1
+    $ g.progress = STORY_RANDOM_FROM # the random battles, after the written maps (src/story_battles.rpy)
     $ TEAM = [lelouch, kallen, kaworu, nunnally]
     $ affinity_reset()
     $ AFFINITY[('kallen', 'kaworu')] = QUEEN_CO_DRIVE_AFFINITY
@@ -28,6 +28,23 @@ label l_test_story_deployment:
     $ game = Game('l_map_1_test') # a chapter 1 battle: the rewards screen shows after the win
     jump l_preparation
 
+# TEST: map 1-4 and its RUBBLE (maps/map_1_4.rpy), with the team the player has at that point of the story
+# and the robots of map 1-2 on (STORY_START_ROBOTS).
+# Start it from the console with:  jump l_test_map_1_4
+label l_test_map_1_4:
+    scene
+    scene onlayer screens
+    $ rogue = False # story mode
+    $ g.progress = 104
+    $ TEAM = [lelouch, kallen, kaworu, nunnally, scientist, mercenary]
+    $ affinity_reset()
+    python:
+        for pilot in TEAM:
+            pilot.health = pilot.max_health
+            pilot.deployed = False
+        ROBOTS = [] # story_map_setup makes them (src/story_battles.rpy)
+    jump l_map_1_4
+
 # TEST: the rewards screen of a won day, with pilots in every room of the ship (src/ship.rpy):
 # kaworu in the training room, cc and china in the (extended) rest room (half the time they share a coffee),
 # nunnally in the heavy gravity room, oghi in the healing tank, stanley (who learned every skill) teaches abel
@@ -37,7 +54,7 @@ label l_test_ship_rewards:
     scene
     scene onlayer screens
     $ rogue = False # story mode
-    $ g.progress = 102 # after map 1-1
+    $ g.progress = STORY_RANDOM_FROM # the random battles, after the written maps (src/story_battles.rpy)
     $ TEAM = [lelouch, kallen, kaworu, nunnally, cc, china, oghi, stanley, abel, suzaku]
     $ affinity_reset()
     $ ship_unlocked = True
@@ -87,7 +104,7 @@ label l_test_rewards_16_16:
     scene
     scene onlayer screens
     $ rogue = False # story mode
-    $ g.progress = 102 # after map 1-1
+    $ g.progress = STORY_RANDOM_FROM # the random battles, after the written maps (src/story_battles.rpy)
     $ affinity_reset()
     $ ship_unlocked = True
     python:

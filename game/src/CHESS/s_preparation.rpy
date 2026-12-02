@@ -36,8 +36,9 @@ label l_start_battle():
         if not chess.PIECELIST[chess.player]['K']:
             "You need a King to lead your army."
             return
-        if chess.get_pieces(2):
-            "The [c.FEN_TO_PIECE[chess.get_pieces(2)[0].fen].capitalize()] on [chess.POS_TO_A8(chess.get_pieces(2)[0].pos).upper()] doesn't have any pilot. You won't be able to move it. Double click to store it."
+        $ empty_robots = [piece for piece in chess.get_pieces(2) if piece.fen != c.RUBBLE] # RUBBLE has no seat, it's not a robot
+        if empty_robots:
+            "The [c.FEN_TO_PIECE[empty_robots[0].fen].capitalize()] on [chess.POS_TO_A8(empty_robots[0].pos).upper()] doesn't have any pilot. You won't be able to move it. Double click to store it."
             menu:
                 "Start Deployement anyway?"
                 "Yes":

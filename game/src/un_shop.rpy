@@ -1,4 +1,4 @@
-# THE UNITED NATIONS' SHOP (story mode). See Robots in ai_prompt/prompt.md.
+# THE UNITED NATIONS' SHOP (story mode). See Robots in ai_prompt/SPECS.md.
 #   - Click the United Nations on the world map (s_map_select in maps/s_map_select.rpy), once the random battles started.
 #   - Money: g.money, from the won random battles (STORY_MONEY_PER_WIN in src/story_battles.rpy).
 #   - CHESSMEN at their chess value. A bought robot joins the player's robots, ROBOTS (src/story_battles.rpy).

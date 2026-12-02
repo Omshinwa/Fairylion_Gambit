@@ -3,7 +3,8 @@ label l_pre_map_1_1:
 
 # MAP 1-1: on the way to rendezvous point A, kallen and lelouch meet kaworu, kallen's friend.
 # oghi's men catch up with them: kaworu joins the team (TEAM) and pilots the spare PAWN of lelouch's convoy.
-# Win: no enemy CHESSMAN left (eval_map_1_1). Lose: lelouch's KING is checkmated.
+# The enemy: a KING and minor pieces (a KNIGHT, and a BISHOP if the difficulty isn't easy).
+# Win: checkmate their KING. Lose: lelouch's KING is checkmated.
 # The next map is 1-2 (rendezvous point A). Until it's written, the random battles start after this one
 # (STORY_RANDOM_FROM in src/story_battles.rpy).
 
@@ -71,13 +72,12 @@ label l_map_1_1:
     lelouch "Introductions can wait. We were followed."
     $ chess_camera.center_on()
     play sound 'sound/board/tank.wav'
-    $ chess.drop_with('n', 'd6')
+    $ chess.drop_with('k', 'd6')
     pause 0.2
-    play sound 'sound/board/foot_road.wav'
-    $ chess.drop_with('p', 'b5')
-    $ chess.drop_with('p', 'e5')
+    play sound 'sound/board/tank.wav'
+    $ chess.drop_with('n', 'b6')
     if g.difficulty != 'easy':
-        $ chess.drop_with('p', 'c5')
+        $ chess.drop_with('b', 'e6')
     with dissolve
 
     show soldier_kingdom at right
@@ -109,22 +109,15 @@ label l_map_1_1:
     hide kaworu
     hide kallen
     with dissolve
+    lelouch "They brought a KING. Only an officer pilots one: that's who gives the orders."
+    lelouch "Checkmate it, and the rest will run."
 
-    $ game.custom_objective = _("Destroy every enemy CHESSMAN.")
+    $ game.custom_objective = _("Checkmate the enemy KING.")
     $ chess.side = chess.player # the scripted moves above don't leave the turn to the player
     jump l_start_battle
 
-init python:
-    def eval_map_1_1(self):
-        """Won when the enemy has no CHESSMAN left, see eval_map_1_0 (maps/map_1_0.rpy)."""
-        if not self.get_pieces(1):
-            return c.MAX_SCORE
-        return self.eval_default()
-
 label l_map_1_1_start:
     call l_tutorial('story_health') # kaworu has 2 HP: a destroyed CHESSMAN costs HP
-    $ chess.stalemate_flag = 2 # a side that can't move loses: the enemy has no KING to checkmate
-    $ chess.goal = eval_map_1_1
     return
 
 label l_map_1_1_endTurn:

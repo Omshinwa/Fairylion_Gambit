@@ -114,7 +114,10 @@ class EngineUtils():
                 if char.isdigit():
                     col_index += int(char)
                 else:
-                    color = 0 if char.isupper() else 1
+                    if char == c.RUBBLE: # neutral
+                        color = 2
+                    else:
+                        color = 0 if char.isupper() else 1
                     piece = self.drop(char.lower(), (col_index, len(rows)-1-row_index), color)
                     col_index += 1
 
@@ -160,7 +163,9 @@ class EngineUtils():
         pos = self.TO_POS(pos) or piece.pos
 
         if type(piece) == str:
-            if color is None:
+            if piece == c.RUBBLE: # always neutral
+                color = 2
+            elif color is None:
                 if piece.islower(): # p -> black     P-> white
                     color = 1
                 else:

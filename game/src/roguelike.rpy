@@ -48,14 +48,13 @@ init python:
             return self.enemy_comp, army_strength
         
         def pick_board(self):
-            min_wide = max(self.pawns, self.pieces) 
+            min_wide = max(self.pawns, self.pieces)
             # we either want a SQUARE, WIDE or LONG board.
-            # they can be of any size.
-            min_wide = max(min_wide, 5)
-            max_wide = min(min_wide+2,8)
-
-            if min_wide < 8:
-                wide = renpy.random.randint(min_wide,max_wide)
+            # boards are always 6 or 8 wide (BOARD_WIDTHS), so a team preset fits them (2x6 or 2x8).
+            if min_wide < 6:
+                wide = 6
+            elif min_wide == 6:
+                wide = renpy.random.choice(BOARD_WIDTHS)
             else:
                 wide = 8
 

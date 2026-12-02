@@ -1,4 +1,4 @@
-label l_slink_kallen_stanley:
+label l_talk_kallen_stanley_1:
     scene bg barracks
     show kallen at left
     show stanley at right
@@ -14,7 +14,7 @@ label l_slink_kallen_stanley:
     "Qualigne - amie d'enfance de Kallen"
 
 # kallen with suzaku
-label l_slink_kallen_suzaku:
+label l_talk_kallen_suzaku_1:
     suzaku "you know, i can give you some skin care tips"
     kallen "??"
     suzaku "well i see youre working on your tan"
@@ -27,3 +27,9 @@ label l_slink_kallen_suzaku:
     kallen "no, i like the way i look, get out"
     suzaku "whatever you say lobster head"
     kallen "lobster?!"
+
+
+# kallen with suzaku
+label l_talk_kallen_suzaku_2:
+    suzaku "hey carrot head"
+    kallen "??"
