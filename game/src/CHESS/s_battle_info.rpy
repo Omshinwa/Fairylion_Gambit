@@ -173,7 +173,7 @@ screen s_battlefield_pilot(pilot, index, scale=1, robot=None):
 screen s_battlefield_robot(piece, scale=1):
     use s_info_field_layout(scale):
         if queen_affinity_too_low(piece): # two co-drivers with the skills, not the affinity (src/queen_co_drive.rpy)
-            text _("Not high enough affinity") style 'style_3d_txt' size 28 color "#ff4040" layout "nobreak" xalign 0.5 yanchor 1.0 ypos -8
+            text _("> Sync rate too low") size 35 font "fonts/Compagnon-Medium.otf" color "#ff4040" layout "nobreak" yanchor 1.0 at t_flashing
 
         button:
             xysize (1.0,1.0)

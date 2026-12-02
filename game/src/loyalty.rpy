@@ -19,7 +19,10 @@ define LOYALTY_BLUE = 3
 define LOYALTY_RED = 4
 
 # (light, dark) per level, indexed by loyalty_of() / TRUST_TO_LOYALTY()
-define LOYALTY_COLORS = [("#9fb39c","#789070"), ("#e2da89","#e5b24a"), ("#a0e79e","#47a878"),  ("#9ee0e7","#7584c2"), ("#ff93c5","#d55170")]
+# old version
+# define LOYALTY_COLORS = [("#9fb39c","#789070"), ("#e2da89","#e5b24a"), ("#a0e79e","#47a878"),  ("#9ee0e7","#7584c2"), ("#ff93c5","#d55170")]
+
+define LOYALTY_COLORS = [("#838e82","#374233"), ("#b98c49","#863d18"), ("#b2e6e9","#8da1ab"),  ("#f2e35e","#986824"), ("#ff4fa1","#870020")]
 define LOYALTY_TO_NAME = [_('Worst'),_('Bad'),_('Average'),_('Good'),_('Best')]
 define LOYALTY_LETTERS = ['D', 'C', 'B', 'A', 'S'] # the Relationships table's grades (s_affinity_value in src/affinity.rpy)
 define LOYALTY_EMOJI = ["💀", "🤢", "😐", "🙂", "😄"] # skull, sick, neutral, smile, big smile

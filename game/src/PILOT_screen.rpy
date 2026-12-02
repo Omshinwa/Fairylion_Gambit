@@ -110,9 +110,9 @@ screen s_pilot_icon(pilot, picked=False, greyed=False):
         if picked:
             at transform:
                 matrixcolor ColorizeMatrix("#7e0000","#ff0")
-        elif greyed:
+        elif greyed: # ColorizeMatrix works channel by channel: alone, it only darkened the colors
             at transform:
-                matrixcolor ColorizeMatrix("#000","#999")
+                matrixcolor SaturationMatrix(0.6) * ColorizeMatrix("#000","#ccc")
 
         if pilot.id in {'kallen', 'lelouch'}:
             add f"head {pilot.id}" xysize (1.0,1.0) offset(-7,-7):

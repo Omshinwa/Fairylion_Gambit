@@ -5,8 +5,11 @@
 #     A room can't be used on the day it's extended.
 #   - Pilots are moved like in the deployment: drag them to a room (or back to the rest space),
 #     or click them, then click the room.
-#   - Pilots put in a room don't fight: they're left out of the deployment (s_preparation in
-#     src/CHESS/s_preparation.rpy). They stay in their room from day to day until the player moves them.
+#   - Pilots put in a room don't fight: the deployment (s_inventory in src/CHESS/s_preparation.rpy) shows them
+#     greyed in its reserve, last in the default sort (ship_deployment_reserve). Deploying one takes them out of
+#     their room. Otherwise they stay in their room from day to day until the player moves them.
+#   - Starting a battle with an empty room while some pilots neither fight nor sit in a room asks first
+#     (ship_idle_warning, in l_start_battle).
 #   - Each room's effect replaces the pilot's rest on the rewards screen (its RESERVE column, see ship_room_rest).
 #     Then at the new day (l_new_day in src/day.rpy), roommates get +3 affinity, the ship gives 10 TECH,
 #     and every robot with a RESEARCH LAB that didn't fight gives 2 more (src/robot_upgrades.rpy).
@@ -122,6 +125,34 @@ init python:
     def ship_rest_pilots():
         """Pilots in the rest space: not in a room and not fighting today (deployed, when it's opened from the deployment)."""
         return [pilot for pilot in TEAM if not pilot.deployed and ship_room_of(pilot) is None]
+
+    def ship_deployment_reserve():
+        """The deployment's reserve (s_inventory in src/CHESS/s_preparation.rpy): every pilot, in TEAM's order
+        (Pilot.sort). Pilots in a room are greyed there, and in the default sort they come last."""
+        if Pilot.sort_method == 'default':
+            return sorted(TEAM, key=lambda pilot: ship_room_of(pilot) is not None) # stable: TEAM's order otherwise
+        return list(TEAM)
+
+    def ship_list_names(names):
+        """'A', 'A and B', 'A, B and C'."""
+        if len(names) == 1:
+            return names[0]
+        return __("{} and {}").format(", ".join(names[:-1]), names[-1])
+
+    def ship_idle_warning():
+        """The question l_start_battle asks before a battle, if a room that's open is empty while some pilots
+        neither fight nor sit in a room. None if there's nothing to ask (or no ship: roguelite, not unlocked)."""
+        if rogue or not ship_unlocked:
+            return None
+        empty_rooms = [room for room in SHIP_ROOMS.values() if room.has_room() and not room.pilots]
+        idle_pilots = ship_rest_pilots()
+        if not empty_rooms or not idle_pilots:
+            return None
+        rooms_text = __("{} is empty") if len(empty_rooms) == 1 else __("{} are empty")
+        pilots_text = __("{} is idle") if len(idle_pilots) == 1 else __("{} are idle")
+        return __("{}, start anyway?").format(__("{} and {}").format(
+            rooms_text.format(ship_list_names([__(SHIP_ROOM_NAME[room.kind]) for room in empty_rooms])),
+            pilots_text.format(ship_list_names([pilot.name for pilot in idle_pilots]))))
 
     def ship_target(drag_name):
         """The ShipRoom a target drag stands for, or None for the rest space."""
@@ -280,10 +311,20 @@ init python:
 label l_ship:
     play sound 'sound/misc/plop.wav'
     $ renpy.layer_at_list([t_blur], layer="master")
-    $ renpy.retain_after_load() # a save made while the ship is open keeps what was built in it
+    $ renpy.retain_after_load() # a save made while the ship is open keeps the pilots moved in it
     $ ship_selected = None
     # the ship comes from the right and pushes the deployment (or the world map) out to the left
     call screen s_ship(_with_none=False) with t_ship_push(1)
+    # a purchase returns ('research' or 'build', kind) and is paid here, then the ship opens again:
+    # each call screen is a rollback checkpoint, so Back undoes the purchases one by one
+    # (bought inside the screen, Back undid them all and left the ship)
+    while isinstance(_return, tuple):
+        if _return[0] == 'research':
+            $ ship_research(_return[1])
+        else:
+            $ ship_build(_return[1])
+        $ renpy.retain_after_load() # each checkpoint ends it
+        call screen s_ship(_with_none=False)
     $ ship_selected = None
     $ remove_blur_master()
     # back: the deployment comes from the left and pushes the ship out to the right.
@@ -370,7 +411,7 @@ screen s_ship():
                     text_style 'style_big_white_text'
                     text_size 28
                     sensitive TECH >= ship_research_cost(kind)
-                    action Function(ship_research, kind)
+                    action Return(('research', kind)) # bought by l_ship
 
     draggroup:
         # the drop targets: rooms (brighter when the picked pilot can go there) and the rest space
@@ -448,7 +489,7 @@ screen s_ship_room_text(room, xy):
             text_style 'style_big_white_text'
             text_size 26
             sensitive TECH >= ship_build_cost(room.kind)
-            action Function(ship_build, room.kind)
+            action Return(('build', room.kind)) # bought by l_ship
 
 screen s_ship_empty_space(buildable, xy):
     frame:
@@ -467,7 +508,7 @@ screen s_ship_empty_space(buildable, xy):
                             text_style 'style_big_white_text'
                             text_size 26
                             sensitive TECH >= ship_build_cost(kind)
-                            action Function(ship_build, kind)
+                            action Return(('build', kind)) # bought by l_ship
 
 # the RESERVE column of the rewards screen (s_result_screen_mini in src/roguelike_events.rpy), for a pilot in a room
 screen s_result_room_gains(pilot, room, state, original_health, original_xp):

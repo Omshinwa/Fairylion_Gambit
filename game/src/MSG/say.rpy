@@ -161,6 +161,22 @@ define config.show = custom_show
 define config.hide = custom_hide
 define config.scene = custom_scene
 
+init 1 python:
+    if config.developer: # debug only: players never warp
+        def window_auto_on(statement):
+            """For debugging with a warp (RenForge's warp=, Ren'Py's warp to line). A warp skips Ren'Py's _init_window,
+            which applies config.window = "auto" (options.rpy) on the way to the main menu, so 'window auto' stays off
+            in that session, in the saves made from it, and after a Back into their history. Nothing in the game turns
+            it off otherwise. Without it, no empty window is shown in the pauses between two lines (renpy.pause in
+            STAGE_SCENE_callback), so the board zooms in and out between them (s_chessboard_viewport).
+            Turned back on before every statement, ahead of Ren'Py's _window_auto_callback.
+            If the game ever uses 'window show' / 'window hide', write 'window auto show' / 'window auto hide':
+            here they'd act like those, but only in developer mode."""
+            if not store._window_auto:
+                store._window_auto = True
+
+        config.statement_callbacks.insert(0, window_auto_on)
+
 ## xalign depending on 3 args: SIDE, INDEX and is_alone?
 ##                \ SIDE |     left        right
 ##  index   alone? \     |
