@@ -1,4 +1,4 @@
-# SHIP (story mode), parts 1 and 2. See The ship in ai_prompt/prompt.md.
+# SHIP (story mode), parts 1 and 2. See The ship in ai_prompt/SPECS.md.
 #   - The SHIP button of the world map opens it, once ship_unlocked is True. So does the SHIP button of the
 #     deployment (story mode): the deployment picks who fights, the ship where the others spend the day.
 #   - Rooms are researched, built, then built again to extend them to 2 pilots, with TECH points.

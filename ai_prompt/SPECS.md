@@ -64,8 +64,8 @@ Each character has a story that can change their gameplay: unique rules that aff
 - `cc`: can teach nunnally to drive the Ghost.
 - `china`: can teach nunnally to drive the Cannon.
 - The scientist and the mercenary: new characters for you to invent. A quick draft is enough; I'll probably change them later.
-  - `scientist` (Alambic, draft): a Middle Kingdom engineer. Lelouch has paid for her research for years: she keeps his CHESSMEN running, and nunnally helps her in the lab. Curious and talkative, she treats every battle as an experiment. 2 HP, drives the PAWN and the BISHOP, can learn the KNIGHT and the QUEEN. Placeholder portrait (`images/char/scientist.webp`).
-  - `mercenary` (Sansou, "sans sou", draft): a veteran who left the United Nations army and fights for whoever pays. Lelouch hired them to guard nunnally and the scientist at rendezvous point A. Laid-back and always joking about money, but keeps their word once paid. 4 HP, drives the PAWN, KNIGHT and ROOK. Like vv, they have the Mercenary skill: 2 coins every battle they fight, until they learn the discounts. Placeholder portrait (`images/char/mercenary.webp`).
+  - `scientist` (Alambic, draft): a Middle Kingdom engineer. Lelouch has paid for her research for years: she keeps his CHESSMEN running, and nunnally helps her in the lab. Curious and talkative, she treats every battle as an experiment. 2 HP, drives only the PAWN, can learn the KNIGHT and the QUEEN. Placeholder portrait (`images/char/scientist.png`).
+  - `mercenary` (Sansou, "sans sou", draft): a veteran who left the United Nations army and fights for whoever pays. Lelouch hired them to guard nunnally and the scientist at rendezvous point A. Laid-back and always joking about money, but keeps their word once paid. 4 HP. Same skills as vv: drives the PAWN, KNIGHT, BISHOP, ROOK and QUEEN, and has the Mercenary skill (2 coins every battle they fight, until they learn the discounts). Placeholder portrait (`images/char/mercenary.png`).
 
 
 # Gameplay
@@ -76,17 +76,25 @@ Between fights there is a world map where the player can see the HP of each char
 
 Done so far: a PILOTS button on the map opens a list with two tabs. PILOTS: one row per pilot in TEAM (HP hearts in loyalty colors, EXP, "can learn a skill", loyalty emoji); clicking a row opens their profile, where they can learn skills. RELATIONSHIPS: the affinity table of the whole TEAM (`s_relationships_table` in `src/affinity.rpy`). CHESSMEN (story mode): one row per robot the player owns (`ROBOTS`), with its class and upgrades. See `src/pilot_list.rpy`. Once the random battles start, the United Nations' country on the map opens their shop (see Robots), with the player's money under it.
 
+The route (`src/world_map.rpy`): each story map has a spot on the map (`WORLD_MAP_SPOTS`, by `g.progress`), and the spots of a chapter go from left to right. While the written maps go on, the map is zoomed in on the Middle Kingdom (`WORLD_MAP_ZOOM`), a road of dots links the chapter's cleared spots, and after a won map the camera pans to the next spot. Once the random battles start, the whole world shows.
+
 The world map also has a PREPARATION menu, similar to the pilot and robot stats screen. There, the player builds their tactic card deck (if they have any cards) and their team presets: many slots, each a 2x8 (or 2x6) grid where they place robots and pilots, so they don't have to place every piece by hand before each battle.
 
 ## Deployment
 
 Deployment is the step right before a battle starts, where the player makes their last adjustments. Once the world map is unlocked, the player can arrange their army. They prepare the 16 squares available to them, choosing where the robots are placed and who pilots them. They can quick-load a team preset if it has the same width as the board, then adjust it by hand for that board. The king must start in the middle of the back row (e1 for White on an 8x8 board). The Middle Kingdom is always white.
 
+From map 1-0 on, every battle board is 6 or 8 wide (`BOARD_WIDTHS` in `src/CONSTANTS.rpy`), so a team preset fits it: the story maps and the random battles' generator (`pick_board` in `src/roguelike.rpy`). The chapter 0 maps (the flashback) keep their 7-wide boards, and the tutorial lessons (`maps/tutorial.rpy`) their 5-wide boards.
+
 Pawns: the roguelite has unlimited pawns (a pilot dropped on the pawn row makes one, "♙ = ∞" in the reserve). In story mode they're limited to the PAWN robots the player owns: a pilot dropped on the pawn row takes one, and the reserve shows how many are left (`story_pawns()` in `src/story_battles.rpy`).
 
 ### Random battles
 
-Done so far (`src/story_battles.rpy`): from `g.progress` `STORY_RANDOM_FROM` (101, right after map 1-0, since `maps/map_1_1.rpy` is still a draft without a battle) the world map shows RANDOM BATTLE and its flag starts a battle made by the roguelite's generator (`Roguelike` in `src/roguelike.rpy`, kept in `story_battles`; each win makes the next one harder). Move `STORY_RANDOM_FROM` when the next maps are written. A random battle is a normal story day: deployment (with the SHIP button), battle, the rewards on the map, the new day. It doesn't change `g.progress`. Losing reloads the checkpoint saved when the flag was clicked, like the story maps. At that point the ship unlocks and the player gets their first robots (see Robots).
+Done so far (`src/story_battles.rpy`): from `g.progress` `STORY_RANDOM_FROM` (105, right after map 1-4, the last written map) the world map shows RANDOM BATTLE and its flag starts a battle made by the roguelite's generator (`Roguelike` in `src/roguelike.rpy`, kept in `story_battles`; each win makes the next one harder). Move `STORY_RANDOM_FROM` when the next maps are written. A random battle is a normal story day: deployment (with the SHIP button), battle, the rewards on the map, the new day. It doesn't change `g.progress`. Losing reloads the checkpoint saved when the flag was clicked, like the story maps. At that point the ship unlocks and the player gets their first robots (see Robots).
+
+## Rubble
+
+RUBBLE is a grey (neutral, color 2) piece that never moves: `'#'` in a FEN (`c.RUBBLE` in `python-packages/fairylion/CONSTANT.py`). It blocks the sliding CHESSMEN (and the pawns in front of it), and any CHESSMAN of either side can move onto it to destroy it, like a capture: a pawn takes it diagonally, a Cannon can hop over it. Knights jump over it. It has no seat, so a pilot on foot can't enter it, and it's worth nothing (the AI doesn't chase it, and it doesn't count as a kill). Its tutorial cards are `tutorial rubble` and `tutorial rubble2`. First used in map 1-4.
 
 ## The ship
 
@@ -194,7 +202,7 @@ A few cards already exist in `src/TAROT.rpy` and `src/PILOT_SKILLS.rpy` (`Tarot_
 
 ## Robots
 
-In story mode, the player starts with 1 KING, 1 ROOK and 1 PAWN (`STORY_START_ROBOTS` in `src/story_battles.rpy`, given when the random battles start). `ROBOTS` keeps every robot the player owns; robots destroyed in battle stay in it. The KING is the one placed in the middle of the back row; Lelouch usually drives it, but any pilot who can drive a King can take his place. The generator gives no free robots in story mode (only in the roguelite). To get more, the player buys them from the United Nations.
+In story mode, the player gets their first robots in map 1-2: lelouch's convoy (1 KING, 1 ROOK, 1 PAWN) and the hangar's BISHOP and PAWN (`STORY_START_ROBOTS` in `src/story_battles.rpy`). From map 1-2 on, the written maps use a deployment too (`story_map_setup`). `ROBOTS` keeps every robot the player owns; robots destroyed in battle stay in it. The KING is the one placed in the middle of the back row; Lelouch usually drives it, but any pilot who can drive a King can take his place. The generator gives no free robots in story mode (only in the roguelite). To get more, the player buys them from the United Nations.
 
 Done so far (`src/un_shop.rpy`): once the random battles start, the United Nations' country on the world map shows their name and the player's money (`g.money`); clicking it opens their shop, which looks like the roguelite's. CHESSMEN cost their chess value (PAWN 1, KNIGHT and BISHOP 3, ROOK 5, QUEEN 9, `UN_ROBOT_PRICE`) and join `ROBOTS`. Upgrades: the RESEARCH LAB costs 6 (`UN_UPGRADE_PRICE`), given to one of the player's robots (not the KING, which always fights). Money: each won random battle gives 7 (`STORY_MONEY_PER_WIN`, with the roguelite's flying coins). The Millenium Dynasty's shop (Cannons) isn't done.
 

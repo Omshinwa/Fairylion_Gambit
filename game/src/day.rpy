@@ -1,5 +1,5 @@
 # DAY
-# One battle = one day (see The ship in ai_prompt/prompt.md). A new day starts when a won battle
+# One battle = one day (see The ship in ai_prompt/SPECS.md). A new day starts when a won battle
 # goes back to the map: l_map_select calls l_new_day. Story mode only (roguelite doesn't use the map).
 # It's a label rather than a python function because it plays dialogue: call l_new_day
 #

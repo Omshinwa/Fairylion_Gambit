@@ -50,6 +50,10 @@ screen s_infobox():
                             
                                 if piece.fen == 'i':
                                     pass
+                                elif piece.fen == c.RUBBLE:
+                                    vbox:
+                                        ypos 720
+                                        use s_battlefield_rubble(piece)
                                 else:
                                     vbox:
                                         ypos 720
@@ -169,6 +173,31 @@ screen s_battlefield_pilot(pilot, index, scale=1, robot=None):
                                 text "{size=-5}[SKILLLIST[skill].desc!i]" yalign 0.5 font 'FONT_normal' size 35:
                                     if len(SKILLLIST[skill].desc)>80:
                                         size 35
+
+screen s_battlefield_rubble(piece, scale=1): # RUBBLE (c.RUBBLE): no pilot and no move, so no stats
+    use s_info_field_layout(scale):
+        button:
+            xysize (1.0,1.0)
+            xpos -15
+            background Frame('gui/bubble_frame.webp', 55, 55, 40, 40)
+            if chess.state == 'selecting':
+                action Function(renpy.call_in_new_context, 'l_tutorial', 'rubble')
+                at t_interactive
+            vbox:
+                hbox: # NAME
+                    xpos INFOBOX_WIDTH//10
+                    ypos 8
+                    text "MODEL:" yalign 0.5 size 25 font "fonts/DRAMEDYXY.ttf" color "#fff"
+                    $ kerning = (8 - len(c.FEN_TO_PIECE[piece.fen]))*4
+                    text "{k=[kerning]}[c.FEN_TO_PIECE[piece.fen].capitalize()]" style 'style_purple_text' color COLOR_HIGHLIGHT()
+                    add 'info_button' yalign 0.5
+                add Solid("#0005") xysize(0.5, 3) ypos 5 xpos INFOBOX_WIDTH//4
+                hbox:
+                    spacing 5
+                    fixed: # SPRITE
+                        xysize (150,150) ypos -10
+                        add img_piece(piece) align (0.5, 0.5) xysize (1.0,1.0)
+                    text _("Blocks sliding CHESSMEN. Move onto it to destroy it.") style "style_info_field" size 28 outlines [ (2, "#ffffff", 0, 0) ] xsize 265 yalign 0.3
 
 screen s_battlefield_robot(piece, scale=1):
     use s_info_field_layout(scale):

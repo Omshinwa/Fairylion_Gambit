@@ -348,6 +348,8 @@ init python:
 
     # find which displayable to use
     def img_piece(piece):
+        if piece.fen == c.RUBBLE: # one picture for every style, made grey by img_square (color 2)
+            return img_square(piece, Image("/skin/pieces/merida/white rubble merida.svg", dpi=288))
         if piece.fen == "i": #inside a robot
             if piece._pilot[0] and piece._pilot[0].id in {'kallen', 'lelouch'} :
                 return img_square(piece, Composite(

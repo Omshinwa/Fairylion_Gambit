@@ -31,6 +31,8 @@ class Simple_Piece():
             self._pilot = pilot
         else:
             self._pilot = [None]
+        if piece == c.RUBBLE: # no seat: nobody can enter it
+            self._pilot = []
 
     def __repr__(self):
         if self.color == 0:

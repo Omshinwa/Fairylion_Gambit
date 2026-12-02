@@ -1,5 +1,5 @@
 # CHARACTER RULES
-# Unique Trust rules of some characters (see Characters in ai_prompt/prompt.md). Story mode only.
+# Unique Trust rules of some characters (see Characters in ai_prompt/SPECS.md). Story mode only.
 #
 #   suzaku: -2 Trust every battle he's deployed in, +2 every battle he isn't.
 #           Once he has talked with lelouch, being deployed no longer costs him Trust.

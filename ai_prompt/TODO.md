@@ -6,9 +6,11 @@ What's left to do. `SPECS.md` (in this folder) has the full design of the game: 
 
 - Code the next 2 maps, each with a scripted fight (see Story in `SPECS.md`):
   1. Done (draft): `maps/map_1_1.rpy`. The two of them encounter kaworu, a friend of kallen. Then they fight some enemies, and kaworu takes part in a Pawn.
-  2. lelouch tells them they need to go to rendezvous point A to retrieve someone before they can go to the Prince (it's on the way anyway). He doesn't tell kallen who: it's nunnally, a scientist and a mercenary. After meeting them, they fight.
+  2. Done (draft): `maps/map_1_2.rpy`. lelouch tells them they need to go to rendezvous point A to retrieve someone before they can go to the Prince (it's on the way anyway). He doesn't tell kallen who: it's nunnally, a scientist and a mercenary. After meeting them, they fight.
+  3. Done (draft): `maps/map_1_3.rpy`. On the way to the Prince, oghi's men catch up with them at the gates of the royal castle.
+  4. Done (draft): `maps/map_1_4.rpy`. The ruins of the royal castle: an Imperial patrol, on a board with RUBBLE (see Rubble in `SPECS.md`).
 - Write all the scenes for those maps. Design the maps and win conditions, and tweak or change the AI if needed.
-- After those 2 maps, the ship becomes available and the random battles start: `STORY_RANDOM_FROM` (`src/story_battles.rpy`) is 102 for now (right after map 1-1). Make it 103 once map 1-2 is written.
+- After those 2 maps, the ship becomes available and the random battles start: `STORY_RANDOM_FROM` (`src/story_battles.rpy`) is 105 (right after map 1-4). Move it when the next maps are written.
 
 ## Characters
 

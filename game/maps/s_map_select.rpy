@@ -16,11 +16,13 @@ label l_map_select:
         $ story_random_start() # see src/story_battles.rpy
     scene onlayer screens
     scene
+    $ world_map_open() # the camera starts on the cleared map's spot, see src/world_map.rpy
     show screen s_map_select
     if rewards_pending: # the day's rewards come first: show them with the map, so the map doesn't flash before them
         show screen s_result_screen
     with dissolve_fast
     call l_new_day # see src/day.rpy
+    $ world_map_move_camera() # then it pans to the next map's spot
 
     label .loop:
     call screen s_pauseScreen(hard_stop=True)
@@ -28,21 +30,59 @@ label l_map_select:
 
 label l_set_level:
     $ g.progress = int(renpy.input(prompt='g.progress (in base 100), current: [g.progress]'))
+    $ world_map_camera_at = g.progress # no pan, see src/world_map.rpy
     $ renpy.set_screen_variable('current_chapter', str(g.progress//100), screen='s_map_select', layer='master')
-    $ renpy.set_screen_variable('current_mission',  str(g.progress%10), screen='s_map_select', layer='master')
+    $ renpy.set_screen_variable('current_mission',  str(g.progress%100), screen='s_map_select', layer='master')
     return
 
 screen s_map_select():
     layer 'master'
     # check team / robots
-    add 'map'
-    
-    default flag_position = [(1040, 730), (1040, 730), (1040, 730)]
 
     default current_chapter = str(g.progress//100)
     default current_mission = str(g.progress%100)
 
     $ next_battle = story_next_battle(current_chapter, current_mission) # a written map, or a random battle (src/story_battles.rpy)
+
+    # the map, zoomed in on the route of the story maps, or the whole world (src/world_map.rpy)
+    $ zoom = world_map_zoom()
+    $ progress = int(current_chapter) * 100 + int(current_mission)
+    $ spot = world_map_spot(progress)
+    $ route = [] if story_random_part(progress) else world_map_route(progress) # the cleared spots of the chapter, then this one
+    fixed at t_world_map_camera:
+        xysize (int(WORLD_MAP_SIZE[0] * zoom), int(WORLD_MAP_SIZE[1] * zoom))
+        add Transform('map', zoom=zoom)
+        for x, y in world_map_road(route, zoom):
+            add 'images/overworld/path_dot.svg' pos (x, y) anchor (0.5, 0.5)
+        for x, y in route[:-1]:
+            add 'images/overworld/spot.svg' pos (int(x * zoom), int(y * zoom)) anchor (0.5, 0.5)
+
+        button at t_interactive: # the next map
+            pos (int(spot[0] * zoom), int(spot[1] * zoom))
+            xysize 200,200
+            anchor 0.5,0.5
+            if zoom > 1:
+                add 'images/overworld/spot_ring.svg' at t_world_spot_pulse
+                add 'images/overworld/spot_current.svg' align (0.5, 0.5)
+            add 'flag': # on the zoomed map, the flag stands on the spot and is bigger
+                align (0.5, 0.5)
+                zoom (2.0 if zoom > 1 else 1.0)
+                nearest (zoom > 1)
+                yoffset (-58 if zoom > 1 else 0)
+            action Function(update_local_checkpoint_and_autosave), Play('audio', 'sound/UI/enter_142.wav'), Jump(next_battle)
+
+        if un_shop_open(): # the United Nations sell CHESSMEN and upgrades, see src/un_shop.rpy
+            button at t_interactive:
+                pos (int(490 * zoom), int(600 * zoom)) # on their country, the big blue one
+                anchor (0.5, 0.5)
+                action Call('l_un_shop')
+                vbox:
+                    text name('The united nations').upper() style 'style_3d_big_txt' size 40 xalign 0.5
+                    fixed:
+                        xalign 0.5
+                        fit_first True
+                        use s_money(30)
+
     button at t_interactive:
         if next_battle == STORY_BATTLE_LABEL:
             text _('RANDOM BATTLE') style 'style_3d_big_txt' pos 20,20
@@ -71,28 +111,6 @@ screen s_map_select():
                     action Call('l_ship')
                     text _('SHIP') style 'style_3d_big_txt'
 
-
-    button at t_interactive:
-        # pos flag_position[g.progress]
-        pos (1040, 730)
-        xysize 200,200
-        anchor 0.5,0.5
-        add 'flag':
-            align (0.5,0.5)
-        # add "#666"
-        action Function(update_local_checkpoint_and_autosave), Play('audio', 'sound/UI/enter_142.wav'), Jump(next_battle)
-
-    if un_shop_open(): # the United Nations sell CHESSMEN and upgrades, see src/un_shop.rpy
-        button at t_interactive:
-            pos (490, 600) # on their country, the big blue one
-            anchor (0.5, 0.5)
-            action Call('l_un_shop')
-            vbox:
-                text name('The united nations').upper() style 'style_3d_big_txt' size 40 xalign 0.5
-                fixed:
-                    xalign 0.5
-                    fit_first True
-                    use s_money(30)
 
     add 'i_clouds_loop'
 

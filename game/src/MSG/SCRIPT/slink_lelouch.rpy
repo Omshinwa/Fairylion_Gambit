@@ -1,4 +1,4 @@
-label l_slink_lelouch_kallen:
+label l_talk_kallen_lelouch_1:
     # scene bg barracks
     show kallen at left
     show lelouch at right

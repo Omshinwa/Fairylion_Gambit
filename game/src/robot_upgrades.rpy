@@ -1,4 +1,4 @@
-# ROBOT UPGRADES (story mode). See Robots in ai_prompt/prompt.md.
+# ROBOT UPGRADES (story mode). See Robots in ai_prompt/SPECS.md.
 #   - A robot's upgrades are robot.upgrades, a set of ids of ROBOT_UPGRADES. They stay when the robots are made
 #     again for a new board (story_robots_refresh in src/story_battles.rpy).
 #   - They'll be bought from the United Nations (not done yet): for now only the test labels give them.

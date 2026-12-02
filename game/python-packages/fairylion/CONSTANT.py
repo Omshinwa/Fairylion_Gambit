@@ -7,11 +7,15 @@ COLOR_TO_SIGN = {0:1, 1:-1, 2:0}
 SIGN_TO_COLOR = {1:0, -1:1}
 COLOR_TO_STR = {0:'white', 1:'black', 2:'grey'}
 
-FEN_TO_VALUE = {'p':100, 'n':300, 'b':300, 'r':500, 'q':900, 'k':300, 'g':300, 'c':300, 'i':50}
+# RUBBLE: a neutral (color 2) block that never moves and has no seat. It stops sliding pieces, and any piece
+# can move onto it to destroy it, like a capture. Worth nothing, so the AI doesn't chase it.
+RUBBLE = '#'
+
+FEN_TO_VALUE = {'p':100, 'n':300, 'b':300, 'r':500, 'q':900, 'k':300, 'g':300, 'c':300, 'i':50, RUBBLE:0}
 PIECE_TO_FEN = { 'pawn':'p', 'knight':'n', 'bishop':'b',
-'rook':'r', 'queen':'q', 'king':'k', 'infantry':'i', 'ghost':'g', 'cannon':'c', 'mann':'m', 'fairylion':'f', 'jester':'j', 'dragon':'d', 'sentinel':'s'}
+'rook':'r', 'queen':'q', 'king':'k', 'infantry':'i', 'ghost':'g', 'cannon':'c', 'mann':'m', 'fairylion':'f', 'jester':'j', 'dragon':'d', 'sentinel':'s', 'rubble':RUBBLE}
 FEN_TO_PIECE = { value:key for key, value in PIECE_TO_FEN.items() }
-FEN_TO_TYPE = {'p':'^', 'n':'L', 'b':'x', 'r':'+', 'q':'*', 'k':'#', 'g':'L', 'c':'x', 'i':'i'}
+FEN_TO_TYPE = {'p':'^', 'n':'L', 'b':'x', 'r':'+', 'q':'*', 'k':'#', 'g':'L', 'c':'x', 'i':'i', RUBBLE:'rubble'} # RUBBLE: not its fen, '#' is the KING's type
 
 FEN_TO_CLASS = {'p':'p', 'n':'m', 'b':'m', 'r':'M', 'q':'M', 'k':'K', 'g':'m', 'c':'m', 'i':'m'}
 

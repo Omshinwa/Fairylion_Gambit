@@ -16,7 +16,7 @@ default AFFINITY = {} # (id_a, id_b) sorted -> int, lelouch pairs are stored as 
 
 # Affinities a new story starts with (the pair's order doesn't matter), applied by affinity_reset()
 define AFFINITY_START = {
-    # kallen (see Characters in ai_prompt/prompt.md)
+    # kallen (see Characters in ai_prompt/SPECS.md)
     ('kallen', 'stanley'): -2,
     ('kallen', 'china'): -2,
     ('kallen', 'cc'): -2,
