@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A cell of the Relationships LD plot (s_affinity_diamond in src/affinity.rpy): a square on its point,
+     white at the top to grey at the bottom, so ColorizeMatrix(dark, light) shades it like the loyalty hearts. -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="256" height="256" viewBox="0 0 256 256">
+	<defs>
+		<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#ffffff"/>
+			<stop offset="1" stop-color="#404040"/>
+		</linearGradient>
+	</defs>
+	<polygon points="128,0 256,128 128,256 0,128" fill="url(#shade)"/>
+</svg>

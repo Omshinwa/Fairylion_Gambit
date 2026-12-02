@@ -1,3 +1,5 @@
+# TODO the relationship tab also has unused code that displays it like a table (redundant), remove it if you keep the pyramid display
+
 # AFFINITY
 # Every pair of characters has an affinity. Lelouch's affinity with a pilot is that pilot's
 # Trust (pilot.trust, see src/loyalty.rpy), so both go through the same functions here.
@@ -101,10 +103,13 @@ init python:
 # RELATIONSHIPS: each cell is the affinity between two pilots, as a letter graded and colored like loyalty
 # (TRUST_TO_LOYALTY, LOYALTY_LETTERS).
 # Lelouch's row and column are Trust.
-#   s_relationships_table():       every pilot in TEAM as a row and a column
-#                                  (RELATIONSHIPS tab of the PILOTS list, src/pilot_list.rpy)
+#   s_relationships_table():       every pilot in TEAM (RELATIONSHIPS tab of the PILOTS list, src/pilot_list.rpy),
+#                                  drawn as an LD plot (s_relationships_ld_plot) or, with RELATIONSHIPS_LD_PLOT = False,
+#                                  as the old square table (s_relationships_table_grid)
 #   s_pilot_relationships(pilot):  only that pilot's row
 #                                  (RELATIONSHIPS tab of their profile, s_character_info in src/PILOT_screen.rpy)
+
+define RELATIONSHIPS_LD_PLOT = True # False: back to the old square table, s_relationships_table_grid
 
 screen s_affinity_face(member, cell, highlight=False):
     fixed:
@@ -120,21 +125,109 @@ screen s_affinity_value(a, b, cell, talk=False): # talk: show (and play) the tal
     $ level = TRUST_TO_LOYALTY(get_affinity(a, b))
     $ letter = LOYALTY_LETTERS[level]
     $ color = LOYALTY_COLORS[level][0]
-    if talk and talk_available(a, b):
-        button at t_interactive:
-            style 'empty'
-            xysize (cell, cell)
-            background Solid(AFFINITY_CELL_COLOR)
-            action Return(('talk', a, b)) # l_pilot_list plays it
-            text letter style 'style_3d_big_txt' size max(18, int(cell * 0.4)) xalign 0.5 ypos 0.05 color color
+    button:
+        style 'empty'
+        xysize (cell, cell)
+        add Solid(AFFINITY_CELL_COLOR)
+        text letter style 'style_3d_big_txt' size max(18, int(cell * 0.55)) align (0.5, 0.5) color color
+        
+        if talk and talk_available(a, b):
+            at t_interactive
             text _("TALK") style 'style_3d_big_txt' size max(16, int(cell * 0.28)) xalign 0.5 yalign 0.9 at t_talk_pulse
-    else:
-        fixed:
-            xysize (cell, cell)
-            add Solid(AFFINITY_CELL_COLOR)
-            text letter style 'style_3d_big_txt' size max(18, int(cell * 0.55)) align (0.5, 0.5) color color
+            action Return(('talk', a, b)) # l_pilot_list plays it
+
 
 screen s_relationships_table():
+    if RELATIONSHIPS_LD_PLOT:
+        use s_relationships_ld_plot()
+    else:
+        use s_relationships_table_grid()
+
+# LD PLOT, like Haploview's but standing up: a pyramid of diamonds whose bottom row is the faces, one diamond
+# each. The diamond of pilots i and j is where the diagonal going up-right from face i meets the one going
+# up-left from face j, so each pair shows once (an affinity is the same both ways).
+# Hovering a diamond lights up its two faces and the two diagonals that cross on it.
+
+define AFFINITY_DIAMOND = "images/misc/affinity_diamond.svg" # white to grey, tinted with the grade's colors
+
+init python:
+    class AffinityDiamondMask(object):
+        """focus_mask of an LD plot diamond: only the diamond, not the corners of its square box,
+        which overlap the neighbor diamonds."""
+        def __init__(self, size):
+            self.size = size
+
+        def __call__(self, x, y):
+            half = self.size / 2.0
+            return abs(x - half) + abs(y - half) <= half
+
+        def __eq__(self, other): # an equal mask keeps the screen from remaking the button (and its TALK pulse)
+            return isinstance(other, AffinityDiamondMask) and other.size == self.size
+
+        def __hash__(self):
+            return hash(self.size)
+
+screen s_relationships_ld_plot():
+    $ members = affinity_table_members(None)
+    if len(members) < 2:
+        text _("No relationships yet.") style 'style_3d_big_txt' xalign 0.5 ypos 100
+    else:
+        $ n = len(members)
+        $ cell = int(max(50, min(150, 1260 / n, 1720 / (n + 1.0)))) # a diamond's width and height, faces included
+        $ bottom = (n - 1) * cell // 2 # y of the faces' row; every row above is half a diamond higher
+        $ hovered_pair = GetTooltip() # (i, j) of the diamond under the mouse
+        $ hovered_pair = hovered_pair if isinstance(hovered_pair, tuple) else ()
+        $ hi, hj = hovered_pair or (-1, -1)
+        fixed:
+            xysize (n * cell, bottom + cell)
+            xalign 0.5
+            for i, member in enumerate(members):
+                fixed:
+                    xysize (cell, cell)
+                    pos (i * cell, bottom)
+                    use s_affinity_face_diamond(member, cell, highlight=i in hovered_pair)
+            for i in range(n):
+                for j in range(i + 1, n):
+                    fixed:
+                        xysize (cell, cell)
+                        pos ((i + j) * cell // 2, bottom - (j - i) * cell // 2)
+                        # lit up on face hi's up-right diagonal (i == hi) and face hj's up-left one (j == hj)
+                        use s_affinity_diamond(members[i], members[j], cell, (i, j), highlight=(i == hi or j == hj))
+
+screen s_affinity_face_diamond(member, cell, highlight=False):
+    # a face cut to a diamond, on a diamond frame that lights up when a pair it is in is hovered
+    $ frame_color = (COLOR_HIGHLIGHT(), COLOR_HIGHLIGHT()) if highlight else ("#2a2a2a", "#6a6a6a")
+    $ face = cell - 16
+    fixed:
+        xysize (cell, cell)
+        add AFFINITY_DIAMOND xysize (cell - 6, cell - 6) align (0.5, 0.5) matrixcolor ColorizeMatrix(*frame_color)
+        add AlphaMask(Transform(member.img_side(), xysize=(face, face)), Transform(AFFINITY_DIAMOND, xysize=(face, face))) align (0.5, 0.5)
+
+screen s_affinity_diamond(a, b, cell, pair, highlight=False): # pair: (i, j), the tooltip telling s_relationships_ld_plot what to light up
+    # the grade's letter on a diamond shaded in the loyalty's colors, like the hearts;
+    # highlight: in a frame of the highlight color, like the faces' (s_affinity_face_diamond)
+    $ level = TRUST_TO_LOYALTY(get_affinity(a, b))
+    $ talk = talk_available(a, b)
+    button:
+        style 'empty'
+        xysize (cell, cell)
+        focus_mask AffinityDiamondMask(cell)
+        tooltip pair
+        if talk:
+            at t_interactive
+            action Return(('talk', a, b)) # l_pilot_list plays it
+        else:
+            action NullAction() # still hoverable, to light up the two faces
+        if highlight:
+            add AFFINITY_DIAMOND xysize (cell - 6, cell - 6) align (0.5, 0.5) matrixcolor ColorizeMatrix(COLOR_HIGHLIGHT(), COLOR_HIGHLIGHT())
+        $ inner = cell - 16 if highlight else cell - 6
+        add AFFINITY_DIAMOND xysize (inner, inner) align (0.5, 0.5) matrixcolor ColorizeMatrix(LOYALTY_COLORS[level][1], LOYALTY_COLORS[level][0])
+        text LOYALTY_LETTERS[level] style 'style_3d_big_txt' size max(18, int(cell * 0.36)) align (0.5, 0.42 if talk else 0.5)
+        if talk:
+            text _("TALK") style 'style_3d_big_txt' size max(14, int(cell * 0.16)) xalign 0.5 yalign 0.75 at t_talk_pulse
+
+# THE OLD SQUARE TABLE (backup, shown when RELATIONSHIPS_LD_PLOT = False): every pilot as a row and a column
+screen s_relationships_table_grid():
     $ members = affinity_table_members(None)
     if len(members) < 2:
         text _("No relationships yet.") style 'style_3d_big_txt' xalign 0.5 ypos 100

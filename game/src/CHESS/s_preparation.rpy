@@ -44,6 +44,14 @@ label l_start_battle():
                     pass
                 "No":
                     return
+        $ ship_warning = ship_idle_warning() # an empty ship room and idle pilots (src/ship.rpy)
+        if ship_warning:
+            menu:
+                "[ship_warning]"
+                "Yes":
+                    pass
+                "No":
+                    return
 
     # START BATTLE ANIMATION
     $ f_dismiss()
@@ -150,7 +158,7 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
 
             hbox:
                 ypos PREP_X_MARGIN*2 - 40
-                $ inventory = [pilot for pilot in TEAM if ship_room_of(pilot) is None] # pilots in a ship room don't fight (src/ship.rpy)
+                $ inventory = ship_deployment_reserve() # pilots in a ship room: greyed, last in the default sort (src/ship.rpy)
                 text _("Reserve") xalign 0.5 size 50
                 text _("sort:\n[Pilot.sort_method]") text_align 0 yoffset -4 size 30
 
@@ -212,8 +220,8 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
                         at transform:
                             matrixcolor ColorizeMatrix("#7e0000","#ff0")
 
-                    if pilot_or_robot == 'pilot': # greyed: can't drive the selected robot. see src/PILOT_screen.rpy
-                        use s_pilot_icon(element, greyed=(type(v_select) == Robot_Piece and v_select.fen != 'p' and not pilot_fits_robot(element, v_select.type)))
+                    if pilot_or_robot == 'pilot': # greyed: in a ship room, or can't drive the selected robot. see src/PILOT_screen.rpy
+                        use s_pilot_icon(element, greyed=(ship_room_of(element) is not None or (type(v_select) == Robot_Piece and v_select.fen != 'p' and not pilot_fits_robot(element, v_select.type))))
 
                     elif pilot_or_robot == 'robot':
 
@@ -324,6 +332,7 @@ init python:
         element.deployed = True
         target = chess.board[pos]
         if isinstance(element, Pilot):
+            ship_unassign(element) # a pilot in a ship room leaves it to fight (src/ship.rpy)
             # PILOT
             if chess.POS_TO_XY[pos][1] == 1: # pawn line, must be a pawn PILOT
                 f_unprepare(target)
