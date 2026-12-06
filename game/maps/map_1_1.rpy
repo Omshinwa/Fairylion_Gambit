@@ -43,8 +43,8 @@ label l_map_1_1:
     $ chess.drop_with('R', 'a2')
     $ get('R').pilot = kallen
     pause 0.3
-    call l_move_piece('a2f2', 0.5)
-    call l_move_piece('a1b1', 0.4)
+    move kallen 5 right time 0.5
+    move lelouch 1 right time 0.4
     pause 0.3
 
     # kaworu runs to them, on foot
@@ -101,7 +101,7 @@ label l_map_1_1:
     lelouch "Can you pilot a PAWN?"
     show kaworu at left
     kaworu "Leave it to me!"
-    call l_move_piece('d3d2', 0.4) # kaworu enters the PAWN
+    move kaworu 1 down time 0.4 # kaworu enters the PAWN
     $ TEAM.append(kaworu)
     kaworu "It's a bit cramped... but it moves!"
     show kallen at right

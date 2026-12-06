@@ -46,7 +46,7 @@ Each character has a story that can change their gameplay: unique rules that aff
   1. A conversation where she convinces lelouch.
   2. Put nunnally in the classroom with cc or china. This works even if the teacher hasn't learned all their skills.
   3. Put nunnally in a robot with an extra seat, with the same teacher, to finalize it. She learns the skill, and a scripted dialogue plays.
-- `kallen`: a Middle Kingdom soldier, known as "the Lion of the battlefield". Blunt and proud, like Kallen in Code Geass. She starts with some affinities already set: -2 with stanley, china and cc, and +2 with kaworu (`AFFINITY_START` in `src/affinity.rpy`, applied when a new story starts).
+- `kallen`: a Middle Kingdom soldier. Blunt and proud, like Kallen in Code Geass. She starts with some affinities already set: -2 with stanley, china and cc, and +2 with kaworu (`AFFINITY_START` in `src/affinity.rpy`, applied when a new story starts).
 - `suzaku`: the Prince of the Middle Kingdom (`young_suzaku` in the flashback). He loses 2 Trust every time you deploy him, and gains 2 Trust every time he isn't deployed. After talking with lelouch, he stops losing Trust when deployed. Implemented in `src/character_rules.rpy` (counted when a battle starts). The talk with lelouch must set the flag: `$ done_flag['oncePerRun'].add('suzaku_trusts_lelouch')`.
 - `kaworu`: kallen's friend. Personality and gender not decided yet.
 - `oghi`: kallen's superior, who betrays the Middle Kingdom.

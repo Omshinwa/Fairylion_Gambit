@@ -1,12 +1,13 @@
 # Creator-Defined Statement for move command
-# Syntax: move {who} {where}
+# Syntax: move {who} {where} [time {seconds}]
 # Example: move kallen 1 toward lelouch
 #          move kallen a8
-#          move lelouch 2 left
+#          move lelouch 2 left time 0.5
 
 # Move by square notation:
-# move kallen a8
+# move kallen a8               # a bare word is a square only if it is on the current board
 # move lelouch "d3"
+# move lelouch target_sq       # any other word is a Python expression (here a variable holding 'd3')
 
 # Move by directional offset (left, right, up, down):
 # move kallen 2 right          # Move kallen 2 squares to the right
@@ -17,6 +18,9 @@
 # Move toward/away from another piece:
 # move kallen 1 toward lelouch  # Move kallen 1 square toward lelouch
 # move kallen 2 away lelouch    # Move kallen 2 squares away from lelouch
+
+# Animation time (any form above), passed to l_move_piece as anim_time:
+# move kallen 1 down time 0.4
 
 python early:
 
@@ -44,12 +48,12 @@ python early:
             return None, None
 
         # Square notation like 'a8', 'd3'
-        if len(tokens) == 1 and len(str(tokens[0])) == 2:
-            try:
-                dest_pos = chess.A8_TO_POS(str(tokens[0]).lower())
-                return piece, chess.POS_TO_A8(piece.pos) + chess.POS_TO_A8(dest_pos)
-            except:
-                pass
+        if len(tokens) == 1 and isinstance(tokens[0], str):
+            square = tokens[0].lower()
+            if not _is_board_square(square):
+                renpy.say(None, f"ERROR: '{tokens[0]}' is not a square of this board")
+                return None, None
+            return piece, chess.POS_TO_A8(piece.pos) + square
 
         # Directional: amount + direction [+ target]
         try:
@@ -107,27 +111,51 @@ python early:
     def parse_move_statement(l):
         who = l.simple_expression()
         where_tokens = []
+        time_expr = None
         while not l.eol():
+            if l.keyword('time'):
+                time_expr = l.require(l.simple_expression)
+                continue
             tok = l.simple_expression()
             if tok is not None:
                 where_tokens.append(tok)
             else:
                 break
-        return (who, where_tokens)
+        return (who, where_tokens, time_expr)
 
 
     _MOVE_KEYWORDS = frozenset({'left', 'right', 'up', 'down', 'toward', 'away'})
 
+    def _looks_like_square(text):
+        """'a8'-style text: one letter, one digit (A8_TO_POS reads a single digit)."""
+        return len(text) == 2 and 'a' <= text[0] <= 'z' and '1' <= text[1] <= '9'
+
+    def _is_board_square(text):
+        """A square of the current board, like 'a8'."""
+        return (_looks_like_square(text)
+                and ord(text[0]) - ord('a') < chess.size[0]
+                and int(text[1]) <= chess.size[1])
+
+    def _move_eval_token(text):
+        """A bare keyword or board square stays text; anything else is a Python expression."""
+        if text in _MOVE_KEYWORDS or _is_board_square(text):
+            return text
+        try:
+            return renpy.python.py_eval(text)
+        except NameError:
+            if _looks_like_square(text):
+                raise Exception(f"move: {text} is not a square of this board ({chess.size[0]}x{chess.size[1]})")
+            raise
+
     def execute_move_statement(parsed):
-        who_expr, where_tokens = parsed
+        who_expr, where_tokens = parsed[0], parsed[1]
+        time_expr = parsed[2] if len(parsed) > 2 else None # .rpyc files compiled before 'time' hold 2 items
         who_val = renpy.python.py_eval(who_expr)
-        evaled_tokens = [
-            t if t in _MOVE_KEYWORDS else renpy.python.py_eval(t)
-            for t in where_tokens
-        ]
+        evaled_tokens = [_move_eval_token(t) for t in where_tokens]
         piece, move = _move_resolve_dest(who_val, evaled_tokens)
         if move is not None:
-            renpy.call('l_move_piece', move)
+            anim_time = renpy.python.py_eval(time_expr) if time_expr is not None else None
+            renpy.call('l_move_piece', move, anim_time)
 
 
     renpy.register_statement("move",

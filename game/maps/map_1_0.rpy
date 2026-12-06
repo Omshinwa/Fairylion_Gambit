@@ -22,8 +22,13 @@ label l_map_1_0:
     oghi "The war is lost, the Prince is dead."
     kallen "You don't know that!"
     oghi "He's been missing for 3 years. Most of the platoon agree."
-    kallen "Regardless, I'll never lick [name('imperial')] boots!"
-    oghi "I expected you would say that..."
+    kallen "You're crazy! Have you seen the way they think?!"
+    oghi "Oh I do! Survival of the fittest? That talks to me."
+    oghi "I'm good as long as I survive."
+    kallen "..."
+    oghi "Come [kallen()]. You have potential, they welcome skilled pilots."
+    kallen "If you think I would ever join [name('the Empire')], you knew nothing about me."
+    oghi "I'm sad to hear you say that..."
     $ chess_camera.center_on()
     play sound 'sound/board/foot_road.wav'
     $ chess.drop('i', 'c2', 0)
@@ -35,15 +40,18 @@ label l_map_1_0:
     show kallen zorder -19 at left
     kallen "!"
     kallen "Let me go!"
-    oghi "No can do, we will use you as leverage. To prove our good faith to [name('the Empire')]."
-    oghi "''{b}The Lion of the battlefield{/b}''. You're getting pretty famous you know?"
+    oghi "Then we will use you as leverage to prove our good faith to [name('the Empire')]."
+    oghi "You know, you already have a reputation?"
+    oghi "They call you {i}The Lion on the battlefield{/i}."
+    oghi "Maybe has something to do with the hair?"
     kallen "!"
     kallen "Gnn! let me GO-OAAAH!"
     call l_move_piece('c3b3', 0.5)
     $ chess.remove_piece(get(kallen))
     with dissolve
     hide kallen
-    "[kallen()] ran away."
+    "{i}[kallen()] ran away."
+    oghi "!"
     oghi "What are you waiting for? Go after her!"
     oghi "Use the CHESSMEN if you have to!"
     scene
@@ -71,7 +79,7 @@ label l_map_1_0:
 
     $ chess_camera.center_on()
 
-    call l_move_piece('g3f3')
+    move kallen 1 left
     pause 0.3
     $ chess.drop_with('n', 'g4')
     $ chess_camera.center_on('g4')
@@ -158,13 +166,6 @@ label l_map_1_0_Win:
     if abs(get(lelouch).x - get(kallen).x) + abs(get(lelouch).y - get(kallen).y) > 2:
         move kallen 1 toward lelouch
 
-    # show black with dissolve
-    # $ chess.set_fen("7/7/7/7/7/7")
-    # $ chess.drop('K', 'c3', 0)
-    # $ get('K').pilot = lelouch
-    # $ chess.drop(kallen, 'e3', 0)
-    # hide black with dissolve
-
     show kallen at right
     kallen "..."
     kallen "Thank you, but who are you?"
@@ -233,7 +234,7 @@ label l_map_1_0_bis_endTurn:
     return
 
 label l_map_1_0_bis_Win:
-    lelouch "Let's go, Lion of the Battlefield. We have a long road ahead."
+    lelouch "Let's go, Fiery Lion. We have a long road ahead."
 
     scene
     with dissolve
@@ -249,23 +250,3 @@ label l_map_1_0_bis_Win:
     oghi "Go after them! Take more Chessmen if you have to!"
     $ g.progress = 101
     return
-    
-label l_story_to_roguelike:
-    "This is the end of the story demo. Thank you for playing."
-    "Switching to endless roguelite mode."
-
-    scene onlayer screens
-    scene
-    if not_done('tuto_basic'):
-        call l_tutorial('basic', False)
-    $ g.money = 10
-    $ rogue = Roguelike()
-    $ g.items['undo'] = 3
-
-    if g.difficulty == 'easy':
-        $ g.items['undo'] = 999
-    $ chess = Chess_control((6,5))
-    $ TEAM = [lelouch, kallen, GenericPilot(), GenericPilot()]
-    $ ROBOTS = [Robot_Piece('r',color=0), Robot_Piece('n',color=0), Robot_Piece('b',color=0), Robot_Piece('q',color=0)]
-    show screen s_roguelike
-    jump l_rogue_next_map

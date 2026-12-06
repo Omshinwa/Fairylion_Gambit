@@ -6,7 +6,7 @@ init -2 python:
             if self.id == 'lelouch': 
                 s = _("Banished prince of [name('the Holy Empire')]. Good leader but poor piloting skills.")
             elif self.id == 'kallen': 
-                s = _("The 'Lion of the Battlefield'. A pilot prodigy from [name('the Middle Kingdom')].")
+                s = _("The 'Fiery Lion'. A pilot prodigy from [name('the Middle Kingdom')].")
             elif self.id == 'cc': 
                 s = _("A girl who was part of the 'Super Soldier' project. She vowed to not harm anymore.")
             elif self.id == 'nunnally': 
