@@ -95,7 +95,7 @@ screen s_map_select():
             button at t_interactive: # list of the pilots and their HP, see src/pilot_list.rpy
                 xalign 1.0
                 action Call('l_pilot_list')
-                text _('PILOTS') style 'style_3d_big_txt'
+                text _('RESERVE') style 'style_3d_big_txt'
             if talks_available(): # two pilots can talk, see src/talks.rpy
                 button at t_interactive:
                     xalign 1.0

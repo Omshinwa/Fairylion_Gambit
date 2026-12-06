@@ -39,8 +39,10 @@ init -2 python:
 # Maybe someday she killed someone and decided to never kill (maybe a dog or something). VV remembers
 
 label l_pilot_desert(pilot):
-    # a Grey pilot leaves the group on a new day (see l_new_day in src/day.rpy)
+    # an E pilot leaves the group on a new day (see l_new_day in src/day.rpy)
     # placeholder talk for everyone: give a character their own lines with "if pilot.id == 'kallen':", like in l_pilot_death
+    if pilot == lelouch:
+        jump l_lelouch_desert # the story can't go on without him
     $ deserter = getattr(character, pilot.id) # their Character, to talk as them
     deserter "[lelouch.name], I'm done. I can't follow you anymore."
     lelouch "Then go. I won't stop you."
@@ -49,6 +51,16 @@ label l_pilot_desert(pilot):
         TEAM.remove(pilot)
         DEAD_OR_DESERT.append(pilot) # they won't talk anymore, except in flashbacks
     return
+
+label l_lelouch_desert:
+    # lelouch's own Trust fell to E and he leaves the group (l_pilot_desert): game over (l_game_over in src/game_manager.rpy)
+    lelouch "..."
+    if not nunnally.isHere():
+        lelouch "[nunnally()]..."
+        lelouch "This has no meaning without you."
+    lelouch "Goodbye."
+    "Without [lelouch.name], the group falls apart."
+    jump l_game_over
 
 label l_pilot_death(pilot):
     if pilot == lelouch: 

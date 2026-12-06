@@ -163,11 +163,9 @@ screen s_pilot_tab_stats(pilot):
         $ loyalty_text = "{} ({})".format(pilot.trust, __(LOYALTY_TO_NAME[loyalty_level]))
     # drawn with Ren'Py's emoji font, without the outline (it draws a stroke across emoji)
     $ loyalty_text += " {outlinecolor=#0000}" + LOYALTY_EMOJI[loyalty_level] + "{/outlinecolor}"
-    $ show_loyalty = pilot.id != 'lelouch' # Trust is the others' loyalty to lelouch, he has none himself
-    $ stat_rows = 4 if show_loyalty else 3
     vbox:
         spacing 10
-        grid 2 stat_rows:
+        grid 2 4:
             yspacing -20
             xspacing 80
             text _("HEALTH:") style 'style_3d_big_txt' align 1.0,0.5
@@ -186,9 +184,8 @@ screen s_pilot_tab_stats(pilot):
             text _("VALUE?") style "style_3d_big_txt" align 1.0,0.5
             text _("[pilot.price_euristic()]") font "fonts/cmu_b.ttf" size 60 color "#ffffff" outlines [ (4, "#000000", 0, 2) ]  yalign 1.0
 
-            if show_loyalty:
-                text _("LOYALTY:") style "style_3d_big_txt" align 1.0,0.5
-                text loyalty_text font "fonts/cmu_b.ttf" size 60 color loyalty_color[0] outlines [ (4, loyalty_color[1], 0, 2) ] yalign 1.0
+            text _("LOYALTY:") style "style_3d_big_txt" align 1.0,0.5
+            text loyalty_text font "fonts/cmu_b.ttf" size 60 color loyalty_color[0] outlines [ (4, loyalty_color[1], 0, 2) ] yalign 1.0
 
         # LOYALTY passive (see src/loyalty.rpy)
         $ loyalty_desc = loyalty_passive_desc(pilot)

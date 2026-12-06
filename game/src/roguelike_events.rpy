@@ -216,7 +216,7 @@ screen s_result_screen_mini(battle=True, state=None, original=None, original_xp=
                                             text _("HP: [pilot.health]/[pilot.max_health]") xalign 0.0 style 'style_big_white_text' color '#ffa'
 
                                             if state>=1:
-                                                $ rest_gain = pilot.rest_gain() # Red loyalty and the Rest skill add to it
+                                                $ rest_gain = pilot.rest_gain() # A loyalty and the Rest skill add to it
                                                 if 'rest' in pilot.skills['once']:
                                                     text _("> xtra rest: +[rest_gain]") ypos -10  xalign 0.0 font "fonts/Compagnon-Medium.otf"  style 'style_big_white_text' size 30 at t_emphazise_text
                                                 else:

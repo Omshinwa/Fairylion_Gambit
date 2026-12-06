@@ -11,7 +11,7 @@ label l_new_day:
         if ship_unlocked:
             call l_ship_day
 
-    # Grey pilots may leave the group, after a short talk with lelouch (see src/loyalty.rpy)
+    # E pilots may leave the group, after a short talk with lelouch (see src/loyalty.rpy)
     $ deserters = loyalty_deserters()
     while deserters:
         call l_pilot_desert(deserters.pop(0)) # see src/MSG/SCRIPT/pilot_lines.rpy

@@ -94,6 +94,20 @@ label l_after_failed_mission:
         "failed to load the checkpoint"
     return
 
+label l_game_over:
+    # the story can't go on (lelouch left the group, l_lelouch_desert): DEFEAT, then back to the
+    # last checkpoint (the start of the last battle), like a lost battle (l_after_failed_mission)
+    scene onlayer screens
+    play audio "sound/misc/YUHELI_00.wav"
+    show defeat onlayer screens zorder 2 with pointillisme
+    call screen s_pauseScreen(False)
+    show black onlayer screens with transition_bars
+    if renpy.can_load(LOCAL_CHECKPOINT_SLOT):
+        $ renpy.load(LOCAL_CHECKPOINT_SLOT)
+    "failed to load the checkpoint"
+    $ renpy.set_return_stack([])
+    jump start # no checkpoint: back to the main menu
+
 label l_animation_win:
     scene onlayer screens
     $ chess_camera.reset_dezoom_view()

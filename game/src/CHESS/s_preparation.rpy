@@ -316,7 +316,7 @@ init python:
         renpy.restart_interaction()
 
     def f_prep_drop_piece(element, pos):
-        # Yellow and Grey loyalty: won't be deployed if they can die (see src/loyalty.rpy)
+        # D and E loyalty: won't be deployed if they can die (see src/loyalty.rpy)
         if isinstance(element, Pilot) and not element.deployed and not loyalty_can_deploy(element):
             loyalty_refuse_notify(element)
             return
