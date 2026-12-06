@@ -105,14 +105,14 @@ screen s_tab_bar(tabs): # tabs: [(tab_id, name), ...]
 # A PILOT'S ICON, as in the deployment's reserve: their face and their HP (or EXP stars, with Pilot.sort_method).
 # Fills its parent (a 100x100 drag in the deployment, src/CHESS/s_preparation.rpy, and in the ship, src/ship.rpy).
 #   picked: the yellow tint of the pilot the player picked.   greyed: the grey tint of a pilot that can't be picked.
-screen s_pilot_icon(pilot, picked=False, greyed=False):
+#   ship: the SHIP label of a pilot who spends the day in a ship room (src/ship.rpy).
+screen s_pilot_icon(pilot, picked=False, greyed=False, ship=False):
     fixed:
         if picked:
             at transform:
                 matrixcolor ColorizeMatrix("#7e0000","#ff0")
-        elif greyed: # ColorizeMatrix works channel by channel: alone, it only darkened the colors
-            at transform:
-                matrixcolor SaturationMatrix(0.6) * ColorizeMatrix("#000","#ccc")
+        elif greyed:
+            at t_greyed
 
         if pilot.id in {'kallen', 'lelouch'}:
             add f"head {pilot.id}" xysize (1.0,1.0) offset(-7,-7):
@@ -138,6 +138,13 @@ screen s_pilot_icon(pilot, picked=False, greyed=False):
                     for ___ in range(9):
                         if (pilot.xp > ___):
                             text '*' style 'style_3d_big_txt'
+        if ship: # on top, in the colors of full HP
+            text _("{b}SHIP") style "big_numbers" size 26 color '#87fffd' outlines [ (4, "#1d499a", 0, 0) ] align (0.5, 0.0) yoffset -4
+
+# the grey of what can't be picked in the deployment: a pilot who can't drive the selected robot, and the other way around.
+# ColorizeMatrix works channel by channel: alone, it only darkened the colors
+transform t_greyed:
+    matrixcolor SaturationMatrix(0.6) * ColorizeMatrix("#333","#aaa")
 
 # skills already shown as an icon in the robot row of the STATS tab
 define PILOT_SCREEN_ROW_SKILLS = {'stamina','rest','promote_q','drive_p', 'drive_k', 'drive_r', 'drive_n', 'drive_b', 'drive_q'}

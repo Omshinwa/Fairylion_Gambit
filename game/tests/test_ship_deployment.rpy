@@ -1,5 +1,5 @@
 # Tests for the ship rooms in the story-mode deployment (src/ship.rpy, src/CHESS/s_preparation.rpy):
-# the pilots in a room are in the reserve (greyed, last in the default sort), deploying one takes them out
+# the pilots in a room are in the reserve (SHIP on their icon, last in the default sort), deploying one takes them out
 # of their room, and starting a battle with an empty room while some pilots are idle asks first.
 #
 #   TEAM = [lelouch, kallen, kaworu, nunnally], kallen in the TRAINING ROOM, the GRAVITY ROOM empty.

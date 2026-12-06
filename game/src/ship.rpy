@@ -6,7 +6,7 @@
 #   - Pilots are moved like in the deployment: drag them to a room (or back to the rest space),
 #     or click them, then click the room.
 #   - Pilots put in a room don't fight: the deployment (s_inventory in src/CHESS/s_preparation.rpy) shows them
-#     greyed in its reserve, last in the default sort (ship_deployment_reserve). Deploying one takes them out of
+#     with SHIP on their icon in its reserve, last in the default sort (ship_deployment_reserve). Deploying one takes them out of
 #     their room. Otherwise they stay in their room from day to day until the player moves them.
 #   - Starting a battle with an empty room while some pilots neither fight nor sit in a room asks first
 #     (ship_idle_warning, in l_start_battle).
@@ -128,7 +128,7 @@ init python:
 
     def ship_deployment_reserve():
         """The deployment's reserve (s_inventory in src/CHESS/s_preparation.rpy): every pilot, in TEAM's order
-        (Pilot.sort). Pilots in a room are greyed there, and in the default sort they come last."""
+        (Pilot.sort). Pilots in a room have SHIP on their icon there, and in the default sort they come last."""
         if Pilot.sort_method == 'default':
             return sorted(TEAM, key=lambda pilot: ship_room_of(pilot) is not None) # stable: TEAM's order otherwise
         return list(TEAM)
