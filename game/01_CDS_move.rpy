@@ -9,6 +9,10 @@
 # move lelouch "d3"
 # move lelouch target_sq       # any other word is a Python expression (here a variable holding 'd3')
 
+# {who} can be a square too, for a piece without a pilot:
+# move d2 6 up                 # the piece on d2 moves 6 squares up
+# move "K" c2                  # quoted letters are a piece type (see get())
+
 # Move by directional offset (left, right, up, down):
 # move kallen 2 right          # Move kallen 2 squares to the right
 # move kallen 1 left           # Move kallen 1 square to the left
@@ -35,6 +39,10 @@ python early:
         """Resolve destination position from parsed tokens. Returns (piece, move_str) or (None, None)."""
         if isinstance(who_val, Robot_Piece):
             piece = who_val
+        elif isinstance(who_val, str) and _is_board_square(who_val.lower()):
+            piece = chess[who_val.lower()] # the piece on that square
+            if not isinstance(piece, Robot_Piece):
+                piece = None
         else:
             piece = chess.get(who_val)
         if piece is None:
@@ -150,7 +158,7 @@ python early:
     def execute_move_statement(parsed):
         who_expr, where_tokens = parsed[0], parsed[1]
         time_expr = parsed[2] if len(parsed) > 2 else None # .rpyc files compiled before 'time' hold 2 items
-        who_val = renpy.python.py_eval(who_expr)
+        who_val = _move_eval_token(who_expr)
         evaled_tokens = [_move_eval_token(t) for t in where_tokens]
         piece, move = _move_resolve_dest(who_val, evaled_tokens)
         if move is not None:

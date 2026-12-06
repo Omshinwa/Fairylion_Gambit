@@ -50,7 +50,7 @@ label l_map_1_1:
     # kaworu runs to them, on foot
     $ chess.drop_with(kaworu, 'd4', 0, direction='up')
     pause 0.2
-    call l_move_piece('d4d3', 0.4)
+    move kaworu 1 down time 0.4
 
     show kaworu at left
     show kallen at right

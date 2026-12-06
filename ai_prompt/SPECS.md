@@ -28,41 +28,39 @@ The story progresses through maps with objectives that the player must complete.
 
 The main hero, lelouch, is the banished/hidden prince of the Holy Empire. But the Holy Empire is very cruel: it follows an extreme Darwinism where everyone is forced to fight. Lelouch had to fight his sister (nunnally) in some cruel training. They faked their deaths and fled to the Middle Kingdom, and have been hiding there ever since. When the story truly starts, Lelouch is 25. He spent the last 10 years financing his project: because he knew how belligerent THE HOLY EMPIRE is, he prepared funds to buy his own CHESSMEN and defend against an eventual invasion.
 
+
 Maps 0-X: The first tutorial maps are a flashback to 3 years ago. We play the Prince of THE MIDDLE KINGDOM, who escapes the country. His servant, jagen, dies for it. We are also introduced to stanley, a commander of the HOLY EMPIRE, and abel, someone working for jagen. Eventually the Prince (`young_suzaku`) and abel escape. 3 years later, the Prince is `suzaku`, a separate character in `PILOTS.csv`: when we meet them again, it's abel and suzaku.
 
-Map 1-0: We then play kallen, a soldier of the MIDDLE KINGDOM. Her superior oghi just betrayed the MIDDLE KINGDOM and is trying to capture her. A mysterious KING appears and helps kallen. It's lelouch. He keeps his identity hidden for now.
-
-The two of them collaborate, because lelouch knows the whereabouts of the Prince. He also provides the ROOK CHESSMAN to kallen. The Prince isn't in the Middle Kingdom anymore: he hides in the Holy Empire, in a hidden oasis that's on no map. After rendezvous point A (map 1-2), the team crosses the bay to the Holy Empire's coast.
-
-1. The two of them encounter kaworu, a friend of kallen. Then they fight some enemies, and kaworu takes part in a Pawn.
-2. lelouch tells them they need to go to rendezvous point A to retrieve someone before they can go to the Prince (it's on the way anyway). He doesn't tell kallen who: it's nunnally, a scientist and a mercenary. The scientist and the mercenary aren't in the game yet, so add them. After meeting them, they fight.
+The rest of the maps are described in levels.numbers and coded in game/maps
 
 # Characters
 
-Each character has a story that can change their gameplay: unique rules that affect their relationships (especially Trust), which discussions and character development can unlock or change.
+Each character possibly has unique rules that affect their relationships (especially Trust), which discussions and character development can unlock or change.
 
-- `lelouch`: the hero, a prince of the Holy Empire (see Story). He hides his identity as the mysterious KING. Cold and calculating, like Lelouch in the anime Code Geass. His tarot card is the Magician: he makes his plans reality.
-- `nunnally`: lelouch's sister. She uses a wheelchair. A mix of Rollo and Nunnally from Code Geass: she wants to be useful. She doesn't fight until she convinces lelouch to let her pilot a robot. Then she must learn to drive a Ghost with cc, or a Cannon with china. It's a scripted mission:
-  1. A conversation where she convinces lelouch.
+- `lelouch`: the hero, a prince of the Holy Empire (see Story). He hides his identity. Cold and calculating, like Lelouch in the anime Code Geass. His tarot card is the Magician: he makes his plans reality. If nunnally dies, lelouch could leave the TEAM (and thus game over?)
+- `nunnally`: lelouch's sister. She uses a wheelchair. A mix of Rollo and Nunnally from Code Geass: she wants to be useful. She doesn't fight until she convinces lelouch to let her pilot a robot. Then she must learn to drive a Ghost with cc, or a Cannon with china. First she needs to get some EXP (from the classroom), this will unlock:
+  1. A conversation where she tries to convinces lelouch. Lelouch isnt willing to, so nunally, in secret will try and find someone to teach them.
   2. Put nunnally in the classroom with cc or china. This works even if the teacher hasn't learned all their skills.
   3. Put nunnally in a robot with an extra seat, with the same teacher, to finalize it. She learns the skill, and a scripted dialogue plays.
-- `kallen`: a Middle Kingdom soldier. Blunt and proud, like Kallen in Code Geass. She starts with some affinities already set: -2 with stanley, china and cc, and +2 with kaworu (`AFFINITY_START` in `src/affinity.rpy`, applied when a new story starts).
-- `suzaku`: the Prince of the Middle Kingdom (`young_suzaku` in the flashback). He loses 2 Trust every time you deploy him, and gains 2 Trust every time he isn't deployed. After talking with lelouch, he stops losing Trust when deployed. Implemented in `src/character_rules.rpy` (counted when a battle starts). The talk with lelouch must set the flag: `$ done_flag['oncePerRun'].add('suzaku_trusts_lelouch')`.
+After this, a final dialogue with lelouch plays out where lelouch is okay with nunnally fighting.
+- `kallen`: a Middle Kingdom soldier. Blunt and proud, like Kallen in Code Geass. She starts with some affinities already set: -2 with stanley, china and cc, and +2 with kaworu. She's a bit racist / untrustful.
+- `suzaku`: the Prince of the Middle Kingdom (`young_suzaku` in the flashback). He is carefree, he doesnt want to participate in the war, he will only agrees to accompany you if he can be on the frontline too. He loses 2 Trust every time you deploy him, and gains 2 Trust every time he isn't deployed. After talking with lelouch, he stops losing Trust when deployed. Implemented in `src/character_rules.rpy` (counted when a battle starts). The talk with lelouch must set the flag: `$ done_flag['oncePerRun'].add('suzaku_trusts_lelouch')`.
 - `kaworu`: kallen's friend. Personality and gender not decided yet.
 - `oghi`: kallen's superior, who betrays the Middle Kingdom.
-- `jagen`: the Prince's servant. He dies in the flashback.
-- `abel`: works for jagen, and escapes with the Prince.
-- `stanley`: a commander of the Holy Empire.
-- `cc`: can teach nunnally to drive the Ghost.
-- `china`: can teach nunnally to drive the Cannon.
-- The scientist and the mercenary: new characters for you to invent. A quick draft is enough; I'll probably change them later.
-  - `scientist` (Alambic, draft): a Middle Kingdom engineer. Lelouch has paid for her research for years: she keeps his CHESSMEN running, and nunnally helps her in the lab. Curious and talkative, she treats every battle as an experiment. 2 HP, drives only the PAWN, can learn the KNIGHT and the QUEEN. Placeholder portrait (`images/char/scientist.png`).
-  - `mercenary` (Sansou, "sans sou", draft): a veteran who left the United Nations army and fights for whoever pays. Lelouch hired them to guard nunnally and the scientist at rendezvous point A. Laid-back and always joking about money, but keeps their word once paid. 4 HP. Same skills as vv: drives the PAWN, KNIGHT, BISHOP, ROOK and QUEEN, and has the Mercenary skill (2 coins every battle they fight, until they learn the discounts). Placeholder portrait (`images/char/mercenary.png`).
+- `jagen`: the Prince's guardian. He dies in the tutorial.
+- `abel`: works for jagen, and escapes with the Prince. A pushover
+- `stanley`: a commander of the Holy Empire. They taught lelouch, has mixed feelings about the war, though doesnt show it, when lelouch confronts her, she let him go. Later one, she is recruited.
+- `cc`: mysterious character found in an abandonned imperial lab. Is a 'fairy', part of the super soldier project from the HOLY EMPIRE to create super pilots. She lost her memory, but has uncanny knowledge of the Empire (think) can teach nunnally to drive the Ghost. Basically Nia Teppelin (from gurren lagann) and Isabella/Catleia from Advance Wars Dark Conflict.
+- `china`: the Ace of the Millenium Dynasty. After negociation with the Middle Kingdom, they agreed to send some troops to help them, china is part of them.
+- The scientist: placeholder char for now, will go to the DYNASTY when she can to escape the war.
+- the mercenary: Lelouch hired them to guard nunnally and the scientist at rendezvous point A. Will leave when the TEAM found CC. he will fight the TEAM again (bought out by the EMPIRE)
 
 
 # Gameplay
 
 ## World map
+
+There's several menus:
 
 Between fights there is a world map where the player can see the HP of each character and every CHESSMAN they possess. They click on the next dot for the next scripted fight. Social discussions and the affinity tab are also on the world map (see Trust and affinity). The full world map unlocks after `map_1_1`, my last written map.
 

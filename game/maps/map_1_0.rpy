@@ -46,7 +46,7 @@ label l_map_1_0:
     oghi "Maybe has something to do with the hair?"
     kallen "!"
     kallen "Gnn! let me GO-OAAAH!"
-    call l_move_piece('c3b3', 0.5)
+    move kallen 1 left time 0.5
     $ chess.remove_piece(get(kallen))
     with dissolve
     hide kallen
@@ -100,7 +100,7 @@ label l_map_1_0:
     $ game.custom_objective = _("[kallen()] escapes (reaches column A).")
     jump l_start_battle
 
-    call l_move_piece('g3f3')
+    move kallen 1 left
     kallen "?! What's this."
     kallen "What is an empty ROOK doing here?"
     "a rook attacks and free kallen, Kallen runs toward the rook but finds it empty."

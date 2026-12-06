@@ -260,7 +260,7 @@ label l_map_0_3:
 
     $ chess.drop('K', 'c1')
     with dissolve
-    call l_move_piece('c1c2', 0.3)
+    move c1 1 up time 0.3
 
     pause 0.3
     young_suzaku "[jagen()]? Is that you?"
@@ -420,7 +420,7 @@ label l_map_0_3_Lost:
     jagen "You have to exploit your extra PAWNs."
     $ chess.ui['arrows'].add((34, 94)) # d2 -> d8
     jagen "They have a special ability when they reach the top of the board."
-    move chess['d2'] 6 up
+    move d2 6 up
     pause 0.5
     $ chess['d8'].fen = 'r'
     jagen "They can transform into any of our starting pieces, like the ROOK."
