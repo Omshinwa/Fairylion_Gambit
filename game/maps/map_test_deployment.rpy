@@ -29,7 +29,7 @@ label l_test_story_deployment:
     jump l_preparation
 
 # TEST: map 1-4 and its RUBBLE (maps/map_1_4.rpy), with the team the player has at that point of the story
-# and the robots of map 1-2 on (STORY_START_ROBOTS).
+# and the robots of map 1-2 (maps/map_1_2.rpy).
 # Start it from the console with:  jump l_test_map_1_4
 label l_test_map_1_4:
     scene
@@ -42,7 +42,7 @@ label l_test_map_1_4:
         for pilot in TEAM:
             pilot.health = pilot.max_health
             pilot.deployed = False
-        ROBOTS = [] # story_map_setup makes them (src/story_battles.rpy)
+        ROBOTS = [story_new_robot(fen) for fen in 'krpbp'] # map 1-2's robots
     jump l_map_1_4
 
 # TEST: the rewards screen of a won day, with pilots in every room of the ship (src/ship.rpy):
@@ -87,7 +87,7 @@ label l_test_ship_rewards:
         g.money = 10 # for the United Nations' shop (src/un_shop.rpy)
         story_battles = Roguelike() # the story's random battles and robots (src/story_battles.rpy)
         story_battles.round = 1
-        ROBOTS = [story_new_robot(fen) for fen in STORY_START_ROBOTS]
+        ROBOTS = [story_new_robot(fen) for fen in 'krpbp'] # map 1-2's robots
         for robot in ROBOTS: # lelouch drove the KING, kallen the ROOK: the PAWN didn't fight
             robot.deployed = robot.type != '^'
             if robot.type == '^': # its RESEARCH LAB gives +2 TECH (src/robot_upgrades.rpy)
@@ -133,7 +133,7 @@ label l_test_rewards_16_16:
         ship_assign(abel, SHIP_ROOMS['classroom'])
         story_battles = Roguelike()
         story_battles.round = 1
-        ROBOTS = [story_new_robot(fen) for fen in STORY_START_ROBOTS]
+        ROBOTS = [story_new_robot(fen) for fen in 'krpbp'] # map 1-2's robots
     $ game = Game('l_map_1_test')
     "TEST: 16 pilots fought, 16 rested. Next, the rewards screen: every card fits on the screen."
     jump l_map_select

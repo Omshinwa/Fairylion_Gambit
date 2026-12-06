@@ -1,5 +1,6 @@
 # MAP 1-3 (draft): on the road to the Prince.
-# The team rests in an abandoned outpost; lelouch tells kallen the Prince is past the royal castle.
+# The team crossed the bay to the Holy Empire's coast and rests in an abandoned outpost; lelouch tells kallen
+# the Prince hides in an oasis further inland, on no map.
 # oghi's men catch up with them at the gates of the royal castle: a fight with a deployment (story_map_setup).
 # Win: checkmate their KING. Lose: lelouch's KING is checkmated.
 # The next map is 1-4 (the ruins of the royal castle).
@@ -10,14 +11,14 @@ label l_map_1_3:
     show bg barracks:
         xysize (1.0, 1.0)
     with dissolve
-    "An abandoned outpost, on the road north."
+    "An abandoned outpost, on the coast of [name('the Holy Empire')]."
 
     show kallen at left
     show lelouch at right
     kallen "Alright. We picked up your sister, your engineer and your mercenary."
-    kallen "Now tell me where the Prince is."
-    lelouch "Past the royal castle."
-    kallen "The royal castle? It fell three years ago. [name('the Holy Empire')] holds it now."
+    kallen "And now we're in [name('the Holy Empire')]. Where is the Prince?"
+    lelouch "Here. There's an oasis in the desert, further inland. It's on no map."
+    kallen "The Prince... hiding in the enemy's land?"
     lelouch "Which is why nobody looks for him there."
     kallen "..."
     kallen "If you're lying to me..."

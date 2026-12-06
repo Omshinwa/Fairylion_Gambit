@@ -84,7 +84,7 @@ screen s_debug(offset=(0,0)):
 
     # default show_debug_menu = True
     if config.developer:
-        key 'K_2' action Function(f_debug_menu)
+        key 'K_BACKQUOTE' action Function(f_debug_menu)
         key 'K_q' action CycleVariable('prefs.style.pieces', ['merida', 'internet', 'robot'])
     if show_debug_menu:
         frame:

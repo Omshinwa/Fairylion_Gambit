@@ -1,6 +1,6 @@
 # MAP 1-2 (draft): rendezvous point A, a hidden hangar.
 # lelouch, kallen and kaworu meet nunnally, the scientist and the mercenary. They join the team (TEAM), with the
-# hangar's BISHOP and PAWN (ROBOTS: STORY_START_ROBOTS in src/story_battles.rpy).
+# hangar's BISHOP and PAWN: the player's first robots (ROBOTS).
 # Then soldiers of the Holy Empire find the hangar: the first fight with a deployment (story_map_setup).
 # Win: checkmate their KING. Lose: lelouch's KING is checkmated.
 
@@ -128,7 +128,7 @@ label l_map_1_2:
     scientist "Then the PAWN is mine. It's the only CHESSMAN I know how to drive. For tests, mostly."
     call l_move_piece('d4d5', 0.4) # the scientist enters the PAWN
     $ TEAM += [pilot for pilot in (nunnally, scientist, mercenary) if pilot not in TEAM]
-    $ story_start_robots() # the convoy's KING, ROOK and PAWN, and the hangar's BISHOP and PAWN
+    $ ROBOTS = [story_new_robot(fen) for fen in 'krpbp'] # the convoy's KING, ROOK and PAWN, and the hangar's BISHOP and PAWN
     hide scientist
     hide lelouch
     with dissolve

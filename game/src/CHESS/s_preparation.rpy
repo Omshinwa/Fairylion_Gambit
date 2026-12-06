@@ -159,7 +159,7 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
 
             hbox:
                 ypos PREP_X_MARGIN*2 - 40
-                $ inventory = ship_deployment_reserve() # pilots in a ship room: greyed, last in the default sort (src/ship.rpy)
+                $ inventory = ship_deployment_reserve() # pilots in a ship room: SHIP on their icon, last in the default sort (src/ship.rpy)
                 text _("Reserve") xalign 0.5 size 50
                 text _("sort:\n[Pilot.sort_method]") text_align 0 yoffset -4 size 30
 
@@ -221,15 +221,14 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
                         at transform:
                             matrixcolor ColorizeMatrix("#7e0000","#ff0")
 
-                    if pilot_or_robot == 'pilot': # greyed: in a ship room, or can't drive the selected robot. see src/PILOT_screen.rpy
-                        use s_pilot_icon(element, greyed=(ship_room_of(element) is not None or (type(v_select) == Robot_Piece and v_select.fen != 'p' and not pilot_fits_robot(element, v_select.type))))
+                    if pilot_or_robot == 'pilot': # greyed: can't drive the selected robot. SHIP: in a ship room. see src/PILOT_screen.rpy
+                        use s_pilot_icon(element, greyed=(type(v_select) == Robot_Piece and v_select.fen != 'p' and not pilot_fits_robot(element, v_select.type)), ship=(ship_room_of(element) is not None))
 
                     elif pilot_or_robot == 'robot':
 
                         if isinstance(v_select, Pilot):
                             if not pilot_fits_robot(v_select, element.type):
-                                at transform:
-                                    matrixcolor ColorizeMatrix("#000","#999")
+                                at t_greyed # the pilots' grey, see src/PILOT_screen.rpy
 
                         add f"white {c.FEN_TO_PIECE[element.fen]} merida" xysize (1.0, 1.0)
 

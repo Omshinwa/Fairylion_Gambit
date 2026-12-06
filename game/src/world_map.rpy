@@ -6,25 +6,29 @@
 #     the camera first stays on the cleared spot (under the day's rewards), then pans to the next one.
 #   - Once the random battles start (src/story_battles.rpy), the whole world shows (zoom 1): the full world map,
 #     with the random battle's flag (WORLD_MAP_RANDOM_SPOT) and the United Nations' shop on their country.
+#   - images/overworld/map.webp: the Middle Kingdom is the small white island around (1022, 752), the Holy Empire
+#     the big red country north of it. The Prince hides in an oasis of the Holy Empire, the lake at (1262, 622).
 
 define WORLD_MAP_SIZE = (1920, 1080) # images/overworld/map.webp; the spots are in its pixels
-define WORLD_MAP_ZOOM = 6.0 # the zoom of the story maps' view: the Middle Kingdom's island is about 60x75 pixels
+define WORLD_MAP_ZOOM = 3.0 # the zoom of the story maps' view: the screen shows 640x360 pixels of the map
 define WORLD_MAP_PAN_TIME = 1.2 # seconds for the camera to go from a cleared spot to the next one
 define WORLD_MAP_DOT_SPACING = 26 # screen pixels between two dots of the road
+# The Middle Kingdom's island (white) is about 60x45 pixels of solid land, around (1022, 752):
+# its spots are about 28 pixels apart, so the spots (56 screen pixels wide at WORLD_MAP_ZOOM) don't overlap.
 define WORLD_MAP_SPOTS = {
     # chapter 0, the flashback: the Holy Empire takes the castle, and the Prince escapes
-    0: (1000, 748), # 0-0: the battlefield
-    2: (1014, 762), # 0-2: the castle gates
-    3: (1028, 745), # 0-3: in the castle
-    4: (1043, 756), # 0-4: the escape
-    # chapter 1: kallen and lelouch cross the Middle Kingdom
-    100: (999, 748), # 1-0: kallen escapes oghi
-    101: (1015, 765), # 1-1: kaworu
-    102: (1032, 744), # 1-2: rendezvous point A
-    103: (1048, 730), # 1-3: the gates of the royal castle, on the road to the Prince
-    104: (1054, 746), # 1-4: the ruins of the royal castle
+    0: (1000, 744), # 0-0: the battlefield
+    2: (1014, 767), # 0-2: the castle gates
+    3: (1030, 742), # 0-3: in the castle
+    4: (1046, 765), # 0-4: the escape
+    # chapter 1: kallen and lelouch cross the Middle Kingdom, then the bay, to the Prince's oasis in the Holy Empire (red)
+    100: (1000, 752), # 1-0: kallen escapes oghi
+    101: (1022, 770), # 1-1: kaworu
+    102: (1042, 744), # 1-2: rendezvous point A
+    103: (1185, 705), # 1-3: across the bay, on the Holy Empire's coast
+    104: (1225, 662), # 1-4: inland, on the road to the oasis
 }
-define WORLD_MAP_RANDOM_SPOT = (1040, 730) # the random battles' flag, on the whole world map
+define WORLD_MAP_RANDOM_SPOT = (1245, 645) # the random battles' flag, on the whole world map: near the oasis (the lake at 1262, 622)
 
 default world_map_camera_at = None # the g.progress whose spot the camera is on (it pans from there to the next one)
 default world_map_pan = None # (g.progress it pans from, time it started), see world_map_move_camera

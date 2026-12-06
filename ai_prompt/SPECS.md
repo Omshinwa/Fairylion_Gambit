@@ -38,7 +38,7 @@ The first tutorial maps are a flashback to 3 years ago. We play the Prince of TH
 
 We then play kallen, a soldier of the MIDDLE KINGDOM. Her superior oghi just betrayed the MIDDLE KINGDOM and is trying to capture her. A mysterious KING appears and helps kallen. It's lelouch. He keeps his identity hidden for now.
 
-The two of them collaborate, because lelouch knows the whereabouts of the Prince. He also provides the ROOK CHESSMAN to kallen.
+The two of them collaborate, because lelouch knows the whereabouts of the Prince. He also provides the ROOK CHESSMAN to kallen. The Prince isn't in the Middle Kingdom anymore: he hides in the Holy Empire, in a hidden oasis that's on no map. After rendezvous point A (map 1-2), the team crosses the bay to the Holy Empire's coast.
 
 These are the two maps I want you to code, each with a scripted fight:
 
@@ -76,7 +76,7 @@ Between fights there is a world map where the player can see the HP of each char
 
 Done so far: a PILOTS button on the map opens a list with two tabs. PILOTS: one row per pilot in TEAM (HP hearts in loyalty colors, EXP, "can learn a skill", loyalty emoji); clicking a row opens their profile, where they can learn skills. RELATIONSHIPS: the affinity table of the whole TEAM (`s_relationships_table` in `src/affinity.rpy`). CHESSMEN (story mode): one row per robot the player owns (`ROBOTS`), with its class and upgrades. See `src/pilot_list.rpy`. Once the random battles start, the United Nations' country on the map opens their shop (see Robots), with the player's money under it.
 
-The route (`src/world_map.rpy`): each story map has a spot on the map (`WORLD_MAP_SPOTS`, by `g.progress`), and the spots of a chapter go from left to right. While the written maps go on, the map is zoomed in on the Middle Kingdom (`WORLD_MAP_ZOOM`), a road of dots links the chapter's cleared spots, and after a won map the camera pans to the next spot. Once the random battles start, the whole world shows.
+The route (`src/world_map.rpy`): each story map has a spot on the map (`WORLD_MAP_SPOTS`, by `g.progress`), and the spots of a chapter go from left to right. While the written maps go on, the map is zoomed in on the route (`WORLD_MAP_ZOOM`): chapter 1 crosses the Middle Kingdom's island, then the bay to the Holy Empire's coast (from map 1-3), on the road to the Prince's oasis. A road of dots links the chapter's cleared spots, and after a won map the camera pans to the next spot. Once the random battles start, the whole world shows.
 
 The world map also has a PREPARATION menu, similar to the pilot and robot stats screen. There, the player builds their tactic card deck (if they have any cards) and their team presets: many slots, each a 2x8 (or 2x6) grid where they place robots and pilots, so they don't have to place every piece by hand before each battle.
 
@@ -202,7 +202,7 @@ A few cards already exist in `src/TAROT.rpy` and `src/PILOT_SKILLS.rpy` (`Tarot_
 
 ## Robots
 
-In story mode, the player gets their first robots in map 1-2: lelouch's convoy (1 KING, 1 ROOK, 1 PAWN) and the hangar's BISHOP and PAWN (`STORY_START_ROBOTS` in `src/story_battles.rpy`). From map 1-2 on, the written maps use a deployment too (`story_map_setup`). `ROBOTS` keeps every robot the player owns; robots destroyed in battle stay in it. The KING is the one placed in the middle of the back row; Lelouch usually drives it, but any pilot who can drive a King can take his place. The generator gives no free robots in story mode (only in the roguelite). To get more, the player buys them from the United Nations.
+In story mode, the player gets their first robots in map 1-2: lelouch's convoy (1 KING, 1 ROOK, 1 PAWN) and the hangar's BISHOP and PAWN (`maps/map_1_2.rpy`). From map 1-2 on, the written maps use a deployment too (`story_map_setup`). `ROBOTS` keeps every robot the player owns; robots destroyed in battle stay in it. The KING is the one placed in the middle of the back row; Lelouch usually drives it, but any pilot who can drive a King can take his place. The generator gives no free robots in story mode (only in the roguelite). To get more, the player buys them from the United Nations.
 
 Done so far (`src/un_shop.rpy`): once the random battles start, the United Nations' country on the world map shows their name and the player's money (`g.money`); clicking it opens their shop, which looks like the roguelite's. CHESSMEN cost their chess value (PAWN 1, KNIGHT and BISHOP 3, ROOK 5, QUEEN 9, `UN_ROBOT_PRICE`) and join `ROBOTS`. Upgrades: the RESEARCH LAB costs 6 (`UN_UPGRADE_PRICE`), given to one of the player's robots (not the KING, which always fights). Money: each won random battle gives 7 (`STORY_MONEY_PER_WIN`, with the roguelite's flying coins). The Millenium Dynasty's shop (Cannons) isn't done.
 

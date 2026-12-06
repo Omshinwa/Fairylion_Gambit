@@ -17,7 +17,7 @@ Notes for an AI agent that drives the game through the RenForge MCP. Tested 2026
 - **Buttons** (menu, map flag, say screen): mouse clicks don't work, because they land in the wrong place on a Retina screen and still return ok. Use `renforge_hover_element(element_id=...)` with ids from `renforge_list_ui_elements`, then `renforge_eval("renpy.queue_event('button_select')")`.
 - **Dialogue:** `renforge_advance` works before a battle starts. After you click a piece, keyboard focus stays on that piece, so `advance` does nothing on in-battle dialogue. Hover the `say` screen's button first, then use `renforge_eval("renpy.queue_event(['dismiss','button_select'])")`.
 - **Console:** `renforge_send_input` can't send Shift+O, letters or modifier keys. You rarely need the console because `renforge_eval` does the same job. If you do: open it with `renpy.queue_event('console')` and close it with `renpy.queue_event('console_exit')`. Don't use `send_input(key="esc")`, which opens the Save menu.
-- **Debug overlay ("2" key):** `renpy.queue_event('K_2')`. Note that toggling it resets `g.items['undo']` to 3.
+- **Debug overlay ("`" key):** `renpy.queue_event('K_BACKQUOTE')`. Note that toggling it resets `g.items['undo']` to 3.
 
 ## Reading and setting state
 

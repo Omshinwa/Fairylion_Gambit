@@ -2,7 +2,7 @@
 #   - From g.progress STORY_RANDOM_FROM on (after map 1-4, the last written map), the world map's
 #     flag starts a random battle, made by the roguelite's generator (Roguelike in src/roguelike.rpy). Move
 #     STORY_RANDOM_FROM when the next maps are written. The ship unlocks then (src/ship.rpy).
-#   - Robots: the player has STORY_START_ROBOTS from map 1-2 on (story_start_robots). From map 1-2, the written maps
+#   - Robots: the player gets their first robots in map 1-2 (maps/map_1_2.rpy). From map 1-2, the written maps
 #     also use a deployment, like the random battles (story_map_setup).
 #   - A random battle is a normal story day: deployment (with the SHIP button), battle, rewards on the map, new day.
 #     It doesn't move g.progress.
@@ -14,7 +14,6 @@
 #     of ROBOTS (the roguelite has unlimited pawns): a pilot dropped on the pawn row takes one.
 
 default story_battles = None # the generator of the random battles, a Roguelike (src/roguelike.rpy)
-define STORY_START_ROBOTS = ['k', 'r', 'p', 'b', 'p'] # lelouch's convoy (KING, ROOK, PAWN) and the hangar's BISHOP and PAWN (map 1-2)
 define STORY_BATTLE_LABEL = 'l_story_battle'
 define STORY_RANDOM_FROM = 105 # g.progress of the first random battle: the written maps end there (after map 1-4)
 define STORY_MONEY_PER_WIN = 7 # money of a won random battle, like the roguelite on normal (l_map_rogue_Win)
@@ -42,11 +41,6 @@ init python:
             return Robot_Piece('k', color=2, unmovable=True)
         return Robot_Piece(fen, color=0)
 
-    def story_start_robots():
-        """The robots of the player from map 1-2 on (STORY_START_ROBOTS)."""
-        global ROBOTS
-        ROBOTS = [story_new_robot(fen) for fen in STORY_START_ROBOTS]
-
     def story_map_setup(level, fen, **kwargs):
         """A written story map with a deployment (map 1-2 and on), like a random battle (story_battle_setup):
         the enemies of the fen (always 6 or 8 wide, see BOARD_WIDTHS), the player's KING in the middle of the back row,
@@ -55,8 +49,6 @@ init python:
         chess = Chess_control(**kwargs)
         chess.set_fen(fen)
         # the robots are made after the board: a robot computes its moves on the board it was made for
-        if not ROBOTS:
-            story_start_robots()
         story_robots_refresh()
         for pilot in TEAM:
             pilot.deployed = False
@@ -66,10 +58,9 @@ init python:
         game = Game(level)
 
     def story_random_start():
-        """The written maps are over: the random battles start, with the ship and the first robots."""
-        global story_battles, ROBOTS, ship_unlocked
+        """The written maps are over: the random battles start, with the ship. The robots are the ones of the written maps."""
+        global story_battles, ship_unlocked
         ship_unlocked = True
-        ROBOTS = [story_new_robot(fen) for fen in STORY_START_ROBOTS]
         story_battles = Roguelike()
         story_battles.round = 1
 
