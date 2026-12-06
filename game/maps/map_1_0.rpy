@@ -23,7 +23,6 @@ label l_map_1_0:
     kallen "You don't know that!"
     oghi "He's been missing for 3 years. Most of the platoon agree."
     kallen "Regardless, I'll never lick [name('imperial')] boots!"
-
     oghi "I expected you would say that..."
     $ chess_camera.center_on()
     play sound 'sound/board/foot_road.wav'

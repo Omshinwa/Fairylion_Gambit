@@ -64,11 +64,7 @@ screen s_map_select():
             if zoom > 1:
                 add 'images/overworld/spot_ring.svg' at t_world_spot_pulse
                 add 'images/overworld/spot_current.svg' align (0.5, 0.5)
-            add 'flag': # on the zoomed map, the flag stands on the spot and is bigger
-                align (0.5, 0.5)
-                zoom (2.0 if zoom > 1 else 1.0)
-                nearest (zoom > 1)
-                yoffset (-58 if zoom > 1 else 0)
+            add 'flag' at t_world_map_flag # pops up once the camera is on the spot
             action Function(update_local_checkpoint_and_autosave), Play('audio', 'sound/UI/enter_142.wav'), Jump(next_battle)
 
         if un_shop_open(): # the United Nations sell CHESSMEN and upgrades, see src/un_shop.rpy
@@ -113,6 +109,9 @@ screen s_map_select():
 
 
     add 'i_clouds_loop'
+
+    if zoom > 1: # click and drag the zoomed map to look around (the whole world map fits the screen)
+        add world_map_dragger
 
 
 image i_clouds_loop:

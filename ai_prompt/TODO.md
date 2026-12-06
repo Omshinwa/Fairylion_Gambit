@@ -52,3 +52,17 @@ What's left to do. `SPECS.md` (in this folder) has the full design of the game: 
 - Show the upgrades in the robot's info panel during battles. For now they only show in the CHESSMEN tab of the PILOTS list.
 - Allow repainting the robot.
 - Seats: only the first seat drives, except in a Queen, where both pilots are drivers. A passenger's skills don't affect the robot, and a passenger alone can't move it (already in the code). There's no way to seat a passenger yet, and the number of seats isn't displayed: each robot needs to show its seats in the UI (how many, who sits where, driver or passenger), and the preparation needs a way to put a second pilot in a robot that has a free seat.
+
+### Difficulty
+
+At the beginning of a run, the player can choose difficulty modifiers, like Kaycee's Mod in Inscryption. For example:
+- The AI is stronger.
+- The player has a 10-minute timer for each game.
+- The player has a 5-minute timer for each game.
+- The player gains less money per battle.
+- The tarot deck is smaller.
+- The enemy army can include non-standard chess units (cannon, ghost).
+
+Each modifier adds to a score. For flavor, the score sets the world's population: in a very easy game the Middle Kingdom has only 1,000 people, and in the hardest it has 65 million. The ending then says something like "You saved 1,000 people!" It's only flavor, a way to show the difficulty multiplier.
+
+Only allow the modifiers if the player has finished the story mode at least once. The only starting modifier is the AI difficulty.

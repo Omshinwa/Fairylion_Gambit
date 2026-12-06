@@ -396,6 +396,7 @@ label l_map_0_3:
     
 
 label l_map_0_3_start:
+    call l_tutorial('story_promotion')
     return
 
 label l_map_0_3_Win:
@@ -424,4 +425,3 @@ label l_map_0_3_Lost:
     $ chess['d8'].fen = 'r'
     jagen "They can transform into any of our starting pieces, like the ROOK."
     jagen "So trade your pieces when you can, and slowly advance your PAWNs."
-    $ game.is_over = 'loss'
