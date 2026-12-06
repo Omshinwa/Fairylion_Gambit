@@ -145,7 +145,6 @@ label l_map_0_4_Lost:
     jagen "So our goal is to have the enemy take our other pieces, then it will be stalemate!"
     abel "But will they do it?"
     jagen "We will force them!"
-    $ game.is_over = 'loss'
 
     return
 

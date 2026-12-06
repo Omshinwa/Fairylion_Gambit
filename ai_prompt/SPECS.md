@@ -2,24 +2,18 @@ This is the Ren'Py folder of a chess game I'm making: a story-based RPG with fig
 Think of a Fire Emblem campaign, but with chess gameplay.
 The pieces are huge robots called CHESSMEN. The characters pilot those robots, which move like chess pieces.
 
-I only wrote a few maps. Based on them, I want you to build:
-- the world map, the deployment and the affinity tab (see Gameplay),
-- the ship and its rooms (see The ship),
-- the next 2 maps, each with a scripted fight: one after meeting kaworu, and one after meeting nunnally, the scientist and the mercenary (see Story).
-
-After those 2 maps, the ship becomes available, and all the following fights are randomized, endlessly, with the same generator as the roguelike mode (`setup_rogue()` in `src/roguelike.rpy`).
 
 Put the code for each system in its own .rpy files so it can easily be black-boxed.
 
-Write all the scenes for those maps. Use my scripting system to make the characters appear on screen and talk. Design the maps and win conditions, and tweak or change the AI if needed. Write a dummy social dialogue for every pair of characters the player has after those 2 maps (lelouch, kallen, kaworu, nunnally, the scientist and the mercenary). Render images yourself if you need to.
+Use my scripting system to make the characters appear on screen and talk. Design the maps and win conditions, and tweak or change the AI if needed. Render images yourself if you need to. Use as much as the CDS (Creator-Defined Statement) now allows.
 
-Ask me questions if you're unsure about some designs. Fill in 'prompt.md' whenever I answer your questions.
+Ask me questions if you're unsure about some designs. Fill in this file whenever appropriate.
 
 The names I use for the characters are their ids. `PILOTS.csv` lists most of the characters with their id, their name, and how I worked out their skills.
 
 # Countries
 
-The game is about a conflict. The names of the countries are kept vague in game, and the player can change them (see custom_names.rpy).
+The game is about a war conflict. The names of the countries are kept vague in game, and the player can change them (see custom_names.rpy).
 
 THE HOLY EMPIRE: the bad guys. Similar to Russia and China.
 THE MIDDLE KINGDOM: in the past, they and the Holy Empire were a single country. It became independent after the country collapsed into the Holy Empire. They are similar to Taiwan or Ukraine. They are the protagonist faction.
@@ -30,17 +24,15 @@ THE MILLENIUM DYNASTY: a country with a rich history. They help the Middle Kingd
 
 # Story
 
-The story progresses through maps with objectives that the player must complete.
+The story progresses through maps with objectives that the player must complete. It is very inspired from Code Geass (the names also are oftem inherited from them when suitable)
 
-The main hero, lelouch, is the prince of the Holy Empire. But the Holy Empire is very cruel: it follows an extreme Darwinism where everyone is forced to fight. Lelouch had to fight his sister (nunnally) in some cruel training. They faked their deaths and fled to the Middle Kingdom, and have been hiding there ever since. When the story truly starts, Lelouch is 25. He spent the last 10 years financing his project: because he knew how belligerent THE HOLY EMPIRE is, he prepared funds to buy his own CHESSMEN and defend against an eventual invasion.
+The main hero, lelouch, is the banished/hidden prince of the Holy Empire. But the Holy Empire is very cruel: it follows an extreme Darwinism where everyone is forced to fight. Lelouch had to fight his sister (nunnally) in some cruel training. They faked their deaths and fled to the Middle Kingdom, and have been hiding there ever since. When the story truly starts, Lelouch is 25. He spent the last 10 years financing his project: because he knew how belligerent THE HOLY EMPIRE is, he prepared funds to buy his own CHESSMEN and defend against an eventual invasion.
 
-The first tutorial maps are a flashback to 3 years ago. We play the Prince of THE MIDDLE KINGDOM, who escapes the country. His servant, jagen, dies for it. We are also introduced to stanley, a commander of the HOLY EMPIRE, and abel, someone working for jagen. Eventually the Prince (`young_suzaku`) and abel escape. 3 years later, the Prince is `suzaku`, a separate character in `PILOTS.csv`: when we meet them again, it's abel and suzaku.
+Maps 0-X: The first tutorial maps are a flashback to 3 years ago. We play the Prince of THE MIDDLE KINGDOM, who escapes the country. His servant, jagen, dies for it. We are also introduced to stanley, a commander of the HOLY EMPIRE, and abel, someone working for jagen. Eventually the Prince (`young_suzaku`) and abel escape. 3 years later, the Prince is `suzaku`, a separate character in `PILOTS.csv`: when we meet them again, it's abel and suzaku.
 
-We then play kallen, a soldier of the MIDDLE KINGDOM. Her superior oghi just betrayed the MIDDLE KINGDOM and is trying to capture her. A mysterious KING appears and helps kallen. It's lelouch. He keeps his identity hidden for now.
+Map 1-0: We then play kallen, a soldier of the MIDDLE KINGDOM. Her superior oghi just betrayed the MIDDLE KINGDOM and is trying to capture her. A mysterious KING appears and helps kallen. It's lelouch. He keeps his identity hidden for now.
 
 The two of them collaborate, because lelouch knows the whereabouts of the Prince. He also provides the ROOK CHESSMAN to kallen. The Prince isn't in the Middle Kingdom anymore: he hides in the Holy Empire, in a hidden oasis that's on no map. After rendezvous point A (map 1-2), the team crosses the bay to the Holy Empire's coast.
-
-These are the two maps I want you to code, each with a scripted fight:
 
 1. The two of them encounter kaworu, a friend of kallen. Then they fight some enemies, and kaworu takes part in a Pawn.
 2. lelouch tells them they need to go to rendezvous point A to retrieve someone before they can go to the Prince (it's on the way anyway). He doesn't tell kallen who: it's nunnally, a scientist and a mercenary. The scientist and the mercenary aren't in the game yet, so add them. After meeting them, they fight.
@@ -76,7 +68,7 @@ Between fights there is a world map where the player can see the HP of each char
 
 Done so far: a PILOTS button on the map opens a list with two tabs. PILOTS: one row per pilot in TEAM (HP hearts in loyalty colors, EXP, "can learn a skill", loyalty emoji); clicking a row opens their profile, where they can learn skills. RELATIONSHIPS: the affinity table of the whole TEAM (`s_relationships_table` in `src/affinity.rpy`). CHESSMEN (story mode): one row per robot the player owns (`ROBOTS`), with its class and upgrades. See `src/pilot_list.rpy`. Once the random battles start, the United Nations' country on the map opens their shop (see Robots), with the player's money under it.
 
-The route (`src/world_map.rpy`): each story map has a spot on the map (`WORLD_MAP_SPOTS`, by `g.progress`), and the spots of a chapter go from left to right. While the written maps go on, the map is zoomed in on the route (`WORLD_MAP_ZOOM`): chapter 1 crosses the Middle Kingdom's island, then the bay to the Holy Empire's coast (from map 1-3), on the road to the Prince's oasis. A road of dots links the chapter's cleared spots, and after a won map the camera pans to the next spot. Once the random battles start, the whole world shows.
+The route (`src/world_map.rpy`): each story map has a spot on the map (`WORLD_MAP_SPOTS`, by `g.progress`), and the spots of a chapter go from left to right. While the written maps go on, the map is zoomed in on the route (`WORLD_MAP_ZOOM`): chapter 1 crosses the Middle Kingdom's island, then the bay to the Holy Empire's coast (from map 1-3), on the road to the Prince's oasis. A road of dots links the chapter's cleared spots, and after a won map the camera pans to the next spot, then the next map's flag pops up there. The player can click and drag the zoomed map to look around (a drag never clicks the spot it ends on). Once the random battles start, the whole world shows.
 
 The world map also has a PREPARATION menu, similar to the pilot and robot stats screen. There, the player builds their tactic card deck (if they have any cards) and their team presets: many slots, each a 2x8 (or 2x6) grid where they place robots and pilots, so they don't have to place every piece by hand before each battle.
 
@@ -225,7 +217,6 @@ VV: "The Fairies were always going to be inevitably massacred at some point beca
 
 ### team preview or not?
 
-
 team preview
 * there's skills that allows knights and pawns to move first
 * player has to spend time manually deploying each robot
@@ -246,4 +237,6 @@ At the beginning of a run, the player can choose difficulty modifiers, like Kayc
 - The tarot deck is smaller.
 - The enemy army can include non-standard chess units (cannon, ghost).
 
-Each modifier adds to a score. For flavor, the score sets the world's population: in a very easy game the Middle Kingdom has only 1,000 people, and in the hardest it has 65 million. The ending then says something like "You saved 1,000 people!" It's only flavor, a way to show the difficulty multiplier.
+Each modifier adds to a score. For flavor, the score sets the world's population: in a very easy game the Middle Kingdom has only 100 people, and in the hardest it has 65 million. The ending then says something like "You saved 100 people!" It's only flavor, a way to show the difficulty multiplier.
+
+Only allow the modifiers if the player has finished the story mode at least once. The only starting modifier is the AI difficulty.

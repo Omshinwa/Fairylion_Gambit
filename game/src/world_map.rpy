@@ -3,7 +3,8 @@
 #     from left to right, like the overworld of Fire Emblem or Advance Wars.
 #   - While the written maps go on, the map is zoomed in (WORLD_MAP_ZOOM) and the camera is on the current spot.
 #     The spots of the chapter cleared so far are linked by a road of dots. Back on the map after a won map,
-#     the camera first stays on the cleared spot (under the day's rewards), then pans to the next one.
+#     the camera first stays on the cleared spot (under the day's rewards), then pans to the next one, and the
+#     next map's flag pops up there. The player can click and drag the zoomed map to look around (WorldMapDrag).
 #   - Once the random battles start (src/story_battles.rpy), the whole world shows (zoom 1): the full world map,
 #     with the random battle's flag (WORLD_MAP_RANDOM_SPOT) and the United Nations' shop on their country.
 #   - images/overworld/map.webp: the Middle Kingdom is the small white island around (1022, 752), the Holy Empire
@@ -30,11 +31,17 @@ define WORLD_MAP_SPOTS = {
 }
 define WORLD_MAP_RANDOM_SPOT = (1245, 645) # the random battles' flag, on the whole world map: near the oasis (the lake at 1262, 622)
 
+define WORLD_MAP_FLAG_POP_TIME = 0.5 # seconds for the next map's flag to pop up once the camera is on its spot
+define WORLD_MAP_FLAG_POLE = (14, 64) # the foot of the flag's pole in images/overworld/flag_*.webp (64x64): it grows from there
+
 default world_map_camera_at = None # the g.progress whose spot the camera is on (it pans from there to the next one)
 default world_map_pan = None # (g.progress it pans from, time it started), see world_map_move_camera
+default world_map_drag = (0.0, 0.0) # how far the player dragged the camera from its spot, in screen pixels
+default world_map_flag_at = 0.0 # when the next map's flag pops up (time.time()), None while it's hidden
 
 init python:
     import time as _world_map_time
+    import pygame
 
     def world_map_zoom():
         """Zoomed in on the route while the written maps go on, the whole world once the random battles start."""
@@ -77,37 +84,118 @@ init python:
     def world_map_open():
         """l_map_select, before the map shows: the camera stays on the spot it was on (the cleared map),
         unless it can't pan from there (a new game, a new chapter, or the whole world now)."""
-        global world_map_camera_at, world_map_pan
+        global world_map_camera_at, world_map_pan, world_map_drag, world_map_flag_at
         world_map_pan = None
+        world_map_drag = (0.0, 0.0)
+        world_map_flag_at = None # the flag waits for world_map_move_camera
         at = world_map_camera_at
         if at is None or at > g.progress or at // 100 != g.progress // 100 or story_random_part(at) != story_random_part():
             world_map_camera_at = g.progress
 
     def world_map_move_camera():
-        """l_map_select, once the day's rewards are closed: the camera pans to the current spot."""
-        global world_map_camera_at, world_map_pan
+        """l_map_select, once the day's rewards are closed: the camera pans to the current spot,
+        then the next map's flag pops up there."""
+        global world_map_camera_at, world_map_pan, world_map_drag, world_map_flag_at
+        now = _world_map_time.time()
+        world_map_flag_at = now
         if world_map_camera_at != g.progress:
-            world_map_pan = (world_map_camera_at, _world_map_time.time())
+            world_map_drag = (0.0, 0.0)
+            world_map_pan = (world_map_camera_at, now)
             world_map_camera_at = g.progress
+            world_map_flag_at = now + WORLD_MAP_PAN_TIME
             renpy.restart_interaction()
 
-    def world_map_camera_update(trans, st, at):
-        """The function of t_world_map_camera: moves the zoomed map so the camera is on its spot, or on its way there."""
-        zoom = world_map_zoom()
+    def world_map_camera_auto(zoom):
+        """Where the camera puts the zoomed map on its own: on its spot, or on its way there."""
         target = world_map_offset(world_map_spot(world_map_camera_at), zoom)
         if world_map_pan:
             k = (_world_map_time.time() - world_map_pan[1]) / WORLD_MAP_PAN_TIME
             if 0 <= k < 1:
                 k = k * k * (3 - 2 * k) # ease in and out
                 start = world_map_offset(world_map_spot(world_map_pan[0]), zoom)
-                trans.xoffset = start[0] + (target[0] - start[0]) * k
-                trans.yoffset = start[1] + (target[1] - start[1]) * k
-                return 0
-        trans.xoffset, trans.yoffset = target
-        return None
+                return (start[0] + (target[0] - start[0]) * k, start[1] + (target[1] - start[1]) * k)
+        return target
+
+    def world_map_clamp(x, y, zoom):
+        """An offset of the zoomed map that doesn't show past its edges."""
+        x = min(0.0, max(config.screen_width - WORLD_MAP_SIZE[0] * zoom, x))
+        y = min(0.0, max(config.screen_height - WORLD_MAP_SIZE[1] * zoom, y))
+        return (x, y)
+
+    def world_map_camera_update(trans, st, at):
+        """The function of t_world_map_camera: the camera on its spot (or on its way there), moved by the player's drag."""
+        zoom = world_map_zoom()
+        x, y = world_map_camera_auto(zoom)
+        trans.xoffset, trans.yoffset = world_map_clamp(x + world_map_drag[0], y + world_map_drag[1], zoom)
+        return 0 # every frame: the pan and the drag move it
 
     # not an ATL transform: a new one would take the finished state of the old one, and stop calling the function
     t_world_map_camera = Transform(function=world_map_camera_update)
+
+    def world_map_flag_update(trans, st, at):
+        """The function of t_world_map_flag: the next map's flag stands on its spot. Hidden until world_map_flag_at,
+        then it pops up from the foot of its pole: the pole rises, then the cloth unfurls (overshoots, then settles)."""
+        big = world_map_zoom() > 1 # on the zoomed map the flag is twice as big, and pixelated
+        scale = 2.0 if big else 1.0
+        trans.nearest = big
+        trans.xpos, trans.ypos = 0.5, 0.5 # the spot, in the middle of the button
+        trans.xanchor, trans.yanchor = WORLD_MAP_FLAG_POLE[0] / 64.0, WORLD_MAP_FLAG_POLE[1] / 64.0
+        trans.xoffset = (WORLD_MAP_FLAG_POLE[0] - 32) * scale
+        trans.yoffset = 6 if big else 32 # the pole's foot a bit under the spot, on the zoomed map
+        k = -1.0 if world_map_flag_at is None else (_world_map_time.time() - world_map_flag_at) / WORLD_MAP_FLAG_POP_TIME
+        def back(t): # ease out with an overshoot, 0 to 1
+            t = min(max(t, 0.0), 1.0) - 1
+            return 1 + 2.7 * t ** 3 + 1.7 * t ** 2
+        trans.alpha = min(1.0, max(0.0, k * 5))
+        trans.yzoom = scale * back(k / 0.6)
+        trans.xzoom = scale * (0.25 + 0.75 * back((k - 0.3) / 0.7))
+        return 0 # every frame: world_map_flag_at can change while the screen shows
+
+    t_world_map_flag = Transform(function=world_map_flag_update)
+
+    def world_map_drag_to(dx, dy):
+        """Drags the camera that far from its spot, but not past the map's edges."""
+        global world_map_drag
+        zoom = world_map_zoom()
+        x, y = world_map_camera_auto(zoom)
+        cx, cy = world_map_clamp(x + dx, y + dy, zoom)
+        world_map_drag = (cx - x, cy - y)
+
+    class WorldMapDrag(renpy.Displayable):
+        """Over the zoomed map: click and drag to look around the world. Like Ren'Py's draggable viewports, a press
+        only becomes a drag past config.viewport_drag_radius, and releasing a drag doesn't click the button under it."""
+
+        def __init__(self, **kwargs):
+            super(WorldMapDrag, self).__init__(**kwargs)
+            self.press = None # (x, y) where the left button went down
+            self.last = None # (x, y) of the mouse at the last step of the drag
+            self.dragging = False
+
+        def render(self, width, height, st, at):
+            return renpy.Render(width, height)
+
+        def event(self, ev, x, y, st):
+            if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+                self.press = self.last = (x, y)
+                self.dragging = False
+            elif ev.type == pygame.MOUSEMOTION and self.press:
+                if not ev.buttons[0]: # released where we didn't see it (outside the window)
+                    self.press = None
+                    self.dragging = False
+                    return None
+                if not self.dragging and abs(x - self.press[0]) + abs(y - self.press[1]) >= config.viewport_drag_radius:
+                    self.dragging = True
+                if self.dragging: # step by step: past an edge, the map moves back as soon as the mouse does
+                    world_map_drag_to(world_map_drag[0] + x - self.last[0], world_map_drag[1] + y - self.last[1])
+                    self.last = (x, y)
+            elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1 and self.press:
+                self.press = None
+                if self.dragging:
+                    self.dragging = False
+                    raise renpy.IgnoreEvent()
+            return None
+
+    world_map_dragger = WorldMapDrag() # one for good: a new one each time the screen updates would forget the press
 
 transform t_world_spot_pulse: # the ring around the next map's spot
     align (0.5, 0.5)
