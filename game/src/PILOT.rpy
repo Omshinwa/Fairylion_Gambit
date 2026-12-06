@@ -14,7 +14,7 @@ init -2 python:
     class Pilot(Pilot_lines):
         sort_method = 'default'
 
-        def __init__(self, id, max_health=3, health=None, xp=0, trust=5, **kwargs):
+        def __init__(self, id, max_health=3, health=None, xp=0, trust=None, **kwargs):
             self.id = id
             if health == None:
                 self.health = max_health
@@ -23,7 +23,7 @@ init -2 python:
             self.max_health = max_health
             self.xp = xp
             self.xp_all = 0
-            self.trust = trust
+            self.trust = AFFINITY_DEFAULT if trust is None else trust # the affinity with lelouch, see src/affinity.rpy
             self.desc = ''
             self.price = 0
             self.color = 0
@@ -101,7 +101,7 @@ init -2 python:
 
         def rest_gain(self):
             """HP gained each time this pilot rests."""
-            gain = 1 + loyalty_rest_bonus(self) # Red loyalty: +1
+            gain = 1 + loyalty_rest_bonus(self) # A loyalty: +1
             if 'rest' in self.skills['once']:
                 gain += 1
             return gain

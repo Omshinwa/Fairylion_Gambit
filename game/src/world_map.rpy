@@ -23,10 +23,10 @@ define WORLD_MAP_SPOTS = {
     3: (1030, 742), # 0-3: in the castle
     4: (1046, 765), # 0-4: the escape
     # chapter 1: kallen and lelouch cross the Middle Kingdom, then the bay, to the Prince's oasis in the Holy Empire (red)
-    100: (1000, 752), # 1-0: kallen escapes oghi
+    100: (1042, 744), # 1-0: kallen escapes oghi
     101: (1022, 770), # 1-1: kaworu
-    102: (1042, 744), # 1-2: rendezvous point A
-    103: (1185, 705), # 1-3: across the bay, on the Holy Empire's coast
+    102: (1000, 752), # 1-2: rendezvous point A
+    103: (965, 715), # 1-3: across the bay, on the Holy Empire's coast
     104: (1225, 662), # 1-4: inland, on the road to the oasis
 }
 define WORLD_MAP_RANDOM_SPOT = (1245, 645) # the random battles' flag, on the whole world map: near the oasis (the lake at 1262, 622)

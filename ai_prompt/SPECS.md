@@ -28,90 +28,82 @@ The story progresses through maps with objectives that the player must complete.
 
 The main hero, lelouch, is the banished/hidden prince of the Holy Empire. But the Holy Empire is very cruel: it follows an extreme Darwinism where everyone is forced to fight. Lelouch had to fight his sister (nunnally) in some cruel training. They faked their deaths and fled to the Middle Kingdom, and have been hiding there ever since. When the story truly starts, Lelouch is 25. He spent the last 10 years financing his project: because he knew how belligerent THE HOLY EMPIRE is, he prepared funds to buy his own CHESSMEN and defend against an eventual invasion.
 
+
 Maps 0-X: The first tutorial maps are a flashback to 3 years ago. We play the Prince of THE MIDDLE KINGDOM, who escapes the country. His servant, jagen, dies for it. We are also introduced to stanley, a commander of the HOLY EMPIRE, and abel, someone working for jagen. Eventually the Prince (`young_suzaku`) and abel escape. 3 years later, the Prince is `suzaku`, a separate character in `PILOTS.csv`: when we meet them again, it's abel and suzaku.
 
-Map 1-0: We then play kallen, a soldier of the MIDDLE KINGDOM. Her superior oghi just betrayed the MIDDLE KINGDOM and is trying to capture her. A mysterious KING appears and helps kallen. It's lelouch. He keeps his identity hidden for now.
-
-The two of them collaborate, because lelouch knows the whereabouts of the Prince. He also provides the ROOK CHESSMAN to kallen. The Prince isn't in the Middle Kingdom anymore: he hides in the Holy Empire, in a hidden oasis that's on no map. After rendezvous point A (map 1-2), the team crosses the bay to the Holy Empire's coast.
-
-1. The two of them encounter kaworu, a friend of kallen. Then they fight some enemies, and kaworu takes part in a Pawn.
-2. lelouch tells them they need to go to rendezvous point A to retrieve someone before they can go to the Prince (it's on the way anyway). He doesn't tell kallen who: it's nunnally, a scientist and a mercenary. The scientist and the mercenary aren't in the game yet, so add them. After meeting them, they fight.
+The rest of the maps are described in levels.numbers and coded in game/maps
 
 # Characters
 
-Each character has a story that can change their gameplay: unique rules that affect their relationships (especially Trust), which discussions and character development can unlock or change.
+Each character possibly has unique rules that affect their relationships (especially Trust), which discussions and character development can unlock or change.
 
-- `lelouch`: the hero, a prince of the Holy Empire (see Story). He hides his identity as the mysterious KING. Cold and calculating, like Lelouch in the anime Code Geass. His tarot card is the Magician: he makes his plans reality.
-- `nunnally`: lelouch's sister. She uses a wheelchair. A mix of Rollo and Nunnally from Code Geass: she wants to be useful. She doesn't fight until she convinces lelouch to let her pilot a robot. Then she must learn to drive a Ghost with cc, or a Cannon with china. It's a scripted mission:
-  1. A conversation where she convinces lelouch.
+- `lelouch`: the hero, a prince of the Holy Empire (see Story). He hides his identity. Cold and calculating, like Lelouch in the anime Code Geass. His tarot card is the Magician: he makes his plans reality. If nunnally dies, lelouch could leave the TEAM (and thus game over?)
+- `nunnally`: lelouch's sister. She uses a wheelchair. A mix of Rollo and Nunnally from Code Geass: she wants to be useful. She doesn't fight until she convinces lelouch to let her pilot a robot. Then she must learn to drive a Ghost with cc, or a Cannon with china. First she needs to get some EXP (from the classroom), this will unlock:
+  1. A conversation where she tries to convinces lelouch. Lelouch isnt willing to, so nunally, in secret will try and find someone to teach them.
   2. Put nunnally in the classroom with cc or china. This works even if the teacher hasn't learned all their skills.
   3. Put nunnally in a robot with an extra seat, with the same teacher, to finalize it. She learns the skill, and a scripted dialogue plays.
-- `kallen`: a Middle Kingdom soldier, known as "the Lion of the battlefield". Blunt and proud, like Kallen in Code Geass. She starts with some affinities already set: -2 with stanley, china and cc, and +2 with kaworu (`AFFINITY_START` in `src/affinity.rpy`, applied when a new story starts).
-- `suzaku`: the Prince of the Middle Kingdom (`young_suzaku` in the flashback). He loses 2 Trust every time you deploy him, and gains 2 Trust every time he isn't deployed. After talking with lelouch, he stops losing Trust when deployed. Implemented in `src/character_rules.rpy` (counted when a battle starts). The talk with lelouch must set the flag: `$ done_flag['oncePerRun'].add('suzaku_trusts_lelouch')`.
+After this, a final dialogue with lelouch plays out where lelouch is okay with nunnally fighting.
+- `kallen`: a Middle Kingdom soldier. Blunt and proud, like Kallen in Code Geass. She starts with some affinities already set: -2 with stanley, china and cc, and +2 with kaworu. She's a bit racist / untrustful.
+- `suzaku`: the Prince of the Middle Kingdom (`young_suzaku` in the flashback). He is carefree, he doesnt want to participate in the war, he will only agrees to accompany you if he can be on the frontline too. He loses 2 Trust every time you deploy him, and gains 2 Trust every time he isn't deployed. After talking with lelouch, he stops losing Trust when deployed. Implemented in `src/character_rules.rpy` (counted when a battle starts). The talk with lelouch must set the flag: `$ done_flag['oncePerRun'].add('suzaku_trusts_lelouch')`.
 - `kaworu`: kallen's friend. Personality and gender not decided yet.
 - `oghi`: kallen's superior, who betrays the Middle Kingdom.
-- `jagen`: the Prince's servant. He dies in the flashback.
-- `abel`: works for jagen, and escapes with the Prince.
-- `stanley`: a commander of the Holy Empire.
-- `cc`: can teach nunnally to drive the Ghost.
-- `china`: can teach nunnally to drive the Cannon.
-- The scientist and the mercenary: new characters for you to invent. A quick draft is enough; I'll probably change them later.
-  - `scientist` (Alambic, draft): a Middle Kingdom engineer. Lelouch has paid for her research for years: she keeps his CHESSMEN running, and nunnally helps her in the lab. Curious and talkative, she treats every battle as an experiment. 2 HP, drives only the PAWN, can learn the KNIGHT and the QUEEN. Placeholder portrait (`images/char/scientist.png`).
-  - `mercenary` (Sansou, "sans sou", draft): a veteran who left the United Nations army and fights for whoever pays. Lelouch hired them to guard nunnally and the scientist at rendezvous point A. Laid-back and always joking about money, but keeps their word once paid. 4 HP. Same skills as vv: drives the PAWN, KNIGHT, BISHOP, ROOK and QUEEN, and has the Mercenary skill (2 coins every battle they fight, until they learn the discounts). Placeholder portrait (`images/char/mercenary.png`).
+- `jagen`: the Prince's guardian. He dies in the tutorial.
+- `abel`: works for jagen, and escapes with the Prince. A pushover
+- `stanley`: a commander of the Holy Empire. They taught lelouch, has mixed feelings about the war, though doesnt show it, when lelouch confronts her, she let him go. Later one, she is recruited.
+- `cc`: mysterious character found in an abandonned imperial lab. Is a 'fairy', part of the super soldier project from the HOLY EMPIRE to create super pilots. She lost her memory, but has uncanny knowledge of the Empire (think) can teach nunnally to drive the Ghost. Basically Nia Teppelin (from gurren lagann) and Isabella/Catleia from Advance Wars Dark Conflict.
+- `china`: the Ace of the Millenium Dynasty. After negociation with the Middle Kingdom, they agreed to send some troops to help them, china is part of them.
+- The scientist: placeholder char for now, will go to the DYNASTY when she can to escape the war.
+- the mercenary: Lelouch hired them to guard nunnally and the scientist at rendezvous point A. Will leave when the TEAM found CC. he will fight the TEAM again (bought out by the EMPIRE)
 
 
 # Gameplay
 
+One battle = one day: it's the basic unit of time. Some rare days have no battle, so everyone gets a chance to rest or use the ship's facilities.
+
 ## World map
+Displayed between battles, this is how the player macro plays the game (chess is micro part) like wargames.
+There's several menus accessible in the worldmap:
 
-Between fights there is a world map where the player can see the HP of each character and every CHESSMAN they possess. They click on the next dot for the next scripted fight. Social discussions and the affinity tab are also on the world map (see Trust and affinity). The full world map unlocks after `map_1_1`, my last written map.
+RESERVE: list the pilots you have, their health and relationships, trigger conversations. You can also see your CHESSMEN and their current upgrades.
 
-Done so far: a PILOTS button on the map opens a list with two tabs. PILOTS: one row per pilot in TEAM (HP hearts in loyalty colors, EXP, "can learn a skill", loyalty emoji); clicking a row opens their profile, where they can learn skills. RELATIONSHIPS: the affinity table of the whole TEAM (`s_relationships_table` in `src/affinity.rpy`). CHESSMEN (story mode): one row per robot the player owns (`ROBOTS`), with its class and upgrades. See `src/pilot_list.rpy`. Once the random battles start, the United Nations' country on the map opens their shop (see Robots), with the player's money under it.
+SHIP: Unlocked after chapter 1. more details below
 
-The route (`src/world_map.rpy`): each story map has a spot on the map (`WORLD_MAP_SPOTS`, by `g.progress`), and the spots of a chapter go from left to right. While the written maps go on, the map is zoomed in on the route (`WORLD_MAP_ZOOM`): chapter 1 crosses the Middle Kingdom's island, then the bay to the Holy Empire's coast (from map 1-3), on the road to the Prince's oasis. A road of dots links the chapter's cleared spots, and after a won map the camera pans to the next spot, then the next map's flag pops up there. The player can click and drag the zoomed map to look around (a drag never clicks the spot it ends on). Once the random battles start, the whole world shows.
+PREPARATION: design predeployment formations for your team. for 6-wide and 8-wide maps.
+Choose the cards you will use from your tactic cards (gained from tarot skills). You order the tarot by preferences from the one you want the most to the least. Unlocked after chapter 2.
 
-The world map also has a PREPARATION menu, similar to the pilot and robot stats screen. There, the player builds their tactic card deck (if they have any cards) and their team presets: many slots, each a 2x8 (or 2x6) grid where they place robots and pilots, so they don't have to place every piece by hand before each battle.
+They click on the next dot for the next scripted fight.
 
 ## Deployment
 
 Deployment is the step right before a battle starts, where the player makes their last adjustments. Once the world map is unlocked, the player can arrange their army. They prepare the 16 squares available to them, choosing where the robots are placed and who pilots them. They can quick-load a team preset if it has the same width as the board, then adjust it by hand for that board. The king must start in the middle of the back row (e1 for White on an 8x8 board). The Middle Kingdom is always white.
 
-From map 1-0 on, every battle board is 6 or 8 wide (`BOARD_WIDTHS` in `src/CONSTANTS.rpy`), so a team preset fits it: the story maps and the random battles' generator (`pick_board` in `src/roguelike.rpy`). The chapter 0 maps (the flashback) keep their 7-wide boards, and the tutorial lessons (`maps/tutorial.rpy`) their 5-wide boards.
+From map 1-0 on, every battle board is 6 or 8 wide.
 
-Pawns: the roguelite has unlimited pawns (a pilot dropped on the pawn row makes one, "♙ = ∞" in the reserve). In story mode they're limited to the PAWN robots the player owns: a pilot dropped on the pawn row takes one, and the reserve shows how many are left (`story_pawns()` in `src/story_battles.rpy`).
-
-### Random battles
-
-Done so far (`src/story_battles.rpy`): from `g.progress` `STORY_RANDOM_FROM` (105, right after map 1-4, the last written map) the world map shows RANDOM BATTLE and its flag starts a battle made by the roguelite's generator (`Roguelike` in `src/roguelike.rpy`, kept in `story_battles`; each win makes the next one harder). Move `STORY_RANDOM_FROM` when the next maps are written. A random battle is a normal story day: deployment (with the SHIP button), battle, the rewards on the map, the new day. It doesn't change `g.progress`. Losing reloads the checkpoint saved when the flag was clicked, like the story maps. At that point the ship unlocks and the player gets their first robots (see Robots).
-
-## Rubble
-
-RUBBLE is a grey (neutral, color 2) piece that never moves: `'#'` in a FEN (`c.RUBBLE` in `python-packages/fairylion/CONSTANT.py`). It blocks the sliding CHESSMEN (and the pawns in front of it), and any CHESSMAN of either side can move onto it to destroy it, like a capture: a pawn takes it diagonally, a Cannon can hop over it. Knights jump over it. It has no seat, so a pilot on foot can't enter it, and it's worth nothing (the AI doesn't chase it, and it doesn't count as a kill). Its tutorial cards are `tutorial rubble` and `tutorial rubble2`. First used in map 1-4.
+Pawns: the roguelite has unlimited pawns. In story mode they're limited to the PAWN robots the player owns.
 
 ## The ship
 
-Like in XCOM, there are micro and macro plays: the micro plays are the fights, the macro is improving your technology tree, getting passive buffs, etc.
+Improving your technology tree, economy, getting passive buffs, etc.
+The ship's UI is a big hollow ship with empty spaces where the player builds and extends rooms.
+New ressource: TEC, they allow you to develop the ship, such as building new rooms.
 
-In the final game, after the player rescues suzaku, they negotiate with the UN and the Millenium Dynasty, who provide a huge ship that acts as a hangar for the CHESSMEN. For this debug build, make the ship available earlier: right after the 2 new maps.
+Robots with the RESEARCH LAB upgrade generate TEC points on the days they don't fight (see Robots).
 
-One battle = one day: it's the basic unit of time. Some rare days have no battle, so everyone gets a chance to rest and use the ship's facilities. A new day starts in `l_new_day` (`src/day.rpy`), called by `l_map_select` when a won battle goes back to the map.
+Keep the macro play pleasant: planning each day shouldn't be tedious.
 
-Each day, the player chooses how to develop the ship, such as building new rooms. This works like a technology tree that costs tech points: most rooms must be researched before they can be built. For example: research training rooms (2 tech points), then build a training room (2 tech points), then build another one (2 tech points), which extends the room so it holds 2 pilots. A room can't be used on the day it is extended.
-
-Robots with the RESEARCH LAB upgrade generate tech points on the days they don't fight (see Robots). Keep the macro play pleasant: planning each day shouldn't be tedious.
-
-The ship's UI is a big hollow ship with empty spaces where the player builds and extends rooms. The rest of the ship is the basic rest space, where all 16 pilots can slot in. There's also a hangar that stores the robots, and it must be upgraded to hold more robots.
+There's also a hangar that stores the robots, and it must be upgraded to hold more robots.
 
 ### Rooms
 
-Rooms are places in the ship where the player puts pilots to spend a day. Pilots in a room can't take part in fights that day. Each room has a specific effect, and most rooms must be built first.
+Rooms are places in the ship where the player puts pilots to spend a day. Pilots in a room can't take part in fights that day. Each room has a specific effect.
 
 - Heavy gravity room: +2 XP, but they don't rest.
 - Training room: +1 XP, and they also rest.
-- Rest room: +2 HP instead of +1. If it's big enough for 2 pilots and 2 pilots are in it, they take a break together (sometimes show a small dialogue of the two sharing a coffee).
-- Healing tank: restores all HP, but costs a lot to build.
-- Radar room: the player can preview the enemy composition of the next fight from the world map. It works by itself once built, with no pilot needed.
-- Classroom: must be 2 pilots. One pilot must have learned all their skills: they become the teacher and transfer all their XP to the second pilot, the student for that day.
+- Rest room: +2 HP instead of +1. If it's big enough for 2 pilots and 2 pilots are in it, they take a break together (sometimes show a small dialogue of the two sharing a coffee) which build affinity.
+- Healing tank: restores all HP. Upgrade from Rest Room?
+- Classroom: must have 2 pilots. One pilot must have learned all their skills: they become the mentor and transfer all their XP to the second pilot, the student for that day.
+
+- Radar room: the player can preview the enemy composition of the next fight from the world map. It works by itself once built, with no pilot needed. Passive upgrade.
 
 Done so far (parts 1 and 2, `src/ship.rpy`): a SHIP button on the world map, and one under START in the story-mode deployment, shown when `ship_unlocked` is True (set when the random battles start, see Random battles). The deployment picks who fights; the ship, opened from there, shows only the pilots who don't fight and lets the player put them in rooms. The ship screen is a placeholder: 6 empty spaces in a grid (`SHIP_HULL_SPACES`), a RESEARCH row and the rest space with every pilot who isn't in a room and doesn't fight today. Five rooms: training, rest, heavy gravity, healing tank and classroom. Each one is researched (2 TECH), then built (2 TECH), then extended once to 2 seats (2 TECH, `SHIP_ROOM_MAX_SIZE`). The healing tank costs more: 4 to research, 6 to build or extend (`SHIP_ROOM_COST`). The classroom is built with its 2 seats (`SHIP_ROOM_START_SIZE`). An extended room is closed until the next day and its pilots go back to the rest space. Pilots are moved like in the deployment: drag one onto a room (or back onto the rest space), or click it, then click the room; the rooms it can go to light up. Anyone can go in a room, Lelouch too (then he doesn't fight that day). The pilots in the ship use the same icon as the deployment's reserve (`s_pilot_icon` in `src/PILOT_screen.rpy`). Pilots stay in their room from day to day until moved, and they're left out of the deployment.
 - The rewards screen (see below) shows the pilots in a room in its RESERVE column, with the room's name: their room's effect replaces their rest (`ship_room_rest`). Training: +1 EXP and a normal rest; rest room: the pilot's usual rest +1 HP; heavy gravity: +2 EXP, no rest; healing tank: all their HP back; classroom: both rest, and if one of them learned every skill (MAX) and the other didn't, the MAX one gives all their EXP to the other (`ship_classroom_teacher`). Nunnally's scripted lesson (a teacher who isn't MAX) isn't done yet.
@@ -172,9 +164,9 @@ Small hearts show the HP a pilot won't risk: they can only be deployed with more
 
 In roguelite mode, every pilot is locked at Blue (for now `loyalty_of()` returns Blue whenever a roguelite run is active).
 
-Lelouch has no loyalty: Trust is how much the others trust him. `loyalty_of()` returns Blue (no effect) for him, and his STATS tab has no LOYALTY row.
+Lelouch has his own Trust (`lelouch.trust`), and his loyalty follows the same table as everyone else's: his hearts, STATS tab and PILOTS list show it the same way. At Grey he can leave too: he has his own scene (`l_lelouch_desert` in `src/MSG/SCRIPT/pilot_lines.rpy`), then it's a game over (`l_game_over` in `src/game_manager.rpy`: DEFEAT, then back to the start of the last battle, like a lost battle). He goes first, so if he leaves, the other deserters don't get their talk.
 
-A character who leaves goes into `DEAD_OR_DESERT`. Before they leave, a short conversation plays (2 or 3 lines) where the pilot tells lelouch why they're leaving. Implemented: `l_new_day` (`src/day.rpy`) rolls the 50% for each Grey pilot (`loyalty_deserters()` in `src/loyalty.rpy`, never lelouch or generic pilots), and `l_pilot_desert` (`src/MSG/SCRIPT/pilot_lines.rpy`) plays the talk. For now everyone uses the same placeholder lines.
+A character who leaves goes into `DEAD_OR_DESERT`. Before they leave, a short conversation plays (2 or 3 lines) where the pilot tells lelouch why they're leaving. Implemented: `l_new_day` (`src/day.rpy`) rolls the 50% for each Grey pilot (`loyalty_deserters()` in `src/loyalty.rpy`, never generic pilots), and `l_pilot_desert` (`src/MSG/SCRIPT/pilot_lines.rpy`) plays the talk. For now everyone uses the same placeholder lines.
 
 ## Skills
 

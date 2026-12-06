@@ -29,14 +29,14 @@ label l_map_1_2:
     play sound 'sound/board/tank.wav'
     $ chess.drop_with('K', 'a2')
     $ get('K').pilot = lelouch
-    call l_move_piece('a2c2', 0.5)
+    move lelouch 2 right time 0.5
     $ chess.drop_with('R', 'a1')
     $ get('R').pilot = kallen
-    call l_move_piece('a1c1', 0.5)
+    move kallen 2 right time 0.5
     if kaworu not in DEAD_OR_DESERT:
         $ chess.drop_with('P', 'a3')
         $ get('P').pilot = kaworu
-        call l_move_piece('a3b3', 0.4)
+        move kaworu 1 right time 0.4
     pause 0.3
 
     $ chess.ui['arrows'] = {(chess.TO_POS('f5'), chess.TO_POS('c2'))} # the BISHOP aims at the KING
@@ -70,13 +70,13 @@ label l_map_1_2:
     with dissolve
 
     # the scientist runs to the ROOK
-    call l_move_piece('d6d4', 0.4)
+    move scientist 2 down time 0.4
     show scientist at right
     scientist "Is it them? It's them! Oh, look at the ROOK!"
     scientist "The left tread is worn down to the frame. Someone has been charging head first into everything."
     show kallen at left
     kallen "...Excuse me?"
-    scientist "You must be the Lion of the battlefield! I've read all your battle reports. Mostly the damage sections."
+    scientist "You must be the Fiery Lion! I've read all your battle reports. Mostly the damage sections."
     hide kallen
     show lelouch at left
     lelouch "[scientist()]. She has kept my CHESSMEN running for years."
@@ -86,7 +86,7 @@ label l_map_1_2:
     with dissolve
 
     # nunnally comes to the KING
-    call l_move_piece('e6d3', 0.6)
+    move nunnally d3 time 0.6
     show nunnally at right
     nunnally "Brother!"
     show kallen at left
@@ -126,7 +126,7 @@ label l_map_1_2:
     hide nunnally
     show scientist at right
     scientist "Then the PAWN is mine. It's the only CHESSMAN I know how to drive. For tests, mostly."
-    call l_move_piece('d4d5', 0.4) # the scientist enters the PAWN
+    move scientist 1 up time 0.4 # the scientist enters the PAWN
     $ TEAM += [pilot for pilot in (nunnally, scientist, mercenary) if pilot not in TEAM]
     $ ROBOTS = [story_new_robot(fen) for fen in 'krpbp'] # the convoy's KING, ROOK and PAWN, and the hangar's BISHOP and PAWN
     hide scientist

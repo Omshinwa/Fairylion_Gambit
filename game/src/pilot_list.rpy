@@ -80,7 +80,7 @@ screen s_pilot_list(start_tab='pilots'):
         text 'X' style 'style_3d_big_txt' size 60 align 0.5,0.5
 
 screen s_pilot_list_row(pilot):
-    $ show_loyalty = not rogue and pilot.id != 'lelouch' # lelouch has no loyalty (src/loyalty.rpy)
+    $ show_loyalty = not rogue # loyalty is locked in roguelite (src/loyalty.rpy)
     button at t_interactive:
         xsize 1240
         ysize 120

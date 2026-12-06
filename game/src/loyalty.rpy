@@ -1,52 +1,53 @@
 # LOYALTY
 # Trust is a pilot's affinity with lelouch. It sets their loyalty level:
+# lelouch has his own Trust (lelouch.trust) too, and follows the same rules. If he leaves, it's a game over (l_lelouch_desert).
+#
+# starts at 1 point (AFFINITY_DEFAULT in src/affinity.rpy)
 #
 #   Trust        Level   Effect
-#   20 or more   Red     +2 HP per rest.
-#   10 to 19     Blue    Normal.
-#   0 to 9       Green   Default. Won't fight if they could die: 1 small heart.
-#   -10 to -1    Yellow  Only fights with full HEALTH: every heart is small except the last one.
-#   below -10    Grey    Same as Yellow. 50% chance to leave the group each new day (l_new_day in src/day.rpy).
+#   20+          A     +2 HP per rest.
+#   10 to 19     B     Normal.
+#   0 to 9       C     Default. Won't fight if they could die: 1 small heart.
+#   -1 to -10    D     Only fights with full HEALTH.
+#   below -10    E     Same as D. 50% chance to leave the group each new day (l_new_day in src/day.rpy).
 #
 # Small hearts are HP the pilot won't risk: they can only be deployed with more HP than that.
-# A 1-HP pilot at Green has no big heart, so they can't be deployed.
-# Roguelite: every pilot is locked at Blue.
+# A 1-HP pilot at C has no big heart, so they can't be deployed.
+# Roguelite: every pilot is locked at B.
 
-define LOYALTY_GREY = 0
-define LOYALTY_YELLOW = 1
-define LOYALTY_GREEN = 2
-define LOYALTY_BLUE = 3
-define LOYALTY_RED = 4
+define LOYALTY_E = 0
+define LOYALTY_D = 1
+define LOYALTY_C = 2
+define LOYALTY_B = 3
+define LOYALTY_A = 4
 
 # (light, dark) per level, indexed by loyalty_of() / TRUST_TO_LOYALTY()
 # old version
 # define LOYALTY_COLORS = [("#9fb39c","#789070"), ("#e2da89","#e5b24a"), ("#a0e79e","#47a878"),  ("#9ee0e7","#7584c2"), ("#ff93c5","#d55170")]
 
-define LOYALTY_COLORS = [("#838e82","#374233"), ("#b98c49","#863d18"), ("#b2e6e9","#8da1ab"),  ("#f2e35e","#986824"), ("#ff4fa1","#870020")]
+define LOYALTY_COLORS = [("#374233", "#838e82"), ("#a2c5c6","#637b86"), ("#95b949","#188486"), ("#f2e35e","#986824"), ("#ff4fa1","#870020")]
 define LOYALTY_TO_NAME = [_('Worst'),_('Bad'),_('Average'),_('Good'),_('Best')]
-define LOYALTY_LETTERS = ['D', 'C', 'B', 'A', 'S'] # the Relationships table's grades (s_affinity_value in src/affinity.rpy)
+define LOYALTY_LETTERS = ['E', 'D', 'C', 'B', 'A'] # the Relationships table's grades (s_affinity_value in src/affinity.rpy)
 define LOYALTY_EMOJI = ["💀", "🤢", "😐", "🙂", "😄"] # skull, sick, neutral, smile, big smile
-define LOYALTY_GREY_LEAVE_CHANCE = 0.5 # each new day
+define LOYALTY_E_LEAVE_CHANCE = 0.5 # each new day
 
 init python:
     def TRUST_TO_LOYALTY(trust):
         if trust < -10:
-            return LOYALTY_GREY
+            return LOYALTY_E
         elif trust < 0:
-            return LOYALTY_YELLOW
+            return LOYALTY_D
         elif trust < 10:
-            return LOYALTY_GREEN
+            return LOYALTY_C
         elif trust < 20:
-            return LOYALTY_BLUE
+            return LOYALTY_B
         else:
-            return LOYALTY_RED
+            return LOYALTY_A
 
     def loyalty_of(pilot):
         """A pilot's loyalty level. Use this rather than TRUST_TO_LOYALTY(pilot.trust)."""
-        if rogue: # roguelite: everyone is locked at Blue
-            return LOYALTY_BLUE
-        if pilot.id == 'lelouch': # Trust is how much the others trust him: he has no loyalty, no effect
-            return LOYALTY_BLUE
+        if rogue: # roguelite: everyone is locked at B
+            return LOYALTY_B
         return TRUST_TO_LOYALTY(pilot.trust)
 
     def loyalty_color(pilot):
@@ -55,19 +56,18 @@ init python:
     def loyalty_reserved_health(pilot):
         """How many hearts are small: HP the pilot won't risk in a battle."""
         level = loyalty_of(pilot)
-        if level <= LOYALTY_YELLOW:
+        if level <= LOYALTY_D:
             reserved = max(1, pilot.max_health - 1)
-        elif level == LOYALTY_GREEN:
+        elif level == LOYALTY_C:
             reserved = 1
         else:
             reserved = 0
         # pilot.max_health - 1, guarantees that 1 HP pilots can still pilot
-        # return max(0, min(reserved, pilot.max_health - 1))
         return reserved
 
     def loyalty_rest_bonus(pilot):
-        """Extra HP a pilot gets each time they rest (Red: +2 instead of +1)."""
-        if loyalty_of(pilot) == LOYALTY_RED:
+        """Extra HP a pilot gets each time they rest (A: +2 instead of +1)."""
+        if loyalty_of(pilot) == LOYALTY_A:
             return 1
         return 0
 
@@ -76,22 +76,24 @@ init python:
         return pilot.health > loyalty_reserved_health(pilot)
 
     def loyalty_passive_desc(pilot):
-        """Text for the loyalty passive in the pilot stats screen. None at Blue (no effect)."""
+        """Text for the loyalty passive in the pilot stats screen. None if there is none (C with no small heart)."""
         level = loyalty_of(pilot)
-        if level == LOYALTY_RED:
+        if level == LOYALTY_A:
             return _("+2 HP when resting.")
-        if level == LOYALTY_GREEN and loyalty_reserved_health(pilot):
+        if level == LOYALTY_B:
+            return _("Will fight to the death.")
+        if level == LOYALTY_C and loyalty_reserved_health(pilot):
             return _("Won't fight if they could die.")
-        if level == LOYALTY_YELLOW:
+        if level == LOYALTY_D:
             return _("Only fights with full HEALTH.")
-        if level == LOYALTY_GREY:
+        if level == LOYALTY_E:
             return _("Only fights with full HEALTH. May leave the group.")
         return None
 
     def loyalty_refuse_notify(pilot):
         """Tell the player why a pilot can't be deployed."""
         renpy.play("sound/board/cancel.wav", channel='audio')
-        if loyalty_of(pilot) <= LOYALTY_YELLOW:
+        if loyalty_of(pilot) <= LOYALTY_D:
             message = __("{name} only fights with full HEALTH: LOYALTY too low.").format(name=pilot.name)
         else:
             message = __("{name} won't fight while they could die.").format(name=pilot.name)
@@ -99,10 +101,13 @@ init python:
         renpy.restart_interaction() # called from click callbacks: make sure it gets drawn
 
     def loyalty_deserters():
-        """Grey pilots who leave the group today (l_new_day). Never lelouch or generic pilots."""
-        return [pilot for pilot in TEAM
-            if pilot is not lelouch and affinity_counts(pilot)
-            and loyalty_of(pilot) == LOYALTY_GREY and renpy.random.random() < LOYALTY_GREY_LEAVE_CHANCE]
+        """E pilots who leave the group today (l_new_day). Never generic pilots.
+        lelouch comes first: his leaving is a game over (l_lelouch_desert), so the others don't get their talk."""
+        deserters = [pilot for pilot in TEAM
+            if affinity_counts(pilot)
+            and loyalty_of(pilot) == LOYALTY_E and renpy.random.random() < LOYALTY_E_LEAVE_CHANCE]
+        deserters.sort(key=lambda pilot: pilot is not lelouch) # stable: lelouch first, then TEAM order
+        return deserters
 
     def gain_trust(pilot, amount):
         """Change a pilot's Trust (their affinity with lelouch). Returns the change applied."""
