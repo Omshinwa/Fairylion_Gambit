@@ -271,13 +271,19 @@ screen s_chess_main(chess, demo=False, *args, **kwargs):
                 for pos, move in chess.ui['moves'].items():
                     $ x = chess.POS_TO_SXY(pos)[0]
                     $ y = chess.POS_TO_SXY(pos)[1]
+                    # preparation, drawn over a piece: a drag from this square drags that piece and selects it,
+                    # a click stays the square's (f_prep_square_joined in src/CHESS/s_chess_utils.rpy)
+                    $ drags_piece = 'preparation' in g.state and chess.state == 'selecting' and isinstance(chess.board[pos], Robot_Piece) and chess.board[pos].fen != c.RUBBLE
                     drag:
                         tooltip pos # this bugs, when you hover it does infinite loop
                         id ("move_%s" % chess.POS_TO_A8(pos))
                         drag_name pos
                         xysize(SQUARESIZE, SQUARESIZE)
                         pos (x, y)
-                        draggable False
+                        draggable drags_piece
+                        drag_joined f_prep_square_joined # these 3: only when it's dragged, so only if drags_piece
+                        mouse_drop True
+                        drag_offscreen True
                         droppable True
                         hovered NullAction()
 

@@ -73,8 +73,8 @@ init python:
 
     def loyalty_can_deploy(pilot):
         """A pilot can be deployed only with more HP than they keep in reserve.
-        Not in the PREPARATION menu, which only makes a team preset (src/team_presets.rpy): the quick-load checks it."""
-        if team_preset_editing:
+        Not in the PREPARATION menu, which only makes a formation (src/formations.rpy): the quick-load checks it."""
+        if formation_editing:
             return True
         return pilot.health > loyalty_reserved_health(pilot)
 

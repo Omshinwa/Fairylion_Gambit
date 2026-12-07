@@ -46,14 +46,14 @@ RESERVE: list the pilots you have, their health and relationships, trigger conve
 
 SHIP: Unlocked after chapter 1. more details below
 
-PREPARATION: design predeployment formations for your team. for 6-wide and 8-wide maps. There are 12 team presets, on two pages of 6, always 8 wide (a 6-wide map leaves out their edge columns); each remembers the exact robots and who sits in them. The PRESET button opens them, here and in the deployment, to LOAD, SAVE or RENAME one (`src/team_presets.rpy`).
+PREPARATION: design predeployment formations for your team. for 6-wide and 8-wide maps. There are 12 formations, on two pages of 6, always 8 wide (a 6-wide map leaves out their edge columns); each remembers the exact robots and who sits in them. The FORMATION button opens them, here and in the deployment, to LOAD, SAVE or RENAME one (`src/formations.rpy`).
 Choose the cards you will use from your tactic cards (gained from tarot skills). You order the tarot by preferences from the one you want the most to the least. Unlocked with the ship, after map 1-4.
 
 They click on the next dot for the next scripted fight.
 
 ## Deployment
 
-Deployment is the step right before a battle starts, where the player makes their last adjustments. Once the world map is unlocked, the player can arrange their army. They prepare the 16 squares available to them, choosing where the robots are placed and who pilots them. They can quick-load a team preset if it has the same width as the board, then adjust it by hand for that board. The king must start in the middle of the back row (e1 for White on an 8x8 board). The Middle Kingdom is always white.
+Deployment is the step right before a battle starts, where the player makes their last adjustments. Once the world map is unlocked, the player can arrange their army. They prepare the 16 squares available to them, choosing where the robots are placed and who pilots them. They can quick-load a formation if it has the same width as the board, then adjust it by hand for that board. The king must start in the middle of the back row (e1 for White on an 8x8 board). The Middle Kingdom is always white.
 
 From map 1-0 on, every battle board is 6 or 8 wide.
 

@@ -204,6 +204,21 @@ init python:
                 f_select(drags[0].drag_name)
                 renpy.restart_interaction()
 
+    def f_prep_square_joined(square):
+        """Preparation, a piece selected: its move squares are drawn over the 2 deployment rows, so a press on a piece
+        lands on a square. The square drags the piece under it instead (drag_joined, s_chessboard_viewport): the piece
+        follows the mouse and its own callbacks run, so f_chessboard_dragging selects it and f_chessboard_dragged drops it.
+        A click without a drag is still the square's (f_click_on_move_sq)."""
+        piece = chess.board[square.drag_name]
+        drag = square.drag_group.get_child_by_name(piece) if square.drag_group is not None else None
+        if drag is None: # no drag (the piece is moving): the press does nothing
+            return []
+        drag.start_x, drag.start_y = chess.POS_TO_SXY(piece.pos) # where f_chessboard_dragged snaps it back
+        if square.grab_x is None:
+            return [(drag, 0, 0)]
+        # centered on the mouse, like a piece dragged from its own square (f_chessboard_dragging)
+        return [(drag, square.grab_x - SQUARESIZE / 2, square.grab_y - SQUARESIZE / 2)]
+
     def f_chessboard_clicked(drag):
         # Click is a callback after activated.
         # DISMISS when ACTIVATED was called when we already selected the same piece

@@ -98,8 +98,8 @@ screen s_start_battle():
 screen s_preparation_overlay(): 
     use s_inventories()
 
-    if team_preset_editing: # the PREPARATION menu of the world map: no battle, its own buttons (src/team_presets.rpy)
-        use s_team_preset_menu()
+    if formation_editing: # the PREPARATION menu of the world map: no battle, its own buttons (src/formations.rpy)
+        use s_formation_menu()
 
     elif ship_unlocked and not rogue: # who doesn't fight spends the day in a room of the ship (src/ship.rpy)
         # under the pilot reserve: with 16 pilots (4 rows) the grid ends at y=505, the pilot panel at y=575.
@@ -114,7 +114,7 @@ screen s_preparation_overlay():
             action Function(f_dismiss), Call('l_ship')
 
     # RIGHT SIDE BUTTONS
-    if not team_preset_editing:
+    if not formation_editing:
         vbox:
             align 0.99,0.05
             button at t_interactive:
@@ -122,13 +122,13 @@ screen s_preparation_overlay():
                 xalign 1.0
                 text _("START") size 80
                 action Call('l_start_battle')
-            if not rogue: # the team presets: LOAD one, or SAVE this formation (src/team_presets.rpy)
+            if not rogue: # the formations: LOAD one, or SAVE what's on the board (src/formations.rpy)
                 button at t_interactive:
                     style_prefix 'sty_btn'
                     xalign 1.0
                     padding (30, 15)
-                    text _("PRESET") size 50
-                    action Function(f_dismiss), Show('s_team_presets')
+                    text _("FORMATION") size 50
+                    action Function(f_dismiss), Show('s_formations')
 
     if renpy.get_mode() == 'pause' or renpy.get_mode() == 'say':
         button: # DISMISS
@@ -346,7 +346,7 @@ init python:
         element.deployed = True
         target = chess.board[pos]
         if isinstance(element, Pilot):
-            if not team_preset_editing: # not in the PREPARATION menu, which only makes a preset (src/team_presets.rpy)
+            if not formation_editing: # not in the PREPARATION menu, which only makes a formation (src/formations.rpy)
                 ship_unassign(element) # a pilot in a ship room leaves it to fight (src/ship.rpy)
             # PILOT
             if chess.POS_TO_XY[pos][1] == 1: # pawn line, must be a pawn PILOT
