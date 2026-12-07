@@ -41,7 +41,8 @@ testsuite tutorial_checkmate_2Q:
         click id "move_b6"
         # The game should show the stalemate explanation, NOT the game-over screen.
         # "draw" is an image shown via `show draw onlayer screens`, not a screen widget.
-        pause until eval (renpy.showing("draw", layer="screens")) timeout 2.0
+        # It comes after the queen's move animation and a 0.5 s pause (l_gameLoop_everyInteraction): 2 s was too tight.
+        pause until eval (renpy.showing("draw", layer="screens")) timeout 5.0
 
         # l_use_item('undo') jumps to l_gameLoop.gameLoop, so we must
         # end up back in battle — never at the main menu / jump start.
@@ -69,8 +70,10 @@ testsuite tutorial_checkmate_2Q:
         pause until id "move_b6"
         click id "move_b6"
 
-        # Wait for undo to resolve and battle to resume.
-        pause until eval ('battle' in g.state) timeout 5.0
+        # Wait for the stalemate, then for the undo: the battle resumes.
+        # ('battle' is still in g.state right after the move, so waiting for it alone doesn't wait for anything.)
+        pause until eval (renpy.showing("draw", layer="screens")) timeout 5.0
+        click until eval ('battle' in g.state) timeout 5.0
 
         # Now play the correct checkmate move: Qg6 -> g8 (delivers checkmate,
         # not stalemate — the king is in check and has no escape).

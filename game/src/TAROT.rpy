@@ -51,6 +51,7 @@ label l_use_item(item, freeItem=False):
                 $ chess.undo_item()
                 with dissolve
             $ g.state = {'battle'}
+            $ game.is_over = False
         elif rogue: # return to prep screen
             menu:
                 "Return to Deployment Phase?"
@@ -62,6 +63,7 @@ label l_use_item(item, freeItem=False):
                         hide lost onlayer screens
                         with dissolve
                     # TODO undo the setup skills such as OLD
+                    $ game.is_over = False
                     call l_chess_undo_start
                 "No":
                     $ g.items[item] += 1

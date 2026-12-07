@@ -106,6 +106,10 @@ screen s_map_select():
                     xalign 1.0
                     action Call('l_ship')
                     text _('SHIP') style 'style_3d_big_txt'
+                button at t_interactive: # the team presets, quick-loaded in the deployment, see src/team_presets.rpy
+                    xalign 1.0
+                    action Call('l_team_presets')
+                    text _('PREPARATION') style 'style_3d_big_txt'
 
 
     add 'i_clouds_loop'

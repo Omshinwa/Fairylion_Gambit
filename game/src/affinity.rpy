@@ -136,7 +136,7 @@ screen s_affinity_face(member, cell, highlight=False):
         add member.img_side() xysize (cell - 8, cell - 8) fit 'cover' align (0.5, 0.5)
 
 define AFFINITY_CELL_COLOR = "#4a4a4a"
-define AFFINITY_LETTER_SCALE = [1.0, 1.0, 0.6, 0.8, 1.0] # per level, E D C B A: C (where every pair starts) small, B a bit smaller
+define AFFINITY_LETTER_SCALE = [1.0, 0.7, 0.55, 0.7, 1.0] # per level, E D C B A: C (where every pair starts) small, B a bit smaller
 
 screen s_affinity_value(a, b, cell, talk=False, number=False): # talk: show (and play) the talk the pair can have, src/talks.rpy
     # a grade on a grey square, A to E, in the loyalty's color, sized by AFFINITY_LETTER_SCALE.

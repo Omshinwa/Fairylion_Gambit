@@ -133,9 +133,9 @@ label l_animation_lost:
             "You still have Undos. Use one?"
             "Yes":
                 call l_use_item('undo')
-                $ game.is_over = False
-                $ chess.wait_for_enemy = False
-                jump l_gameLoop.gameLoop
+                if not game.is_over: # "No" to "Return to Deployment Phase?" leaves the game lost
+                    $ chess.wait_for_enemy = False
+                    jump l_gameLoop.gameLoop
             "No":
                 pass
     return

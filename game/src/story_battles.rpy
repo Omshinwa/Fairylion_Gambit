@@ -72,6 +72,7 @@ init python:
         for robot in ROBOTS:
             new_robot = story_new_robot(DEFAULT_ROBOT[robot.type])
             new_robot.upgrades = set(robot_upgrades(robot)) # see src/robot_upgrades.rpy
+            new_robot.uid = robot_uid(robot) # the team presets remember the robot by it (src/team_presets.rpy)
             robots.append(new_robot)
         ROBOTS = robots
 
