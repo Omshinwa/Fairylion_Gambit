@@ -44,7 +44,7 @@ init python:
     def story_map_setup(level, fen, **kwargs):
         """A written story map with a deployment (map 1-2 and on), like a random battle (story_battle_setup):
         the enemies of the fen (always 6 or 8 wide, see BOARD_WIDTHS), the player's KING in the middle of the back row,
-        and TEAM and ROBOTS in the reserve. kwargs go to Chess_control (bg, bg_board). Then jump to l_preparation."""
+        and TEAM and ROBOTS in the reserve. kwargs go to Chess_control (bg, bg_board). Then jump to l_deployment."""
         global game, chess
         chess = Chess_control(**kwargs)
         chess.set_fen(fen)
@@ -52,6 +52,7 @@ init python:
         story_robots_refresh()
         for pilot in TEAM:
             pilot.deployed = False
+        store.ship_left_to_fight = [] # a new deployment: nobody left their ship room yet (src/ship.rpy)
         chess.drop(story_king(), chess.XY_TO_POS[chess.size[0] // 2][0])
         Pilot.sort(TEAM, 'default')
         ROBOTS.sort(key=lambda element: (-element.value, element.fen == 'n'))
@@ -70,8 +71,7 @@ init python:
         global ROBOTS
         robots = []
         for robot in ROBOTS:
-            new_robot = story_new_robot(DEFAULT_ROBOT[robot.type])
-            new_robot.upgrades = set(robot_upgrades(robot)) # see src/robot_upgrades.rpy
+            new_robot = story_new_robot(DEFAULT_ROBOT[robot.type]) # its upgrades are its class's (src/robot_upgrades.rpy)
             new_robot.uid = robot_uid(robot) # the formations remember the robot by it (src/formations.rpy)
             robots.append(new_robot)
         ROBOTS = robots
@@ -104,6 +104,7 @@ init python:
         story_robots_refresh()
         for pilot in TEAM:
             pilot.deployed = False
+        store.ship_left_to_fight = [] # a new deployment: nobody left their ship room yet (src/ship.rpy)
         story_battles.setup_rogue() # board and enemies; the KING comes from ROBOTS (story_king)
         Pilot.sort(TEAM, 'default')
         ROBOTS.sort(key=lambda element: (-element.value, element.fen == 'n'))
@@ -113,7 +114,7 @@ label l_story_battle:
     scene
     scene onlayer screens
     $ story_battle_setup()
-    jump l_preparation
+    jump l_deployment
 
 label l_story_battle_start:
     if not 'q' in chess.promotions[1-chess.player]: # enemy pawns can promote, like in the roguelite (l_map_rogue_start)

@@ -43,7 +43,7 @@ init -1 python:
             # self.eatAllies = False
             # self.passThrough = False
 
-            self.unmovable = False # if True, cannot be moved during preparation
+            self.unmovable = False # if True, cannot be moved during the deployment
             self.deployed = False
         
             for kwarg in kwargs:
@@ -128,11 +128,13 @@ init -1 python:
                     SKILLLIST[skill].effect(pilot, self)
 
             # remove 2-step by default for player
-            if self.fen == 'p' and self.color == chess.player:
-                if 'double move' in self.range and self.drivers and not any('2-step' in p.skills['setup'] for p in self.drivers):
-                    del self.range['double move']
-            
-            if Robot_Piece.get_range_of(self.fen, self.engine, self.color) == self.range: # if its a default piece
+            no_2_step = self.fen == 'p' and self.color == chess.player and self.drivers and not any('2-step' in p.skills['setup'] for p in self.drivers)
+            if no_2_step and 'double move' in self.range:
+                del self.range['double move']
+
+            # the PREPARATION menu's board is 2 rows high, so no pawn has a double move there:
+            # a pawn without 2-step is still shown modified (blue), as on the battle board it stands for
+            if Robot_Piece.get_range_of(self.fen, self.engine, self.color) == self.range and not (no_2_step and formation_editing): # if its a default piece
                 self.movement = self.fen
 
             else:

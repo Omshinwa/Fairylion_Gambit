@@ -61,7 +61,7 @@ label l_map_1_4:
     show lelouch at left
     lelouch "Use the walls. Let them come to us."
     hide lelouch with dissolve
-    jump l_preparation
+    jump l_deployment
 
 label l_map_1_4_endTurn:
     if len([piece for piece in chess.get_pieces(2) if piece.fen == c.RUBBLE]) < 3 and not_done('rubble', 'onceEveryFight'): # the first RUBBLE destroyed

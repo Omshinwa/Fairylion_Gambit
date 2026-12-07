@@ -151,7 +151,7 @@ screen s_shop_coin():
         style_prefix 'sty_btn'
         xysize(INFOBOX_WIDTH-50,110)
 
-        if 'preparation' in g.state:
+        if 'deployment' in g.state:
             anchor(0, 0)
             pos (190, 960)
         else: # The shop button can move depending on the state
@@ -172,8 +172,8 @@ screen s_shop_coin():
     # THIS IS THE QUESTION MARK BUTTON
     button at t_interactive:
         align (1.0, 1.0)
-        if 'preparation' in g.state:
-            action Call('l_tutorial', 'preparation')
+        if 'deployment' in g.state:
+            action Call('l_tutorial', 'deployment')
         elif 'result_screen' in g.state:
             if renpy.current_screen().name == 's_result_screen' and renpy.get_screen_variable('state', screen='s_result_screen') <= 3:
                 action Call('l_tutorial', 'results')
@@ -305,7 +305,7 @@ label l_rogue_next_map:
     $ Pilot.sort(TEAM, 'default')
     $ ROBOTS.sort(key=lambda element:(-element.value, element.fen=='n'))
     $ game = Game('l_map_rogue')
-    jump l_preparation
+    jump l_deployment
     return
 
 transform trs_coin(child):

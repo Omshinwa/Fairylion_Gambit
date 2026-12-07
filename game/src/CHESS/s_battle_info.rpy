@@ -39,7 +39,7 @@ screen s_infobox():
 
                             $ piece = chess.ui['inspected'] or chess.ui['selected']
 
-                            if type(piece) is int: # we selected the board in prep phase
+                            if type(piece) is int: # we selected the board in the deployment phase
                                 $ piece = chess.board[piece]
                             if type(piece) is Robot_Piece:
                                 if piece.pilots:
@@ -91,7 +91,7 @@ screen s_battlefield_pilot(pilot, index, scale=1, robot=None):
                     spacing 5
                     $ i = 0
                     
-                    if 'preparation' in g.state:
+                    if 'deployment' in g.state:
                         for skill in pilot.can_drive:
                             if pilot.can_drive[skill] == 'p' and 'promote_q' in pilot.skills['once']:
                                 add 'skill promote_q' xysize(64,64) nearest True
@@ -148,7 +148,7 @@ screen s_battlefield_pilot(pilot, index, scale=1, robot=None):
     ##
     ##      details on pilot
     ##
-    if 'preparation' in g.state:
+    if 'deployment' in g.state:
         frame:
             ysize 1.0
             ypos -20

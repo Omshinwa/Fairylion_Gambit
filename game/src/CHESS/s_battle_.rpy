@@ -9,18 +9,18 @@ screen s_battlefield(*args, **kwargs):
     fixed:
         xysize (config.screen_width, config.screen_height)
 
-        if 'preparation' in g.state:
-            at blur_masked(sigma=16.0, mask="mask_prepbox")
-        elif 'battle' in g.state or 'preparation' in g.state and not 'tutorial' in game.level: # s_chessboard_overlay is shown
+        if 'deployment' in g.state:
+            at blur_masked(sigma=16.0, mask="mask_deploybox")
+        elif 'battle' in g.state or 'deployment' in g.state and not 'tutorial' in game.level: # s_chessboard_overlay is shown
             at blur_masked(sigma=16.0, mask="mask_itembar")
         else:
             at blur_masked(sigma=16.0, mask="mask_sides")
 
 
         use s_chessboard_viewport(chess)
-    if 'preparation' in g.state:
-        use s_preparation_overlay()
-    showif 'battle' in g.state or 'preparation' in g.state: #or ('cutscene' in g.state and game.is_over == "loss"):
+    if 'deployment' in g.state:
+        use s_deployment_overlay()
+    showif 'battle' in g.state or 'deployment' in g.state: #or ('cutscene' in g.state and game.is_over == "loss"):
         if not 'tutorial' in game.level:
             use s_chessboard_overlay()
 
@@ -76,7 +76,7 @@ screen s_chessboard_bg(chess, xinit=None,yinit=None):
     # if 'battle' in g.state:
     #     default text_scroll_str = "BATTLEBATTLEBATTLE"
     #     default scrolling_way = 1
-    # elif 'preparation' in g.state:
+    # elif 'deployment' in g.state:
     #     default text_scroll_str = "SETUPSETUPSETUPSETUPSETUPSETUP"
     #     default scrolling_way = -1
     # else:
@@ -159,7 +159,7 @@ screen s_chessboard_overlay():
     #   EVAL BAR + ITEMS + give up UI, there's the UNDO item that should be available on lose
     #
     fixed at t_dissolve:
-        if not 'preparation' in g.state:
+        if not 'deployment' in g.state:
             button at t_interactive :
                 id 'btn_giveup'
                 add "give_up" xysize 200,200

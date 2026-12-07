@@ -103,7 +103,7 @@ screen s_tab_bar(tabs): # tabs: [(tab_id, name), ...]
                 text tab_name style 'style_purple_text' font "Venus+Plomb.otf" size 36 kerning 4 align (0.5, 0.5)
 
 # A PILOT'S ICON, as in the deployment's reserve: their face and their HP (or EXP stars, with Pilot.sort_method).
-# Fills its parent (a 100x100 drag in the deployment, src/CHESS/s_preparation.rpy, and in the ship, src/ship.rpy).
+# Fills its parent (a 100x100 drag in the deployment, src/CHESS/s_deployment.rpy, and in the ship, src/ship.rpy).
 #   picked: the yellow tint of the pilot the player picked.   greyed: the grey tint of a pilot that can't be picked.
 #   ship: the SHIP label of a pilot who spends the day in a ship room (src/ship.rpy).
 screen s_pilot_icon(pilot, picked=False, greyed=False, ship=False):

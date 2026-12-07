@@ -3,7 +3,7 @@ testsuite global:
     teardown:
         exit
 
-# where a piece is drawn on the board, to check drag and drop (test_story_preparation.rpy, test_map_1_0.rpy)
+# where a piece is drawn on the board, to check drag and drop (test_story_deployment.rpy, test_map_1_0.rpy)
 init python:
     def drag_xy(piece):
         """Where the board drag of this piece is drawn (tests)."""

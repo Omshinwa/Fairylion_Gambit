@@ -588,7 +588,7 @@ label l_tutorial_piece(piece):
     return
 
 transform t_blur:
-    blur 25
+    blur 20
 
 screen s_tutorial_piece(piece, previous_state):
     zorder 2

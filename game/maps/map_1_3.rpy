@@ -84,7 +84,7 @@ label l_map_1_3:
     hide lelouch
     hide soldier_kingdom
     with dissolve
-    jump l_preparation
+    jump l_deployment
 
 label l_map_1_3_endTurn:
     if not get('r') and not_done('1', 'onceEveryFight'): # their ROOK was destroyed

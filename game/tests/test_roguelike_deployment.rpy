@@ -1,4 +1,4 @@
-# Tests for the roguelike preparation screen
+# Tests for the roguelike deployment screen
 #
 # Board layout used (6×5):
 #
@@ -24,21 +24,21 @@
 #   1. Penny's moves on pawn rank (y=1) are all None.
 #   2. Penny's moves on innermost rank (y=0) include queen squares.
 #   3. Clicking a deployed queen twice undeployies it (penny.deployed → False).
-#   4. Two deployed pieces can be swapped by f_prep_click_sq_swap.
+#   4. Two deployed pieces can be swapped by f_deploy_click_sq_swap.
 #   5. Dropping penny on an empty queen works: queen.pilot == penny.
 #   6. Dropping penny on an occupied queen ejects the old pilot.
 
 testsuite roguelite:
     setup:
         $ done_flag["oncePerRun"].add('tuto_basic')
-        $ done_flag["oncePerRun"].add('tuto_preparation')
+        $ done_flag["oncePerRun"].add('tuto_deployment')
         $ done_flag["oncePerRun"].add('tuto_loyalty') # its tutorial card would eat the clicks (src/loyalty.rpy)
         $ g.money = 10
         $ g.items['undo'] = 3
         $ rogue = Roguelike()
 
     # Run before every testcase in this suite: rebuild a fresh board,
-    # reset penny, and jump into l_preparation. Keeps testcases free of
+    # reset penny, and jump into l_deployment. Keeps testcases free of
     # duplicated scaffolding and isolates state between tests.
     before testcase:
         $ chess = Chess_control((6, 5))
@@ -59,7 +59,7 @@ testsuite roguelite:
         $ queen_b.check_for_pilot()
         $ queen_b.setup_piece()
         $ game = Game('l_map_rogue')
-        run Jump('l_preparation')
+        run Jump('l_deployment')
         pause until screen 's_battlefield'
 
     testcase penny_cannot_drop_pawn_rank:
@@ -102,7 +102,7 @@ testsuite roguelite:
         # Deploy penny into queen_a by click-click:
         #   1. click penny in reserve — selects her, populates chess.ui['moves']
         #   2. click the target queen — f_chessboard_clicked routes through
-        #      f_click_on_move_sq → f_prep_drop_piece
+        #      f_click_on_move_sq → f_deploy_drop_piece
         click until id "penny"
         click id "penny"
         click until id "piece_a1"
@@ -114,7 +114,7 @@ testsuite roguelite:
         # Now undeploy: click the deployed piece, then click the move indicator
         # that sits on the same square. When selected is deployed, the viewport's
         # move indicator (id "move_a1") is shown and f_click_on_move_sq detects
-        # the reclick and calls f_unprepare.
+        # the reclick and calls f_undeploy.
         click until id "move_a1"
         click id "move_a1"
 
@@ -123,7 +123,7 @@ testsuite roguelite:
 
 
     testcase swap_two_deployed_pieces:
-        description "f_prep_click_sq_swap swaps two pieces on the board"
+        description "f_deploy_click_sq_swap swaps two pieces on the board"
 
         $ pos_a1 = chess.TO_POS('a1')
         $ pos_b1 = chess.TO_POS('b1')
@@ -134,7 +134,7 @@ testsuite roguelite:
 
         # Drag queen_a onto queen_b triggers a swap in f_chessboard_dragged.
         # We call the swap function directly (drag targets have no widget id).
-        $ f_prep_click_sq_swap(pos_a1, pos_b1)
+        $ f_deploy_click_sq_swap(pos_a1, pos_b1)
         $ renpy.restart_interaction()
 
         # After swap, pieces must have exchanged board positions
@@ -155,7 +155,7 @@ testsuite roguelite:
         # Deploy penny onto the empty queen by click-click:
         #   1. click penny — selects her, populates moves with queen squares
         #   2. click piece_a1 — target is a valid move, routes through
-        #      f_click_on_move_sq → f_prep_drop_piece
+        #      f_click_on_move_sq → f_deploy_drop_piece
         click until id "penny"
         click id "penny"
         click until id "piece_a1"
@@ -175,7 +175,7 @@ testsuite roguelite:
 
         # Drop penny onto the occupied queen by click-click:
         #   1. click penny — selects her from reserve
-        #   2. click piece_b1 — f_prep_drop_piece ejects gp and installs penny
+        #   2. click piece_b1 — f_deploy_drop_piece ejects gp and installs penny
         click until id "penny"
         click id "penny"
         click until id "piece_b1"

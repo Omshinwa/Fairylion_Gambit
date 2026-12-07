@@ -173,7 +173,7 @@ label l_map_1_2:
     show lelouch at left
     lelouch "Choose your CHESSMEN. Only a pilot who can drive one can take it."
     hide lelouch
-    jump l_preparation
+    jump l_deployment
 
 label l_map_1_2_endTurn:
     if not get('b') and not_done('1', 'onceEveryFight'): # their BISHOP was destroyed

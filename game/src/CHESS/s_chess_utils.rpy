@@ -83,13 +83,13 @@ init python:
         if chess.ui['selected'] != piece and chess.ui['inspected'] != piece:
             renpy.play("sound/board/cursor.wav", 'sound')
             chess.ui['inspected'] = piece
-            if isinstance(piece, Robot_Piece) and 'preparation' in g.state and piece.deployed and chess.state == 'idle':
+            if isinstance(piece, Robot_Piece) and 'deployment' in g.state and piece.deployed and chess.state == 'idle':
                 chess.ui["moves"] = piece.get_range()
         return
 
     def f_uninspect():
         chess.ui['inspected'] = None
-        if 'preparation' in g.state and chess.state == 'idle':
+        if 'deployment' in g.state and chess.state == 'idle':
             chess.clean_moves()
         return
 
@@ -124,7 +124,7 @@ init python:
                 for i in squares:
                     chess.ui["moves"][i] = None
                     
-        elif 'preparation' in g.state:
+        elif 'deployment' in g.state:
             
             # select a piece on your side
             if isinstance(piece, Robot_Piece) and piece.deployed and chess.POS_TO_XY_POV(piece.pos)[1] >= 2:
@@ -136,7 +136,7 @@ init python:
                     pos = chess.XY_TO_POS[x][y]
 
                     if chess.POS_TO_XY_POV(pos)[1] < 2:
-                        if chess.prep_can_drop_here(piece, pos):
+                        if chess.deploy_can_drop_here(piece, pos):
                             chess.ui["moves"][pos] = [Move(piece, fr=chess.XY_TO_POS[0][0], to=pos, color=chess.player)]
                         else:
                             chess.ui["moves"][pos] = None
@@ -167,12 +167,12 @@ init python:
     def f_click_on_move_sq(drag):
         if 'battle' in g.state:
             renpy.call('l_player_move', chess.ui['moves'][drag.drag_name])
-        elif 'preparation' in g.state:
+        elif 'deployment' in g.state:
             if chess.state == 'selecting':
                 if chess.ui['selected'].deployed:
-                    # if we reclick on the same piece, it unprepares it
+                    # if we reclick on the same piece, it undeploys it
                     if drag.drag_name == chess.ui['selected'].pos:
-                        f_unprepare(chess.ui['selected'])
+                        f_undeploy(chess.ui['selected'])
                         return
                 drags = [ get_drags(child=chess.ui['selected']) ]
                 f_chessboard_dragged(drags, drag)
@@ -185,7 +185,7 @@ init python:
                 IF_ACTIVATED = True
             f_select(drags[0].drag_name)
             renpy.restart_interaction()
-        elif 'preparation' in g.state:
+        elif 'deployment' in g.state:
             if chess.state == 'idle':
                 f_select(drags[0].drag_name)
                 IF_ACTIVATED = True
@@ -198,14 +198,14 @@ init python:
         drags[0].grab_x = SQUARESIZE/2
         drags[0].grab_y = SQUARESIZE/2
         drags[0].child.xysize = (1.2,1.2)
-        if 'preparation' in g.state:
+        if 'deployment' in g.state:
             global IF_ACTIVATED
             if not IF_ACTIVATED:
                 f_select(drags[0].drag_name)
                 renpy.restart_interaction()
 
-    def f_prep_square_joined(square):
-        """Preparation, a piece selected: its move squares are drawn over the 2 deployment rows, so a press on a piece
+    def f_deploy_square_joined(square):
+        """Deployment, a piece selected: its move squares are drawn over the 2 deployment rows, so a press on a piece
         lands on a square. The square drags the piece under it instead (drag_joined, s_chessboard_viewport): the piece
         follows the mouse and its own callbacks run, so f_chessboard_dragging selects it and f_chessboard_dragged drops it.
         A click without a drag is still the square's (f_click_on_move_sq)."""
@@ -255,12 +255,12 @@ init python:
             else:
                 renpy.call('l_player_move', chess.ui['moves'][drop.drag_name])
         
-        elif 'preparation' in g.state:
+        elif 'deployment' in g.state:
             # offboard: remove it (if movable)
             if (isinstance(piece, Robot_Piece) and not piece.unmovable) and drop is None:
                 print(f"REMOVE moving {drag.drag_name}")
                 drag.snap(absolute(drag.start_x), absolute(drag.start_y), delay=0, warper=None)
-                f_unprepare(piece)
+                f_undeploy(piece)
             # greyed square
             elif drop is None or drop.drag_name is None: # normal snap back
                 print(f"NONE moving {drag.drag_name}")
@@ -271,8 +271,8 @@ init python:
                 dest = chess.ui['moves'][drop.drag_name][0].to
 
                 # a piloted PAWN on an empty robot: its pilot gets in, the PAWN goes back to the reserve
-                if chess.prep_pawn_pilot_out(piece, dest):
-                    f_prep_pawn_pilot_out(piece, dest)
+                if chess.deploy_pawn_pilot_out(piece, dest):
+                    f_deploy_pawn_pilot_out(piece, dest)
                     renpy.restart_interaction()
                     return
 
@@ -281,7 +281,7 @@ init python:
                         f_chessboard_dragged(drags, DotDict(drag_name=None))
                         return
                     # the two pieces swap places
-                    f_prep_click_sq_swap(piece.pos, dest)
+                    f_deploy_click_sq_swap(piece.pos, dest)
                     renpy.restart_interaction()
                     return
 
@@ -295,7 +295,7 @@ init python:
                     chess.board[piece.pos] = c.EMPTY
                     chess._remove_piece(piece)
 
-                f_prep_drop_piece(piece, dest)
+                f_deploy_drop_piece(piece, dest)
 
             renpy.restart_interaction()
 

@@ -1,4 +1,4 @@
-# Tests for the ship rooms in the story-mode deployment (src/ship.rpy, src/CHESS/s_preparation.rpy):
+# Tests for the ship rooms in the story-mode deployment (src/ship.rpy, src/CHESS/s_deployment.rpy):
 # the pilots in a room are in the reserve (SHIP on their icon, last in the default sort), deploying one takes them out
 # of their room, and starting a battle with an empty room while some pilots are idle asks first.
 #
@@ -8,7 +8,7 @@
 testsuite ship_deployment:
     setup:
         $ done_flag["oncePerRun"].add('tuto_basic')
-        $ done_flag["oncePerRun"].add('tuto_preparation')
+        $ done_flag["oncePerRun"].add('tuto_deployment')
         $ done_flag["oncePerRun"].add('tuto_loyalty') # its tutorial card would eat the clicks (src/loyalty.rpy)
 
     before testcase:
@@ -26,7 +26,7 @@ testsuite ship_deployment:
         $ Pilot.sort(TEAM, 'default')
         $ chess.drop(Robot_Piece('k', color=1), chess.TO_POS('d5'))
         $ game = Game('l_map_rogue')
-        run Jump('l_preparation')
+        run Jump('l_deployment')
         pause until screen 's_battlefield'
 
     testcase room_pilots_last_in_default_sort:
@@ -41,8 +41,8 @@ testsuite ship_deployment:
     testcase deploying_takes_pilot_out_of_room:
         description "Dropping a pilot of a ship room on the board takes them out of the room"
 
-        $ f_prep_drop_piece(rook, chess.TO_POS('b1'))
-        $ f_prep_drop_piece(kallen, chess.TO_POS('b1'))
+        $ f_deploy_drop_piece(rook, chess.TO_POS('b1'))
+        $ f_deploy_drop_piece(kallen, chess.TO_POS('b1'))
         assert eval (rook.pilot is kallen and kallen.deployed)
         assert eval (ship_room_of(kallen) is None)
         assert eval (SHIP_ROOMS['training'].pilots == [])
@@ -51,8 +51,8 @@ testsuite ship_deployment:
     testcase warning_lists_empty_rooms_and_idle_pilots:
         description "An empty room and idle pilots: the question names them"
 
-        $ f_prep_drop_piece(king, chess.TO_POS('a1'))
-        $ f_prep_drop_piece(lelouch, chess.TO_POS('a1'))
+        $ f_deploy_drop_piece(king, chess.TO_POS('a1'))
+        $ f_deploy_drop_piece(lelouch, chess.TO_POS('a1'))
         assert eval (bool(chess.PIECELIST[chess.player]['K']))
         assert eval (ship_idle_warning() == "GRAVITY ROOM is empty and {} and {} are idle, start anyway?".format(nunnally.name, kaworu.name)) # TEAM's order
 
@@ -76,12 +76,12 @@ testsuite ship_deployment:
     testcase warning_no_cancels_the_start:
         description "START with an empty room and idle pilots asks; No stays in the deployment"
 
-        $ f_prep_drop_piece(king, chess.TO_POS('a1'))
-        $ f_prep_drop_piece(lelouch, chess.TO_POS('a1'))
+        $ f_deploy_drop_piece(king, chess.TO_POS('a1'))
+        $ f_deploy_drop_piece(lelouch, chess.TO_POS('a1'))
         $ f_dismiss()
         run Call('l_start_battle')
         pause until screen 'choice'
         click "No"
         pause until screen 's_battlefield'
-        assert eval ('preparation' in g.state)
+        assert eval ('deployment' in g.state)
         assert eval (not renpy.get_screen('choice'))
