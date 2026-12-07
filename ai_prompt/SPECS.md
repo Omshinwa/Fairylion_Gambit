@@ -15,7 +15,7 @@ The names I use for the characters are their ids. `PILOTS.csv` lists most of the
 
 The game is about a war conflict. The names of the countries are kept vague in game, and the player can change them (see custom_names.rpy).
 
-THE HOLY EMPIRE: the bad guys. Similar to Russia and China.
+THE HOLY EMPIRE: the bad guys. Similar to Russia and China. Since the new regime, they follows an extreme Darwinism where everyone is forced to fight. Lelouch had to fight his sister (nunnally) in some cruel training.
 THE MIDDLE KINGDOM: in the past, they and the Holy Empire were a single country. It became independent after the country collapsed into the Holy Empire. They are similar to Taiwan or Ukraine. They are the protagonist faction.
 THE UNITED NATIONS: a faraway ally of the Middle Kingdom. They are similar to the US and Europe: they help the Middle Kingdom indirectly, but never interfere directly for fear of a nuclear war with the Holy Empire. They could have dark skin.
 THE MILLENIUM DYNASTY: a country with a rich history. They help the Middle Kingdom more directly, and they have the Cannon piece (from xiangqi, Chinese chess). In general they are very Asian-coded.
@@ -26,35 +26,13 @@ THE MILLENIUM DYNASTY: a country with a rich history. They help the Middle Kingd
 
 The story progresses through maps with objectives that the player must complete. It is very inspired from Code Geass (the names also are oftem inherited from them when suitable)
 
-The main hero, lelouch, is the banished/hidden prince of the Holy Empire. But the Holy Empire is very cruel: it follows an extreme Darwinism where everyone is forced to fight. Lelouch had to fight his sister (nunnally) in some cruel training. They faked their deaths and fled to the Middle Kingdom, and have been hiding there ever since. When the story truly starts, Lelouch is 25. He spent the last 10 years financing his project: because he knew how belligerent THE HOLY EMPIRE is, he prepared funds to buy his own CHESSMEN and defend against an eventual invasion.
+The first tutorial maps are a flashback to 3 years ago. We play the Prince of THE MIDDLE KINGDOM, who escapes the country. His servant, jagen, dies for it. We are also introduced to stanley, a commander of the HOLY EMPIRE, and abel, someone working for jagen. Eventually the Prince (`young_suzaku`) and abel escape. 3 years later, the Prince is `suzaku`, a separate character in `PILOTS.csv`: when we meet them again, it's abel and suzaku.
 
-
-Maps 0-X: The first tutorial maps are a flashback to 3 years ago. We play the Prince of THE MIDDLE KINGDOM, who escapes the country. His servant, jagen, dies for it. We are also introduced to stanley, a commander of the HOLY EMPIRE, and abel, someone working for jagen. Eventually the Prince (`young_suzaku`) and abel escape. 3 years later, the Prince is `suzaku`, a separate character in `PILOTS.csv`: when we meet them again, it's abel and suzaku.
-
-The rest of the maps are described in levels.numbers and coded in game/maps
+The rest of the maps are described in the sheet 'levels' in ../fairylion.numbers and coded in game/maps
 
 # Characters
 
-Each character possibly has unique rules that affect their relationships (especially Trust), which discussions and character development can unlock or change.
-
-- `lelouch`: the hero, a prince of the Holy Empire (see Story). He hides his identity. Cold and calculating, like Lelouch in the anime Code Geass. His tarot card is the Magician: he makes his plans reality. If nunnally dies, lelouch could leave the TEAM (and thus game over?)
-- `nunnally`: lelouch's sister. She uses a wheelchair. A mix of Rollo and Nunnally from Code Geass: she wants to be useful. She doesn't fight until she convinces lelouch to let her pilot a robot. Then she must learn to drive a Ghost with cc, or a Cannon with china. First she needs to get some EXP (from the classroom), this will unlock:
-  1. A conversation where she tries to convinces lelouch. Lelouch isnt willing to, so nunally, in secret will try and find someone to teach them.
-  2. Put nunnally in the classroom with cc or china. This works even if the teacher hasn't learned all their skills.
-  3. Put nunnally in a robot with an extra seat, with the same teacher, to finalize it. She learns the skill, and a scripted dialogue plays.
-After this, a final dialogue with lelouch plays out where lelouch is okay with nunnally fighting.
-- `kallen`: a Middle Kingdom soldier. Blunt and proud, like Kallen in Code Geass. She starts with some affinities already set: -2 with stanley, china and cc, and +2 with kaworu. She's a bit racist / untrustful.
-- `suzaku`: the Prince of the Middle Kingdom (`young_suzaku` in the flashback). He is carefree, he doesnt want to participate in the war, he will only agrees to accompany you if he can be on the frontline too. He loses 2 Trust every time you deploy him, and gains 2 Trust every time he isn't deployed. After talking with lelouch, he stops losing Trust when deployed. Implemented in `src/character_rules.rpy` (counted when a battle starts). The talk with lelouch must set the flag: `$ done_flag['oncePerRun'].add('suzaku_trusts_lelouch')`.
-- `kaworu`: kallen's friend. Personality and gender not decided yet.
-- `oghi`: kallen's superior, who betrays the Middle Kingdom.
-- `jagen`: the Prince's guardian. He dies in the tutorial.
-- `abel`: works for jagen, and escapes with the Prince. A pushover
-- `stanley`: a commander of the Holy Empire. They taught lelouch, has mixed feelings about the war, though doesnt show it, when lelouch confronts her, she let him go. Later one, she is recruited.
-- `cc`: mysterious character found in an abandonned imperial lab. Is a 'fairy', part of the super soldier project from the HOLY EMPIRE to create super pilots. She lost her memory, but has uncanny knowledge of the Empire (think) can teach nunnally to drive the Ghost. Basically Nia Teppelin (from gurren lagann) and Isabella/Catleia from Advance Wars Dark Conflict.
-- `china`: the Ace of the Millenium Dynasty. After negociation with the Middle Kingdom, they agreed to send some troops to help them, china is part of them.
-- The scientist: placeholder char for now, will go to the DYNASTY when she can to escape the war.
-- the mercenary: Lelouch hired them to guard nunnally and the scientist at rendezvous point A. Will leave when the TEAM found CC. he will fight the TEAM again (bought out by the EMPIRE)
-
+Each character possibly has unique rules that affect their relationships (especially Trust), which discussions and character development can unlock or change. Read the sheet 'characters' in ../fairylion.numbers for more details
 
 # Gameplay
 
@@ -68,8 +46,8 @@ RESERVE: list the pilots you have, their health and relationships, trigger conve
 
 SHIP: Unlocked after chapter 1. more details below
 
-PREPARATION: design predeployment formations for your team. for 6-wide and 8-wide maps.
-Choose the cards you will use from your tactic cards (gained from tarot skills). You order the tarot by preferences from the one you want the most to the least. Unlocked after chapter 2.
+PREPARATION: design predeployment formations for your team. for 6-wide and 8-wide maps. There are 12 team presets, on two pages of 6, always 8 wide (a 6-wide map leaves out their edge columns); each remembers the exact robots and who sits in them. The PRESET button opens them, here and in the deployment, to LOAD, SAVE or RENAME one (`src/team_presets.rpy`).
+Choose the cards you will use from your tactic cards (gained from tarot skills). You order the tarot by preferences from the one you want the most to the least. Unlocked with the ship, after map 1-4.
 
 They click on the next dot for the next scripted fight.
 
@@ -105,18 +83,10 @@ Rooms are places in the ship where the player puts pilots to spend a day. Pilots
 
 - Radar room: the player can preview the enemy composition of the next fight from the world map. It works by itself once built, with no pilot needed. Passive upgrade.
 
-Done so far (parts 1 and 2, `src/ship.rpy`): a SHIP button on the world map, and one under START in the story-mode deployment, shown when `ship_unlocked` is True (set when the random battles start, see Random battles). The deployment picks who fights; the ship, opened from there, shows only the pilots who don't fight and lets the player put them in rooms. The ship screen is a placeholder: 6 empty spaces in a grid (`SHIP_HULL_SPACES`), a RESEARCH row and the rest space with every pilot who isn't in a room and doesn't fight today. Five rooms: training, rest, heavy gravity, healing tank and classroom. Each one is researched (2 TECH), then built (2 TECH), then extended once to 2 seats (2 TECH, `SHIP_ROOM_MAX_SIZE`). The healing tank costs more: 4 to research, 6 to build or extend (`SHIP_ROOM_COST`). The classroom is built with its 2 seats (`SHIP_ROOM_START_SIZE`). An extended room is closed until the next day and its pilots go back to the rest space. Pilots are moved like in the deployment: drag one onto a room (or back onto the rest space), or click it, then click the room; the rooms it can go to light up. Anyone can go in a room, Lelouch too (then he doesn't fight that day). The pilots in the ship use the same icon as the deployment's reserve (`s_pilot_icon` in `src/PILOT_screen.rpy`). Pilots stay in their room from day to day until moved, and they're left out of the deployment.
-- The rewards screen (see below) shows the pilots in a room in its RESERVE column, with the room's name: their room's effect replaces their rest (`ship_room_rest`). Training: +1 EXP and a normal rest; rest room: the pilot's usual rest +1 HP; heavy gravity: +2 EXP, no rest; healing tank: all their HP back; classroom: both rest, and if one of them learned every skill (MAX) and the other didn't, the MAX one gives all their EXP to the other (`ship_classroom_teacher`). Nunnally's scripted lesson (a teacher who isn't MAX) isn't done yet.
-- Then at each new day (`l_ship_day`, called by `l_new_day` when the ship is unlocked), a report shows +3 affinity between pilots of the same room (`AFFINITY_ROOM`) and the TECH: 10 every day (`SHIP_TECH_PER_DAY`), +2 per robot with a RESEARCH LAB that didn't fight (`ROBOT_UPGRADE_TECH`). Half the time (`SHIP_COFFEE_CHANCE`), two pilots in the rest room share a coffee: the report says so, then the label `l_coffee_<id>_<id>` plays if it's written (ids in alphabetical order).
-- Not done yet: the radar room (it needs the next battle to be made in advance), the hangar, days without a battle.
-- Test labels in `maps/map_test_deployment.rpy`: `l_test_story_deployment` (a deployment with the ship unlocked) and `l_test_ship_rewards` (the rewards screen with a pilot in every room, then the world map with the random battles).
-
 # Pilots
 
-Each character can pilot certain robots.
-Each has a HEALTH, shown as HP (`health` in the code, `max_health` in `PILOTS.csv`). It decreases by 1 every time they are captured in battle. Every pilot who doesn't fight rests by default and gets +1 HP, like in roguelike mode (`pilot.rest()` in `src/roguelike.rpy`). Pilots in the heavy gravity room are the exception.
-
-After each won battle, the rewards screen (the roguelite one, `s_result_screen`) gives +1 EXP to every pilot who fought, rests the others (or gives their ship room's effect), and gives +2 EXP to the pilot(s) of the piece that made the checkmate (the winning move). In story mode it starts at map 1-0 (not during the tutorial maps 0-x) and shows once per day, on the world map right before the new day (`l_new_day`): a day can have several battles (map 1-0 has two), everyone who fought in one of them gets the +1 EXP, and the last battle's checkmate gets the +2. See `src/battle_rewards.rpy`.
+Each character can pilot certain robots. Each has a HEALTH, shown as HP (`hp` in the code, `max_health` in `PILOTS.csv`). It decreases by 1 every time they are captured in battle. Every pilot who doesn't fight rests by default and gets +1 HP, like in roguelike mode (`pilot.rest()` in `src/roguelike.rpy`).
+After each won battle, the rewards screen gives +1 EXP to every pilot who fought, rests the others (or gives their ship room's effect), and gives +2 EXP to the pilot(s) of the piece that made the checkmate (the winning move). In story mode it starts at map 1-0 (not during the tutorial maps 0-x) and shows once per day, on the world map right before the new day (`l_new_day`): a day can have several battles (map 1-0 has two), everyone who fought in one of them gets the +1 EXP, and the last battle's checkmate gets the +2. See `src/battle_rewards.rpy`.
 
 ## Pilot screen
 
@@ -140,17 +110,17 @@ Each character has an affinity with every other character. Lelouch's affinity wi
 - +1 with each other for all pilots who fought on a won day (given with the day's EXP, from map 1-0 on).
 - +3 more for two pilots who sat in the same CHESSMAN (a robot with an extra seat).
 - +3 with each other for all pilots in the same room of the ship.
-- Story mode only: roguelite mode has no affinity. Implemented in `src/affinity.rpy` (fights and seats) and `src/ship.rpy` (rooms, `AFFINITY_ROOM`).
+- Story mode only: roguelite mode has no affinity.
 
-- When 2 characters have high enough affinity, a social discussion is triggered, like in Fire Emblem or Persona. Implemented in `src/talks.rpy`: at affinity 10, 15 and 20 (`TALK_RANKS`) a pair gets a talk. A TALK button lights up under PILOTS on the world map, the pair's cell shows TALK in the RELATIONSHIPS table, and clicking it plays the label `l_talk_<id>_<id>_<number>` (ids in alphabetical order, e.g. `l_talk_kallen_kaworu_1`), or a placeholder if it isn't written yet.
-- Queen: a pilot with `drive_q` can drive a Queen alone. Otherwise, 2 pilots with high affinity can drive a Queen together: one who can drive the Rook and one who can drive a minor piece. Keep `drive_q` working, since roguelike mode uses it. I may later remove it from story mode only. Implemented in `src/queen_co_drive.rpy`: affinity 10 or more (`QUEEN_CO_DRIVE_AFFINITY`), story mode only. In story mode Queens have a second seat; dropping a second pilot onto a Queen in the preparation seats them next to the first. A Queen with only half of its crew stays neutral. Test it with `jump l_test_story_deployment` (`maps/map_test_deployment.rpy`), a story-mode deployment with kallen (ROOK) and kaworu (KNIGHT) at affinity 10.
+- When 2 characters have high enough affinity, a social discussion is triggered, like in Fire Emblem or Persona.
+- Queen: a pilot with `drive_q` can drive a Queen alone. Otherwise, 2 pilots with high affinity can drive a Queen together: one who can drive the Rook and one who can drive a minor piece. Keep `drive_q` working, since roguelike mode uses it.
 - A tab displays every character and their current affinity with the others.
 
 Since Trust is lelouch's affinity, it follows the same rules: it goes up when a pilot fights alongside lelouch or shares a room with him. Some characters also have unique Trust rules (see Characters).
 
 ### Loyalty
 
-Trust sets a loyalty level, and each level has its own color and effect. Implemented in `src/loyalty.rpy` (`TRUST_TO_LOYALTY`, `loyalty_of()`).
+Trust sets a loyalty level, and each level has its own color and effect.
 
 Small hearts show the HP a pilot won't risk: they can only be deployed with more HP than that. Pilots with 1 max HP can't be deployed if their Trust is too low. Show each level's effect in the pilot stats menu as a passive, so the player remembers it. The STATS tab also shows an emoji after LOYALTY, from Grey to Red: 💀 🤢 😐 🙂 😄 (`LOYALTY_EMOJI` in `src/loyalty.rpy`).
 
@@ -162,11 +132,11 @@ Small hearts show the HP a pilot won't risk: they can only be deployed with more
 | -10 to -1 | Yellow | Only fights with full health: every heart is small except the last one. |
 | below -10 | Grey | Same as Yellow, and 50% chance to leave the group at the start of each day. |
 
-In roguelite mode, every pilot is locked at Blue (for now `loyalty_of()` returns Blue whenever a roguelite run is active).
+In roguelite mode, every pilot is locked at Blue.
 
 Lelouch has his own Trust (`lelouch.trust`), and his loyalty follows the same table as everyone else's: his hearts, STATS tab and PILOTS list show it the same way. At Grey he can leave too: he has his own scene (`l_lelouch_desert` in `src/MSG/SCRIPT/pilot_lines.rpy`), then it's a game over (`l_game_over` in `src/game_manager.rpy`: DEFEAT, then back to the start of the last battle, like a lost battle). He goes first, so if he leaves, the other deserters don't get their talk.
 
-A character who leaves goes into `DEAD_OR_DESERT`. Before they leave, a short conversation plays (2 or 3 lines) where the pilot tells lelouch why they're leaving. Implemented: `l_new_day` (`src/day.rpy`) rolls the 50% for each Grey pilot (`loyalty_deserters()` in `src/loyalty.rpy`, never generic pilots), and `l_pilot_desert` (`src/MSG/SCRIPT/pilot_lines.rpy`) plays the talk. For now everyone uses the same placeholder lines.
+A character who leaves goes into `DEAD_OR_DESERT`. Before they leave, a short conversation plays (2 or 3 lines) where the pilot tells lelouch why they're leaving.
 
 ## Skills
 
@@ -176,48 +146,22 @@ Each pilot has skills (see `PILOTS.csv` and `src/PILOT_SKILLS.rpy`): driving ski
 
 Tactic cards are themed on tarot cards. In game, call them TACTIC CARDS so it's explicit that they change the battle.
 
-When a character progresses in the story, they gain a tarot skill that unlocks their tarot card. For example, lelouch is the Magician: he makes his plans reality. In the final game this should be tied to the story, but for now a pilot unlocks their tarot skill when they have learned all their skills.
+When a character progresses in the story, they gain a tarot skill that unlocks their tarot card. For example, lelouch is the Magician: he makes his plans reality.
 
 During a battle, the player can play tactic cards. Each card has an effect that totally changes the rules of chess for 1 move. For example, the Fool: skip your turn.
 
 The player has a limited deck: in the PREPARATION menu, they choose which tactic cards they can use in a battle (for example, only 3 different cards).
 
-A few cards already exist in `src/TAROT.rpy` and `src/PILOT_SKILLS.rpy` (`Tarot_skill`): the Fool, the Magician (`magicien`) and the Empress.
-
 ## Robots
 
 In story mode, the player gets their first robots in map 1-2: lelouch's convoy (1 KING, 1 ROOK, 1 PAWN) and the hangar's BISHOP and PAWN (`maps/map_1_2.rpy`). From map 1-2 on, the written maps use a deployment too (`story_map_setup`). `ROBOTS` keeps every robot the player owns; robots destroyed in battle stay in it. The KING is the one placed in the middle of the back row; Lelouch usually drives it, but any pilot who can drive a King can take his place. The generator gives no free robots in story mode (only in the roguelite). To get more, the player buys them from the United Nations.
 
-Done so far (`src/un_shop.rpy`): once the random battles start, the United Nations' country on the world map shows their name and the player's money (`g.money`); clicking it opens their shop, which looks like the roguelite's. CHESSMEN cost their chess value (PAWN 1, KNIGHT and BISHOP 3, ROOK 5, QUEEN 9, `UN_ROBOT_PRICE`) and join `ROBOTS`. Upgrades: the RESEARCH LAB costs 6 (`UN_UPGRADE_PRICE`), given to one of the player's robots (not the KING, which always fights). Money: each won random battle gives 7 (`STORY_MONEY_PER_WIN`, with the roguelite's flying coins). The Millenium Dynasty's shop (Cannons) isn't done.
-
-Notes for later:
-- A robot destroyed in battle must be repaired with money before it can fight again.
-- A robot upgrade, "Auto repair": doesn't need to be repaired after being destroyed in battle.
-
 On the world map, the player clicks the UN or the Dynasty country to buy more robots and robot upgrades with money. The upgrades mostly reward keeping robots out of battle when you can.
 
 - Bitcoin miner: when this robot doesn't fight, +2 money.
-- Research lab: when this robot doesn't fight, +2 TECH at the new day. Done in `src/robot_upgrades.rpy` (upgrade id `'tech'`): a robot's upgrades are `robot.upgrades`, kept when the robots are made again for each battle. The United Nations sell it; the test label `l_test_ship_rewards` gives one to the PAWN. Upgrades show in the CHESSMEN tab of the PILOTS list, not yet in the robot's info panel during battles.
+- Research lab: when this robot doesn't fight, +2 TECH at the new day.
 - Allow repainting the robot.
-- Extra seat: the robot holds 2 pilots. Every robot can get this upgrade. Only the first pilot drives it (except for Queens, where both pilots are drivers, see Trust and affinity), so the second pilot's main use is gaining affinity with the first. The second pilot is a passenger: their skills don't affect the robot. A passenger alone stays in the robot, but the robot can't move. In the code: `robot.pilot` is the driver (seat 0), `robot.drivers` the pilots whose skills count, `robot.pilots` everyone inside (`src/CHESS/PIECE.rpy`). A robot with a free seat can also RESCUE a stray pilot by moving onto them; this is already in the code (move flag `rescue`, see `tests/test_rescue.rpy`).
-
-## ignore
-
-those are notes i scrambled for now, dont take that section into account
-
-VV: "The Fairies were always going to be inevitably massacred at some point because they're genetically deficient. Or so people like to say."
-
-### team preview or not?
-
-team preview
-* there's skills that allows knights and pawns to move first
-* player has to spend time manually deploying each robot
-* could have variety of board sizes
-* (white by default play second)
-fog of war
-* there's skills that allows knights and pawns to do one extra move at the beginning?
-* player doesnt have to manually construct the formation everytime, they could have presaved them
-* board sizes fixed to 6 or 8 horizontally
+- Extra seat: the robot holds 2 pilots. Every robot can get this upgrade. Only the first pilot drives it (except for Queens, where both pilots are drivers, see Trust and affinity), so the second pilot's main use is gaining affinity with the first. The second pilot is a passenger: their skills don't affect the robot. A passenger alone stays in the robot, but the robot can't move. A robot with a free seat can also RESCUE a stray pilot by moving onto them.
 
 ### Difficulty
 
@@ -232,3 +176,21 @@ At the beginning of a run, the player can choose difficulty modifiers, like Kayc
 Each modifier adds to a score. For flavor, the score sets the world's population: in a very easy game the Middle Kingdom has only 100 people, and in the hardest it has 65 million. The ending then says something like "You saved 100 people!" It's only flavor, a way to show the difficulty multiplier.
 
 Only allow the modifiers if the player has finished the story mode at least once. The only starting modifier is the AI difficulty.
+
+
+## ignore
+
+those are notes i scrambled for now, dont take that section into account
+
+### team preview or fog of war?
+
+team preview
+* there's skills that allows knights and pawns to move first
+* player has to spend time manually deploying each robot
+* could have variety of board sizes
+* white by default play second
+fog of war
+* there's skills that allows knights and pawns to do one extra move at the beginning?
+* player doesnt have to manually construct the formation everytime, they could have presaved them
+* board sizes fixed to 6 or 8 horizontally
+* white plays first like usual

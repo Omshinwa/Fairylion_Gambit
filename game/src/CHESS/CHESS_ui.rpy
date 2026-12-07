@@ -282,6 +282,10 @@ init -1 python:
                 # no lone pilot (INFANTRY) in the deployment phase
                 return type(target) is Robot_Piece and pilot_fits_robot(element, target.type)
 
+            # a piloted PAWN on an empty robot: only its pilot gets in, so the robot can be unmovable
+            if self.prep_pawn_pilot_out(element, pos):
+                return True
+
             # select unmovable piece, only possible if Pilot can drive it
             if (isinstance(element, Robot_Piece) and element.unmovable) or (isinstance(target, Robot_Piece) and target.unmovable):
                 return False
@@ -296,6 +300,15 @@ init -1 python:
                     return self.prep_can_drop_here(target, element.pos, True)
                 # if its a normal robot, cant be above the bottom row
                 return self.POS_TO_XY_POV(pos)[1] != 1
+
+        def prep_pawn_pilot_out(self, element, pos):
+            """Preparation: a deployed PAWN with a pilot, dropped on an empty robot of the back row that the pilot can drive.
+            The pilot gets in and the PAWN goes back to the reserve (f_prep_pawn_pilot_out in src/CHESS/s_preparation.rpy)."""
+            target = self.board[pos]
+            return (type(element) is Robot_Piece and element.type == '^' and element.deployed and not element.unmovable
+                    and element.pilot is not None and self.POS_TO_XY_POV(pos)[1] == 0
+                    and type(target) is Robot_Piece and not target.pilots
+                    and self.prep_can_drop_here(element.pilot, pos))
 
         def get_drag_list(self):
             # return get_pieces() sorted by IDs

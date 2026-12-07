@@ -7,6 +7,8 @@
 #           EXCEPT: if the piece on board is empty and the unit is a pilot that can pilot it, then deploy it.
 #           Clicking with another piece on the board swap them (maybe should just select the 2nd?)
 #           Self click again undeploy the unit
+#   A piloted PAWN dragged on an empty robot of the back row: its pilot gets in (if they can drive it),
+#   the PAWN goes back to the reserve (f_prep_pawn_pilot_out)
 
 label l_preparation():
     $ g.state = {'preparation'}
@@ -96,7 +98,10 @@ screen s_start_battle():
 screen s_preparation_overlay(): 
     use s_inventories()
 
-    if ship_unlocked and not rogue: # who doesn't fight spends the day in a room of the ship (src/ship.rpy)
+    if team_preset_editing: # the PREPARATION menu of the world map: no battle, its own buttons (src/team_presets.rpy)
+        use s_team_preset_menu()
+
+    elif ship_unlocked and not rogue: # who doesn't fight spends the day in a room of the ship (src/ship.rpy)
         # under the pilot reserve: with 16 pilots (4 rows) the grid ends at y=505, the pilot panel at y=575.
         # Drawn here, after s_inventories, so the robot panel (starts at y=555) doesn't cover it.
         button at t_interactive:
@@ -109,12 +114,21 @@ screen s_preparation_overlay():
             action Function(f_dismiss), Call('l_ship')
 
     # RIGHT SIDE BUTTONS
-    vbox:
-        align 0.99,0.05
-        button at t_interactive:
-            style_prefix 'sty_btn'
-            text _("START") size 80
-            action Call('l_start_battle')
+    if not team_preset_editing:
+        vbox:
+            align 0.99,0.05
+            button at t_interactive:
+                style_prefix 'sty_btn'
+                xalign 1.0
+                text _("START") size 80
+                action Call('l_start_battle')
+            if not rogue: # the team presets: LOAD one, or SAVE this formation (src/team_presets.rpy)
+                button at t_interactive:
+                    style_prefix 'sty_btn'
+                    xalign 1.0
+                    padding (30, 15)
+                    text _("PRESET") size 50
+                    action Function(f_dismiss), Show('s_team_presets')
 
     if renpy.get_mode() == 'pause' or renpy.get_mode() == 'say':
         button: # DISMISS
@@ -332,7 +346,8 @@ init python:
         element.deployed = True
         target = chess.board[pos]
         if isinstance(element, Pilot):
-            ship_unassign(element) # a pilot in a ship room leaves it to fight (src/ship.rpy)
+            if not team_preset_editing: # not in the PREPARATION menu, which only makes a preset (src/team_presets.rpy)
+                ship_unassign(element) # a pilot in a ship room leaves it to fight (src/ship.rpy)
             # PILOT
             if chess.POS_TO_XY[pos][1] == 1: # pawn line, must be a pawn PILOT
                 f_unprepare(target)
@@ -366,6 +381,14 @@ init python:
         target.setup_piece()
         chess.ui['selected'] = None
         f_select(target)
+
+    def f_prep_pawn_pilot_out(pawn, pos):
+        """A piloted PAWN dropped on an empty robot of the back row (chess.prep_pawn_pilot_out in src/CHESS/CHESS_ui.rpy):
+        the pilot gets in the robot, like when the pilot is picked in the reserve, and the PAWN goes back to the reserve."""
+        pilot = pawn.pilot
+        f_unprepare(pawn) # the PAWN and its pilot back in the reserve
+        f_prep_drop_piece(pilot, pos)
+        renpy.play("sound/board/tank.wav", channel='sound') # over the cancel sound of f_unprepare
 
     def f_prep_click_sq(pos):
         # is it the same piece we just selected? then remove it

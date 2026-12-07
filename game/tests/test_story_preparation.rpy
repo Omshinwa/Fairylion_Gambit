@@ -123,3 +123,59 @@ testsuite story_preparation:
         assert eval (chess.board[chess.TO_POS('a1')] is knight and chess.board[chess.TO_POS('b1')] is queen) timeout 1.0
         assert eval (drag_xy(knight) == square_xy('a1')) timeout 1.0
         assert eval (drag_xy(queen) == square_xy('b1')) timeout 1.0
+
+    # A piloted PAWN dropped on an empty robot of the back row: its pilot gets in (if they can drive it)
+    # and the PAWN goes back to the reserve (f_prep_pawn_pilot_out in src/CHESS/s_preparation.rpy)
+    testcase pawn_pilot_cannot_enter_robot_they_cant_drive:
+        description "PAWN e2 selected: the empty BISHOP c1 is greyed if its pilot can't drive a BISHOP"
+
+        $ bishop = Robot_Piece('b', color=0)
+        $ f_prep_drop_piece(bishop, chess.TO_POS('c1'))
+        $ f_prep_drop_piece(gp, chess.TO_POS('e2'))
+        $ f_select(pawn_1)
+        $ renpy.restart_interaction()
+        assert eval (chess.TO_POS('c1') in chess.ui['moves'] and chess.ui['moves'][chess.TO_POS('c1')] is None) timeout 1.0
+        $ f_dismiss()
+
+    testcase drag_pawn_pilot_into_empty_robot:
+        description "Drag PAWN e2 onto the empty BISHOP c1: its pilot drives the BISHOP, the PAWN is back in the reserve"
+
+        $ gp.can_drive = {'^':'p', 'x':'b'}
+        $ bishop = Robot_Piece('b', color=0)
+        $ f_prep_drop_piece(bishop, chess.TO_POS('c1'))
+        $ f_prep_drop_piece(gp, chess.TO_POS('e2'))
+        $ f_dismiss()
+        $ renpy.restart_interaction()
+        assert eval (bishop.pilot is None and pawn_1.pilot is gp and len(story_pawns()) == 1) timeout 1.0
+        pause 0.3
+
+        click id "piece_e2"
+        pause 0.3
+        drag id "piece_e2" to id "move_c1"
+        pause 0.5
+
+        assert eval (chess.board[chess.TO_POS('e2')] is c.EMPTY) timeout 1.0
+        assert eval (chess.board[chess.TO_POS('c1')] is bishop and bishop.pilot is gp) timeout 1.0
+        assert eval (bishop.color == chess.player and gp.deployed) timeout 1.0
+        assert eval (not pawn_1.deployed and pawn_1.pilot is None and len(story_pawns()) == 2) timeout 1.0
+
+    testcase click_pawn_pilot_into_empty_robot:
+        description "Click PAWN e2 then the empty BISHOP c1: same result as the drag"
+
+        $ gp.can_drive = {'^':'p', 'x':'b'}
+        $ bishop = Robot_Piece('b', color=0)
+        $ f_prep_drop_piece(bishop, chess.TO_POS('c1'))
+        $ f_prep_drop_piece(gp, chess.TO_POS('e2'))
+        $ f_dismiss()
+        $ renpy.restart_interaction()
+        pause 0.3
+
+        click id "piece_e2"
+        pause 0.3
+        click until id "move_c1"
+        click id "move_c1" # the move square is drawn over the BISHOP
+        pause 0.5
+
+        assert eval (chess.board[chess.TO_POS('e2')] is c.EMPTY) timeout 1.0
+        assert eval (chess.board[chess.TO_POS('c1')] is bishop and bishop.pilot is gp) timeout 1.0
+        assert eval (not pawn_1.deployed and len(story_pawns()) == 2) timeout 1.0

@@ -255,6 +255,12 @@ init python:
 
                 dest = chess.ui['moves'][drop.drag_name][0].to
 
+                # a piloted PAWN on an empty robot: its pilot gets in, the PAWN goes back to the reserve
+                if chess.prep_pawn_pilot_out(piece, dest):
+                    f_prep_pawn_pilot_out(piece, dest)
+                    renpy.restart_interaction()
+                    return
+
                 if isinstance(piece, Robot_Piece) and piece.deployed and isinstance(chess.board[dest], Robot_Piece):
                     if piece.pos == dest:
                         f_chessboard_dragged(drags, DotDict(drag_name=None))

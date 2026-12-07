@@ -4,18 +4,14 @@ What's left to do. `SPECS.md` (in this folder) has the full design of the game: 
 
 ## Story
 
-- Code the next 2 maps, each with a scripted fight (see Story in `SPECS.md`):
-  1. Done (draft): `maps/map_1_1.rpy`. The two of them encounter kaworu, a friend of kallen. Then they fight some enemies, and kaworu takes part in a Pawn.
-  2. Done (draft): `maps/map_1_2.rpy`. lelouch tells them they need to go to rendezvous point A to retrieve someone before they can go to the Prince (it's on the way anyway). He doesn't tell kallen who: it's nunnally, a scientist and a mercenary. After meeting them, they fight.
-  3. Done (draft): `maps/map_1_3.rpy`. On the way to the Prince, oghi's men catch up with them at the gates of the royal castle.
-  4. Done (draft): `maps/map_1_4.rpy`. The ruins of the royal castle: an Imperial patrol, on a board with RUBBLE (see Rubble in `SPECS.md`).
-- Write all the scenes for those maps. Design the maps and win conditions, and tweak or change the AI if needed.
-- After those 2 maps, the ship becomes available and the random battles start: `STORY_RANDOM_FROM` (`src/story_battles.rpy`) is 105 (right after map 1-4). Move it when the next maps are written.
+- Write all the scenes for maps 1-1 to 1-4. Design the maps and win conditions, and tweak or change the AI if needed.
+- After map 1-4, the ship becomes available and the random battles start: `STORY_RANDOM_FROM` (`src/story_battles.rpy`) is 105 (right after map 1-4). Move it when the next maps are written.
 
 ## Characters
 
-- Add the scientist and the mercenary: new characters to invent. A quick draft is enough. Done (draft): `scientist` and `mercenary` in `PILOTS.csv`, see Characters in `SPECS.md`. Their portraits are placeholders.
-- Write a dummy social dialogue for every pair of characters the player has after those 2 maps (lelouch, kallen, kaworu, nunnally, the scientist and the mercenary).
+- Decide kaworu's personality and gender.
+- Write a dummy social dialogue for every pair of characters the player has after map 1-4 (lelouch, kallen, kaworu, nunnally, the scientist and the mercenary). Labels: `l_talk_<id>_<id>_<number>`, ids in alphabetical order. Until one is written, a placeholder plays.
+- Write the coffee scenes of the rest room: `l_coffee_<id>_<id>`, ids in alphabetical order. None is written yet.
 - suzaku's talk with lelouch. It must set the flag: `$ done_flag['oncePerRun'].add('suzaku_trusts_lelouch')`.
 - nunnally's scripted mission, to learn to drive a Ghost with cc, or a Cannon with china:
   1. A conversation where she convinces lelouch.
@@ -25,8 +21,7 @@ What's left to do. `SPECS.md` (in this folder) has the full design of the game: 
 
 ## World map and deployment
 
-- The PREPARATION menu on the world map, similar to the pilot and robot stats screen: the player builds their tactic card deck (see Tactic cards) and their team presets: many slots, each a 2x8 (or 2x6) grid where they place robots and pilots.
-- In the deployment, the player can quick-load a team preset if it has the same width as the board, then adjust it by hand for that board.
+- The PREPARATION menu on the world map: the player builds their tactic card deck (see Tactic cards). Its team presets are done (`src/team_presets.rpy`).
 
 ## The ship
 
@@ -40,6 +35,7 @@ What's left to do. `SPECS.md` (in this folder) has the full design of the game: 
 - In game, call them TACTIC CARDS so it's explicit that they change the battle.
 - For now, a pilot unlocks their tarot skill when they have learned all their skills (in the final game it should be tied to the story).
 - The limited deck: in the PREPARATION menu, the player chooses which tactic cards they can use in a battle (for example, only 3 different cards).
+- More cards: only the Fool, the Magician and the Empress exist (`src/TAROT.rpy`).
 
 ## Robots
 
@@ -51,6 +47,7 @@ What's left to do. `SPECS.md` (in this folder) has the full design of the game: 
   - Extra seat: the robot holds 2 pilots. Every robot can get it (see Seats).
 - Show the upgrades in the robot's info panel during battles. For now they only show in the CHESSMEN tab of the PILOTS list.
 - Allow repainting the robot.
+- Maybe remove `drive_q` (driving a Queen alone) from story mode only. Roguelike mode uses it.
 - Seats: only the first seat drives, except in a Queen, where both pilots are drivers. A passenger's skills don't affect the robot, and a passenger alone can't move it (already in the code). There's no way to seat a passenger yet, and the number of seats isn't displayed: each robot needs to show its seats in the UI (how many, who sits where, driver or passenger), and the preparation needs a way to put a second pilot in a robot that has a free seat.
 
 ### Difficulty
