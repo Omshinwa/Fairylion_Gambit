@@ -21,7 +21,7 @@ What's left to do. `SPECS.md` (in this folder) has the full design of the game: 
 
 ## World map and deployment
 
-- The PREPARATION menu on the world map: the player builds their tactic card deck (see Tactic cards). Its team presets are done (`src/team_presets.rpy`).
+- The PREPARATION menu on the world map: the player builds their tactic card deck (see Tactic cards). Its formations are done (`src/formations.rpy`).
 
 ## The ship
 

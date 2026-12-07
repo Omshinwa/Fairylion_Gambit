@@ -50,7 +50,7 @@ init python:
         def pick_board(self):
             min_wide = max(self.pawns, self.pieces)
             # we either want a SQUARE, WIDE or LONG board.
-            # boards are always 6 or 8 wide (BOARD_WIDTHS), so a team preset fits them (2x6 or 2x8).
+            # boards are always 6 or 8 wide (BOARD_WIDTHS), so a formation fits them (2x6 or 2x8).
             if min_wide < 6:
                 wide = 6
             elif min_wide == 6:
