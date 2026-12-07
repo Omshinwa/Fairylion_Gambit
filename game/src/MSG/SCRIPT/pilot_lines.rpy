@@ -104,7 +104,7 @@ label l_pilot_death(pilot):
         # only remove it during the setup phase, we dont want to
         # remove it if it's a capture, the piece is gone anyway, it would be
         # impossible to undo, or add it to the
-        if chess.state == 'start' or 'preparation' in g.state:
+        if chess.state == 'start' or 'deployment' in g.state:
             for piece in chess.get_pieces():
                 if pilot in piece._pilot:
                     piece._pilot[piece._pilot.index(pilot)] = None

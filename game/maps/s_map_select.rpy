@@ -1,9 +1,13 @@
 init python:
     def reset_board():
-        """Back on the map: an empty board, and nobody sits in a robot anymore
-        (the say screen shows the cockpit mugshot of a character still linked to a piece)."""
+        """Back on the map: an empty board, and nobody sits in a robot anymore."""
         global chess
         chess = Chess_control()
+        board_unlink_pilots()
+
+    def board_unlink_pilots():
+        """The say screen shows the cockpit mugshot of a character still linked to a piece: on the map, nobody is.
+        The deployment's WORLDMAP shows the map over its board and unlinks them, its flag links them back (s_map_over_battle)."""
         for pilot_id in character.PILOTLIST:
             char = getattr(character, pilot_id, None)
             if hasattr(char, 'char_on_battlefield'):
@@ -35,7 +39,16 @@ label l_set_level:
     $ renpy.set_screen_variable('current_mission',  str(g.progress%100), screen='s_map_select', layer='master')
     return
 
-screen s_map_select():
+# The deployment's WORLDMAP (s_formation_menu in src/formations.rpy) shows the world map over its battlefield, which waits
+# under it: its board, robots and pilots as they were. The flag hides the map, the battle doesn't start again.
+# No PREPARATION meanwhile: its menu makes its own board (the deployment's FORMATIONS does what it does).
+screen s_map_over_battle():
+    layer 'master'
+    modal True # the battlefield under it can't be clicked
+    add Solid('#000') # the map may not fill the screen
+    use s_map_select(over_battle=True)
+
+screen s_map_select(over_battle=False):
     layer 'master'
     # check team / robots
 
@@ -58,6 +71,7 @@ screen s_map_select():
             add 'images/overworld/spot.svg' pos (int(x * zoom), int(y * zoom)) anchor (0.5, 0.5)
 
         button at t_interactive: # the next map
+            id 'world_map_flag'
             pos (int(spot[0] * zoom), int(spot[1] * zoom))
             xysize 200,200
             anchor 0.5,0.5
@@ -65,7 +79,10 @@ screen s_map_select():
                 add 'images/overworld/spot_ring.svg' at t_world_spot_pulse
                 add 'images/overworld/spot_current.svg' align (0.5, 0.5)
             add 'flag' at t_world_map_flag # pops up once the camera is on the spot
-            action Function(update_local_checkpoint_and_autosave), Play('audio', 'sound/UI/enter_142.wav'), Jump(next_battle)
+            if over_battle: # the battle under it, as it was; the pilots get their cockpit back (src/debug.rpy)
+                action Play('audio', 'sound/UI/enter_142.wav'), Function(set_char_on_battlefield), Hide('s_map_over_battle', dissolve)
+            else:
+                action Function(update_local_checkpoint_and_autosave), Play('audio', 'sound/UI/enter_142.wav'), Jump(next_battle)
 
         if un_shop_open(): # the United Nations sell CHESSMEN and upgrades, see src/un_shop.rpy
             button at t_interactive:
@@ -92,24 +109,26 @@ screen s_map_select():
             align (1.0, 0.0)
             offset (-20, 20)
             spacing 10
-            button at t_interactive: # list of the pilots and their HP, see src/pilot_list.rpy
+            button at t_interactive: # the RESERVE: the pilots and their HP, see src/reserve.rpy
                 xalign 1.0
-                action Call('l_pilot_list')
+                action Call('l_reserve')
                 text _('RESERVE') style 'style_3d_big_txt'
             if talks_available(): # two pilots can talk, see src/talks.rpy
                 button at t_interactive:
                     xalign 1.0
-                    action Call('l_pilot_list', 'relationships')
+                    action Call('l_reserve', 'relationships')
                     text _('TALK') style 'style_3d_big_txt' size 40 at t_talk_pulse
             if ship_unlocked: # rooms and TECH, see src/ship.rpy
                 button at t_interactive:
                     xalign 1.0
                     action Call('l_ship')
                     text _('SHIP') style 'style_3d_big_txt'
-                button at t_interactive: # the formations, quick-loaded in the deployment, see src/formations.rpy
-                    xalign 1.0
-                    action Call('l_formations')
-                    text _('PREPARATION') style 'style_3d_big_txt'
+                if not over_battle:
+                    button at t_interactive: # the formations, quick-loaded in the deployment, see src/formations.rpy
+                        id 'world_map_preparation'
+                        xalign 1.0
+                        action Call('l_formations')
+                        text _('PREPARATION') style 'style_3d_big_txt'
 
 
     add 'i_clouds_loop'

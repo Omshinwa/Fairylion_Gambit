@@ -5,9 +5,10 @@
 #     A room can't be used on the day it's extended.
 #   - Pilots are moved like in the deployment: drag them to a room (or back to the rest space),
 #     or click them, then click the room.
-#   - Pilots put in a room don't fight: the deployment (s_inventory in src/CHESS/s_preparation.rpy) shows them
+#   - Pilots put in a room don't fight: the deployment (s_inventory in src/CHESS/s_deployment.rpy) shows them
 #     with SHIP on their icon in its reserve, last in the default sort (ship_deployment_reserve). Deploying one takes them out of
-#     their room. Otherwise they stay in their room from day to day until the player moves them.
+#     their room (ship_leave_to_fight); the deployment's WORLDMAP keeps them on the board, the battle waits.
+#     Otherwise they stay in their room from day to day until the player moves them.
 #   - Starting a battle with an empty room while some pilots neither fight nor sit in a room asks first
 #     (ship_idle_warning, in l_start_battle).
 #   - Each room's effect replaces the pilot's rest on the rewards screen (its RESERVE column, see ship_room_rest).
@@ -118,7 +119,11 @@ init python:
         if room is not None:
             room.pilots.remove(pilot)
 
-    ### MOVING PILOTS: drag them, or click them then click the room (like the deployment, src/CHESS/s_preparation.rpy)
+    def ship_leave_to_fight(pilot):
+        """The deployment: a pilot in a room leaves it to fight."""
+        ship_unassign(pilot)
+
+    ### MOVING PILOTS: drag them, or click them then click the room (like the deployment, src/CHESS/s_deployment.rpy)
     # Targets are drags named ('room', kind) for a room, SHIP_REST_SPACE for the rest space.
     SHIP_REST_SPACE = 'ship_rest_space'
 
@@ -127,7 +132,7 @@ init python:
         return [pilot for pilot in TEAM if not pilot.deployed and ship_room_of(pilot) is None]
 
     def ship_deployment_reserve():
-        """The deployment's reserve (s_inventory in src/CHESS/s_preparation.rpy): every pilot, in TEAM's order
+        """The deployment's reserve (s_inventory in src/CHESS/s_deployment.rpy): every pilot, in TEAM's order
         (Pilot.sort). Pilots in a room have SHIP on their icon there, and in the default sort they come last."""
         if Pilot.sort_method == 'default':
             return sorted(TEAM, key=lambda pilot: ship_room_of(pilot) is not None) # stable: TEAM's order otherwise

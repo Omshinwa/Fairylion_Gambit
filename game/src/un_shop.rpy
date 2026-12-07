@@ -2,7 +2,8 @@
 #   - Click the United Nations on the world map (s_map_select in maps/s_map_select.rpy), once the random battles started.
 #   - Money: g.money, from the won random battles (STORY_MONEY_PER_WIN in src/story_battles.rpy).
 #   - CHESSMEN at their chess value. A bought robot joins the player's robots, ROBOTS (src/story_battles.rpy).
-#   - Upgrades for the player's robots (src/robot_upgrades.rpy): the RESEARCH LAB. Not for the KING: it always fights.
+#   - Upgrades for a class of the player's robots (src/robot_upgrades.rpy): the RESEARCH LAB. Every robot of the class gets it.
+#     Not for the KING: it always fights.
 # Looks like the roguelite's shop (s_shop_rogue in src/roguelike_events.rpy).
 
 define UN_ROBOT_PRICE = {'p': 1, 'n': 3, 'b': 3, 'r': 5, 'q': 9}
@@ -21,15 +22,16 @@ init python:
         ROBOTS.append(story_new_robot(fen))
         renpy.play('sound/rogue/ghost.wav', channel='audio')
 
-    def un_can_upgrade(robot, upgrade):
-        return robot.type != '#' and not robot_has_upgrade(robot, upgrade)
+    def un_can_upgrade(robot_type, upgrade):
+        return robot_type != '#' and not robot_has_upgrade(robot_type, upgrade)
 
-    def un_buy_upgrade(robot, upgrade):
+    def un_buy_upgrade(robot_type, upgrade):
+        """Every robot of the class gets it."""
         price = UN_UPGRADE_PRICE[upgrade]
-        if g.money < price or not un_can_upgrade(robot, upgrade):
+        if g.money < price or not un_can_upgrade(robot_type, upgrade):
             return
         g.money -= price
-        robot_add_upgrade(robot, upgrade)
+        robot_add_upgrade(robot_type, upgrade)
         renpy.play('sound/misc/boost.wav', channel='audio')
 
 label l_un_shop:
@@ -90,19 +92,21 @@ screen s_shop_un():
             null height 30
             $ upgrade_name, upgrade_desc = ROBOT_UPGRADES['tech']
             text _("{} (COST {}): {}").format(__(upgrade_name), UN_UPGRADE_PRICE['tech'], __(upgrade_desc)) style 'style_3d_txt' xalign 0.5
-            text _("Click one of your CHESSMEN to give it one.") style 'style_big_white_text' size 30 xalign 0.5
+            text _("Click a class of your CHESSMEN: every robot of that class gets one.") style 'style_big_white_text' size 30 xalign 0.5
             hbox:
                 xalign 0.5
                 xmaximum 1600
                 box_wrap True
                 spacing 10
-                for robot in ROBOTS:
-                    button at t_interactive: # greyed: the KING, or it has one already
+                for robot_type, count in robot_classes():
+                    button at t_interactive: # greyed: the KING, or the class has one already
                         xysize (120, 140)
-                        sensitive un_can_upgrade(robot, 'tech') and g.money >= UN_UPGRADE_PRICE['tech']
-                        action Function(un_buy_upgrade, robot, 'tech')
-                        add f"white {c.FEN_TO_PIECE[DEFAULT_ROBOT[robot.type]]} merida" xysize (110, 110) xalign 0.5
-                        if robot_has_upgrade(robot, 'tech'):
+                        sensitive un_can_upgrade(robot_type, 'tech') and g.money >= UN_UPGRADE_PRICE['tech']
+                        action Function(un_buy_upgrade, robot_type, 'tech')
+                        add f"white {c.FEN_TO_PIECE[DEFAULT_ROBOT[robot_type]]} merida" xysize (110, 110) xalign 0.5
+                        if count > 1:
+                            text "X[count]" style 'style_3d_big_txt' size 30 align (1.0, 0.0)
+                        if robot_has_upgrade(robot_type, 'tech'):
                             text _("LAB") style 'style_3d_big_txt' size 30 align (0.5, 1.0)
 
         textbutton _("LEAVE") at t_interactive:

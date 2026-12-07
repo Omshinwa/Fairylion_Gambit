@@ -226,8 +226,8 @@ label l_chess_undo_start:
         chess.move_first = set()
 
         chess.side = 'move_first'
-        g.state = {'preparation'}
+        g.state = {'deployment'}
         chess.state = 'idle'
         chess.ui['selected'] = None
-    jump l_preparation
+    jump l_deployment
     return

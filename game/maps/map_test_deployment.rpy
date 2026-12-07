@@ -26,7 +26,7 @@ label l_test_story_deployment:
         Pilot.sort(TEAM, 'default')
         ROBOTS.sort(key=lambda element: (-element.value, element.fen == 'n'))
     $ game = Game('l_map_1_test') # a chapter 1 battle: the rewards screen shows after the win
-    jump l_preparation
+    jump l_deployment
 
 # TEST: map 1-4 and its RUBBLE (maps/map_1_4.rpy), with the team the player has at that point of the story
 # and the robots of map 1-2 (maps/map_1_2.rpy).

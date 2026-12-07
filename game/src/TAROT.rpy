@@ -52,7 +52,7 @@ label l_use_item(item, freeItem=False):
                 with dissolve
             $ g.state = {'battle'}
             $ game.is_over = False
-        elif rogue: # return to prep screen
+        elif rogue: # return to the deployment
             menu:
                 "Return to Deployment Phase?"
                 "Yes":

@@ -20,15 +20,15 @@ init python:
                         return piece
         return None
     
-    # DURING PREP, can be used to quickly get a drag from the BATTLE or PREP
-    def get_drags(battle_or_prep='prep', child=False, field=False):
+    # DURING DEPLOYMENT, can be used to quickly get a drag from the BATTLE or DEPLOYMENT
+    def get_drags(battle_or_deploy='deploy', child=False, field=False):
 
-        if battle_or_prep == 'battle' or (chess.ui['selected'] and chess.ui['selected'].deployed):
+        if battle_or_deploy == 'battle' or (chess.ui['selected'] and chess.ui['selected'].deployed):
             drags = renpy.get_displayable('s_battlefield', 'battle_draggroup', layer='master')
         elif isinstance(chess.ui['selected'], Pilot):
-            drags = renpy.get_displayable('s_battlefield', 'prep_draggroup_pilot', layer='master')
+            drags = renpy.get_displayable('s_battlefield', 'deploy_draggroup_pilot', layer='master')
         else:
-            drags = renpy.get_displayable('s_battlefield', 'prep_draggroup_robot', layer='master')
+            drags = renpy.get_displayable('s_battlefield', 'deploy_draggroup_robot', layer='master')
 
         for drag in drags.children:
             if show_debug_menu:

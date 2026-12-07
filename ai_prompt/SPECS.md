@@ -42,11 +42,11 @@ One battle = one day: it's the basic unit of time. Some rare days have no battle
 Displayed between battles, this is how the player macro plays the game (chess is micro part) like wargames.
 There's several menus accessible in the worldmap:
 
-RESERVE: list the pilots you have, their health and relationships, trigger conversations. You can also see your CHESSMEN and their current upgrades.
+RESERVE: list the pilots you have, their health and relationships, trigger conversations. You can also see your CHESSMEN, grouped by class (X2 when there are 2 of a class), and each class's upgrades.
 
 SHIP: Unlocked after chapter 1. more details below
 
-PREPARATION: design predeployment formations for your team. for 6-wide and 8-wide maps. There are 12 formations, on two pages of 6, always 8 wide (a 6-wide map leaves out their edge columns); each remembers the exact robots and who sits in them. The FORMATION button opens them, here and in the deployment, to LOAD, SAVE or RENAME one (`src/formations.rpy`).
+PREPARATION: design predeployment formations for your team. for 6-wide and 8-wide maps. There are 20 formations, 5 on a page (4 pages): the first 10 are 8 wide (a 6-wide map leaves out their edge columns), the last 10 are 6 wide; each remembers the exact robots and who sits in them. The FORMATION button opens them, here and in the deployment, to LOAD, SAVE or RENAME one (`src/formations.rpy`).
 Choose the cards you will use from your tactic cards (gained from tarot skills). You order the tarot by preferences from the one you want the most to the least. Unlocked with the ship, after map 1-4.
 
 They click on the next dot for the next scripted fight.
@@ -54,6 +54,7 @@ They click on the next dot for the next scripted fight.
 ## Deployment
 
 Deployment is the step right before a battle starts, where the player makes their last adjustments. Once the world map is unlocked, the player can arrange their army. They prepare the 16 squares available to them, choosing where the robots are placed and who pilots them. They can quick-load a formation if it has the same width as the board, then adjust it by hand for that board. The king must start in the middle of the back row (e1 for White on an 8x8 board). The Middle Kingdom is always white.
+In story mode, the deployment has the same top buttons as the PREPARATION menu: FORMATIONS in the middle, WORLDMAP in the top right corner. WORLDMAP shows the world map, without a new day; the battle can wait. Its flag then brings back the same deployment (board, robots and pilots as they were), without replaying the map's talk.
 
 From map 1-0 on, every battle board is 6 or 8 wide.
 
@@ -94,7 +95,7 @@ The pilot screen (`s_character_info` in `src/PILOT_screen.rpy`) has three tabs:
 
 - STATS (`s_pilot_tab_stats`): HP, experience, value, LOYALTY (for example "5 (Average)", only the name in roguelite), the loyalty passive, the robot row, and the icons of the other learned skills.
 - SKILLS (`s_pilot_tab_skills`): the learned skills with what each one does, and the skills to learn.
-- RELATIONSHIPS (`s_pilot_relationships` in `src/affinity.rpy`, story mode only): the pilot's row of the affinity table, their affinity with every other pilot in TEAM, colored like the loyalty levels. With Lelouch it's Trust. The whole table is in the PILOTS list of the world map.
+- RELATIONSHIPS (`s_pilot_relationships` in `src/affinity.rpy`, story mode only): the pilot's row of the affinity table, their affinity with every other pilot in TEAM, colored like the loyalty levels. With Lelouch it's Trust. The whole table is in the RESERVE of the world map.
 
 ## Permadeath
 
@@ -134,7 +135,7 @@ Small hearts show the HP a pilot won't risk: they can only be deployed with more
 
 In roguelite mode, every pilot is locked at Blue.
 
-Lelouch has his own Trust (`lelouch.trust`), and his loyalty follows the same table as everyone else's: his hearts, STATS tab and PILOTS list show it the same way. At Grey he can leave too: he has his own scene (`l_lelouch_desert` in `src/MSG/SCRIPT/pilot_lines.rpy`), then it's a game over (`l_game_over` in `src/game_manager.rpy`: DEFEAT, then back to the start of the last battle, like a lost battle). He goes first, so if he leaves, the other deserters don't get their talk.
+Lelouch has his own Trust (`lelouch.trust`), and his loyalty follows the same table as everyone else's: his hearts, STATS tab and RESERVE show it the same way. At Grey he can leave too: he has his own scene (`l_lelouch_desert` in `src/MSG/SCRIPT/pilot_lines.rpy`), then it's a game over (`l_game_over` in `src/game_manager.rpy`: DEFEAT, then back to the start of the last battle, like a lost battle). He goes first, so if he leaves, the other deserters don't get their talk.
 
 A character who leaves goes into `DEAD_OR_DESERT`. Before they leave, a short conversation plays (2 or 3 lines) where the pilot tells lelouch why they're leaving.
 
@@ -156,7 +157,7 @@ The player has a limited deck: in the PREPARATION menu, they choose which tactic
 
 In story mode, the player gets their first robots in map 1-2: lelouch's convoy (1 KING, 1 ROOK, 1 PAWN) and the hangar's BISHOP and PAWN (`maps/map_1_2.rpy`). From map 1-2 on, the written maps use a deployment too (`story_map_setup`). `ROBOTS` keeps every robot the player owns; robots destroyed in battle stay in it. The KING is the one placed in the middle of the back row; Lelouch usually drives it, but any pilot who can drive a King can take his place. The generator gives no free robots in story mode (only in the roguelite). To get more, the player buys them from the United Nations.
 
-On the world map, the player clicks the UN or the Dynasty country to buy more robots and robot upgrades with money. The upgrades mostly reward keeping robots out of battle when you can.
+On the world map, the player clicks the UN or the Dynasty country to buy more robots and robot upgrades with money. The upgrades mostly reward keeping robots out of battle when you can. Robots of a class are all the same: an upgrade belongs to the class, so an upgrade bought for the PAWNS upgrades every PAWN, the ones bought later too.
 
 - Bitcoin miner: when this robot doesn't fight, +2 money.
 - Research lab: when this robot doesn't fight, +2 TECH at the new day.

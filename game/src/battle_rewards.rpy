@@ -9,7 +9,7 @@
 #               l_new_day (src/day.rpy) calls l_story_day_rewards. A day can have several battles
 #               (map 1-0 has two): who fought in any of them gets the EXP, the last one's checkmate gets the +2.
 #
-# Who fought is pilot.deployed: set by the preparation in roguelite. In story mode, it's every pilot on the
+# Who fought is pilot.deployed: set by the deployment in roguelite. In story mode, it's every pilot on the
 # player's side when a battle starts (rewards_battle_start) or is won (rewards_battle_won).
 
 default rewards_checkmate = [] # pilots of the last won battle's checkmate (in story mode the board is gone by the rewards)

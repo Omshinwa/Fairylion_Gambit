@@ -8,22 +8,22 @@
 #           Clicking with another piece on the board swap them (maybe should just select the 2nd?)
 #           Self click again undeploy the unit
 #   A piloted PAWN dragged on an empty robot of the back row: its pilot gets in (if they can drive it),
-#   the PAWN goes back to the reserve (f_prep_pawn_pilot_out)
+#   the PAWN goes back to the reserve (f_deploy_pawn_pilot_out)
 
-label l_preparation():
-    $ g.state = {'preparation'}
+label l_deployment():
+    $ g.state = {'deployment'}
     $ chess.side = 'move_first'
     $ chess.ui['moves'] = {}
 
     show screen s_battlefield(chess) with dissolve
 
-    if not_done('tuto_preparation'):
+    if not_done('tuto_deployment'):
         pause
-        call l_tutorial('preparation')
+        call l_tutorial('deployment')
     if not_done('tuto_loyalty'): # see src/loyalty.rpy
         call l_tutorial('loyalty')
 
-    play music "music/preparation.mp3"
+    play music "music/deployment.mp3"
 
     label .loop:
         call screen s_pauseScreen(hard_stop=True)
@@ -34,7 +34,7 @@ label l_start_battle():
     $ autosave('battle')
     $ renpy.stop_skipping()
 
-    if 'preparation' in g.state: # FOR NON PREDEPLOYED
+    if 'deployment' in g.state: # FOR NON PREDEPLOYED
         if not chess.PIECELIST[chess.player]['K']:
             "You need a King to lead your army."
             return
@@ -42,7 +42,7 @@ label l_start_battle():
         if empty_robots:
             "The [c.FEN_TO_PIECE[empty_robots[0].fen].capitalize()] on [chess.POS_TO_A8(empty_robots[0].pos).upper()] doesn't have any pilot. You won't be able to move it. Double click to store it."
             menu:
-                "Start Deployement anyway?"
+                "Start Deployment anyway?"
                 "Yes":
                     pass
                 "No":
@@ -95,13 +95,16 @@ screen s_start_battle():
         elif chess.goal == 'kill':
             text "Objective:\n\n Eliminate the enemy." size 100 style 'style_3d_txt' xalign 0.5 xsize 1000
 
-screen s_preparation_overlay(): 
+screen s_deployment_overlay():
     use s_inventories()
 
-    if formation_editing: # the PREPARATION menu of the world map: no battle, its own buttons (src/formations.rpy)
+    # story mode: WORLDMAP and FORMATIONS, the same in the deployment and in the PREPARATION menu of the world map,
+    # which adds its own buttons (src/formations.rpy). The roguelite has no world map and no formations.
+    if not rogue:
         use s_formation_menu()
 
-    elif ship_unlocked and not rogue: # who doesn't fight spends the day in a room of the ship (src/ship.rpy)
+    # the deployment only, not the PREPARATION menu: SHIP and START
+    if ship_unlocked and not rogue and not formation_editing: # who doesn't fight spends the day in a room of the ship (src/ship.rpy)
         # under the pilot reserve: with 16 pilots (4 rows) the grid ends at y=505, the pilot panel at y=575.
         # Drawn here, after s_inventories, so the robot panel (starts at y=555) doesn't cover it.
         button at t_interactive:
@@ -113,22 +116,13 @@ screen s_preparation_overlay():
             text _("SHIP") size 40
             action Function(f_dismiss), Call('l_ship')
 
-    # RIGHT SIDE BUTTONS
     if not formation_editing:
-        vbox:
-            align 0.99,0.05
-            button at t_interactive:
-                style_prefix 'sty_btn'
-                xalign 1.0
-                text _("START") size 80
-                action Call('l_start_battle')
-            if not rogue: # the formations: LOAD one, or SAVE what's on the board (src/formations.rpy)
-                button at t_interactive:
-                    style_prefix 'sty_btn'
-                    xalign 1.0
-                    padding (30, 15)
-                    text _("FORMATION") size 50
-                    action Function(f_dismiss), Show('s_formations')
+        button at t_interactive:
+            style_prefix 'sty_btn'
+            xalign 0.99
+            ypos (30 if rogue else 90) # story mode: under WORLDMAP
+            text _("START") size 80
+            action Call('l_start_battle')
 
     if renpy.get_mode() == 'pause' or renpy.get_mode() == 'say':
         button: # DISMISS
@@ -138,65 +132,58 @@ screen s_preparation_overlay():
             action Return()
 
 screen s_inventories():
-    use s_inventory('pilot', (400 + PREP_X_MARGIN*2, 580), (190-PREP_X_MARGIN, -5))
-    use s_inventory('robot', (400 + PREP_X_MARGIN*2, 530), (190-PREP_X_MARGIN, 515))
+    use s_inventory('pilot', (400 + DEPLOY_MARGIN*2, 600), (190-DEPLOY_MARGIN, -5))
+    use s_inventory('robot', (400 + DEPLOY_MARGIN*2, 500), (190-DEPLOY_MARGIN, 570))
 
-define PREP_X_MARGIN = 15
+define DEPLOY_MARGIN = 15
+define DEPLOY_PER_ROW = 4
 
 screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
 
-    $ v_select = chess.ui['selected']
     $ v_inspect = chess.ui['inspected']
+    $ v_select = chess.ui['selected'] or chess.ui['inspected']
 
-    # if square is None, we're not in the battlefield
-    default SPCE_TWEEN_P_R = 40
-    default PER_ROW = 4
-
-    button:
-        style_prefix 'sty_btn'
-        at t_show_prep_screen(size)
-        xysize size
-        if pilot_or_robot == 'pilot':
-            pos (offset[0], offset[1])
-        else:
-            pos (offset[0], offset[1] + SPCE_TWEEN_P_R)
-        $ v_select = chess.ui['selected'] or chess.ui['inspected']
-            
     if pilot_or_robot == 'pilot':
-        
-        button at t_interactive:
-            action Function(Pilot.sort, TEAM)
-            style_prefix 'sty_btn'
-            xysize(INFOBOX_WIDTH-50,110)
-            anchor(0, 0)
-            pos (190, 0)
-
-            hbox:
-                ypos PREP_X_MARGIN*2 - 40
-                $ inventory = ship_deployment_reserve() # pilots in a ship room: SHIP on their icon, last in the default sort (src/ship.rpy)
-                text _("Reserve") xalign 0.5 size 50
-                text _("sort:\n[Pilot.sort_method]") text_align 0 yoffset -4 size 30
-
+        $ inventory = ship_deployment_reserve() # pilots in a ship room: SHIP on 
     else:
-        # story mode: the PAWN robots are counted below, a pilot dropped on the pawn row takes one (src/story_battles.rpy)
         $ inventory = ROBOTS if rogue else [robot for robot in ROBOTS if robot.type != '^']
-        fixed:
-            xysize size
-            pos (offset[0], offset[1] + SPCE_TWEEN_P_R + 340)
-            hbox:
-                xalign 0.5
-                add "white pawn merida" xysize(80,80) yalign 0.0
-                text "=" size 60 style "style_3d_big_txt" yalign 0.5
-                if rogue: # unlimited pawns
-                    text "∞" size 100 style "style_3d_big_txt" yalign 0.5
-                else:
-                    text str(len(story_pawns())) size 70 style "style_3d_big_txt" yalign 0.5
-    draggroup:
 
+    fixed:
+        pos offset
+
+        button:
+            style_prefix 'sty_btn'
+            at t_show_deploy_screen(size)
+            xysize size
+        
         if pilot_or_robot == 'pilot':
-            id 'prep_draggroup_pilot'
+            # SORT BUTTON
+            button at t_interactive:
+                action Function(Pilot.sort, TEAM)
+                style_prefix 'sty_btn'
+                xysize(80,150)
+                pos (410, 0)
+
+                $ sort_label = '-' if Pilot.sort_method == 'default' else Pilot.sort_method # the default sort shows as '-'
+                text _("SORT:\n[sort_label]") text_align 0 size 20
         else:
-            id 'prep_draggroup_robot'
+            fixed: # PAWN counter
+                xysize size
+                pos (0, 410)
+                hbox:
+                    xalign 0.5
+                    add "white pawn merida" xysize(80,80) yalign 0.0
+                    text "=" size 60 style "style_3d_big_txt" yalign 0.5
+                    if rogue: # unlimited pawns
+                        text "∞" size 100 style "style_3d_big_txt" yalign 0.5
+                    else:
+                        text str(len(story_pawns())) size 70 style "style_3d_big_txt" yalign 0.5
+
+    draggroup:
+        if pilot_or_robot == 'pilot':
+            id 'deploy_draggroup_pilot'
+        else:
+            id 'deploy_draggroup_robot'
 
         #
         #           PILOT OR ROBOT
@@ -212,18 +199,18 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
                 if element.deployed: # offscreen
                     xpos -250 + offset[0]
                 else:
-                    xpos i%PER_ROW*100 + offset[0] + PREP_X_MARGIN
+                    xpos i%DEPLOY_PER_ROW*100 + offset[0] + DEPLOY_MARGIN
 
                 if pilot_or_robot == 'pilot':
                     id getattr(element, 'id', element)
-                    ypos 75+20+offset[1] + 100*int(i/PER_ROW) +PREP_X_MARGIN
+                    ypos 20+offset[1] + 100*int(i/DEPLOY_PER_ROW) + DEPLOY_MARGIN
                     if type(v_select) == Robot_Piece:
                         if v_select.fen != 'p':
                             if not pilot_fits_robot(element, v_select.type):
                                 draggable False
                                 hovered NullAction()
                 else:
-                    ypos SPCE_TWEEN_P_R+offset[1] + 100*int(i/PER_ROW)+PREP_X_MARGIN
+                    ypos offset[1] + 100*int(i/DEPLOY_PER_ROW) + DEPLOY_MARGIN
                     if isinstance(v_select, Pilot):
                         if element.fen != 'p':
                             if not pilot_fits_robot(v_select, element.type):
@@ -247,15 +234,15 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
                         add f"white {c.FEN_TO_PIECE[element.fen]} merida" xysize (1.0, 1.0)
 
                 activated f_chessboard_activated 
-                dragged f_prep_dragged
+                dragged f_deploy_dragged
                 dragging f_chessboard_dragging
-                clicked f_prep_clicked
+                clicked f_deploy_clicked
                 droppable False
                 hovered Function(f_inspect, element)
                 unhovered SetDict(chess.ui, 'inspected', None)
 
         #
-        #           MOVING BUTTONS, annoying because i gotta reproduce the chess_camera behavior
+        #           MOVING BUTTONS, annoying because i gotta reproduce the chess_camera behavior, also annoying because all drag groups need to be on the same layer
         #
         if chess.ui['selected'] and not v_select.deployed:
             if (pilot_or_robot == 'pilot' and isinstance(v_select, Pilot)) or (pilot_or_robot == 'robot' and isinstance(v_select, Robot_Piece)):
@@ -296,12 +283,23 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
 
 
 init python:
-    def f_unprepare_all():
+    def deployment_after_load():
+        """A save from when the deployment was called the preparation: its g.state and its tutorial flag get the new names."""
+        if 'preparation' in g.state:
+            g.state = (g.state - {'preparation'}) | {'deployment'}
+        if 'tuto_preparation' in done_flag['oncePerRun']:
+            done_flag['oncePerRun'].add('tuto_deployment')
+
+init 1 python: # after the define of config.after_load_callbacks (src/debug.rpy)
+    config.after_load_callbacks.append(deployment_after_load)
+
+init python:
+    def f_undeploy_all():
         for sq in chess.POS_TO_XY:
             if chess.POS_TO_XY[sq][1] <= 1 and isinstance(chess.board[sq], Robot_Piece):
-                f_unprepare(chess.board[sq])
+                f_undeploy(chess.board[sq])
 
-    def f_unprepare(target:Robot_Piece, pilot_only = False):
+    def f_undeploy(target:Robot_Piece, pilot_only = False):
         # pilot_only: only remove pilot or remove the whole robot?
         if target is c.EMPTY:
             return False
@@ -329,7 +327,7 @@ init python:
         f_dismiss()
         renpy.restart_interaction()
 
-    def f_prep_drop_piece(element, pos):
+    def f_deploy_drop_piece(element, pos):
         # D and E loyalty: won't be deployed if they can die (see src/loyalty.rpy)
         if isinstance(element, Pilot) and not element.deployed and not loyalty_can_deploy(element):
             loyalty_refuse_notify(element)
@@ -347,10 +345,10 @@ init python:
         target = chess.board[pos]
         if isinstance(element, Pilot):
             if not formation_editing: # not in the PREPARATION menu, which only makes a formation (src/formations.rpy)
-                ship_unassign(element) # a pilot in a ship room leaves it to fight (src/ship.rpy)
+                ship_leave_to_fight(element) # a pilot in a ship room leaves it to fight (src/ship.rpy)
             # PILOT
             if chess.POS_TO_XY[pos][1] == 1: # pawn line, must be a pawn PILOT
-                f_unprepare(target)
+                f_undeploy(target)
                 if rogue: # unlimited pawns
                     new_piece = Robot_Piece('p', pilot=element, color=chess.player, pos=pos)
                 else: # story mode: one of the player's PAWN robots (src/story_battles.rpy)
@@ -366,13 +364,13 @@ init python:
                 target.pilot = seats
             else:
                 if target.pilots:
-                    f_unprepare(target, True)
+                    f_undeploy(target, True)
                 target.pilot = element
 
         elif type(element) == Robot_Piece:
             # ROBOT. A pawn moved along the pawn row keeps its own robot, so no PAWN is used up
             if type(target) == Robot_Piece: # is there already a robot here?
-                f_unprepare(target)
+                f_undeploy(target)
 
             chess.drop(element, pos)
 
@@ -382,18 +380,18 @@ init python:
         chess.ui['selected'] = None
         f_select(target)
 
-    def f_prep_pawn_pilot_out(pawn, pos):
-        """A piloted PAWN dropped on an empty robot of the back row (chess.prep_pawn_pilot_out in src/CHESS/CHESS_ui.rpy):
+    def f_deploy_pawn_pilot_out(pawn, pos):
+        """A piloted PAWN dropped on an empty robot of the back row (chess.deploy_pawn_pilot_out in src/CHESS/CHESS_ui.rpy):
         the pilot gets in the robot, like when the pilot is picked in the reserve, and the PAWN goes back to the reserve."""
         pilot = pawn.pilot
-        f_unprepare(pawn) # the PAWN and its pilot back in the reserve
-        f_prep_drop_piece(pilot, pos)
-        renpy.play("sound/board/tank.wav", channel='sound') # over the cancel sound of f_unprepare
+        f_undeploy(pawn) # the PAWN and its pilot back in the reserve
+        f_deploy_drop_piece(pilot, pos)
+        renpy.play("sound/board/tank.wav", channel='sound') # over the cancel sound of f_undeploy
 
-    def f_prep_click_sq(pos):
+    def f_deploy_click_sq(pos):
         # is it the same piece we just selected? then remove it
         if chess.POS_TO_XY[pos][1] <= 1 and chess.ui['selected'] == pos:
-            f_unprepare(chess.board[pos])
+            f_undeploy(chess.board[pos])
             chess.ui['selected'] = None
             chess.state = 'idle'
             return
@@ -404,7 +402,7 @@ init python:
             renpy.play("sound/board/select.wav")
             chess.ui['selected'] = pos
 
-    def f_prep_click_sq_swap(pos1, pos2):
+    def f_deploy_click_sq_swap(pos1, pos2):
         print("SWAP")
         chess.ui['selected'] = None
         chess.state = 'idle'
@@ -420,7 +418,7 @@ init python:
         f_select(chess.board[pos2])
         return
         
-    def f_prep_dragged(drags, drop):
+    def f_deploy_dragged(drags, drop):
         drags[0].child.xysize = (1.0,1.0)
         drag = drags[0]
         piece = drags[0].drag_name
@@ -429,19 +427,19 @@ init python:
         elif chess.ui['moves'][drop.drag_name] is None: # normal snap back
             drag.snap(int(drag.start_x), int(drag.start_y), delay=0.1, warper=None)
         else: # valid move
-            f_prep_drop_piece(piece, chess.ui['moves'][drop.drag_name][0].to)
+            f_deploy_drop_piece(piece, chess.ui['moves'][drop.drag_name][0].to)
             renpy.restart_interaction()
             drag.snap(int(drag.start_x), int(drag.start_y), delay=0, warper=None)
 
-    def f_prep_clicked(drag):
-        print(f"f_prep_clicked is draggable? {drag.drag_name} {drag.draggable}")
+    def f_deploy_clicked(drag):
+        print(f"f_deploy_clicked is draggable? {drag.drag_name} {drag.draggable}")
         ## if we have selected a piece on board, then we click on a pilot in reserve, put the pilot in
         selected = chess.ui['selected']
         piece = drag.drag_name
         if selected and selected.deployed:
-            if isinstance(piece, Pilot) and not selected.pilots and chess.prep_can_drop_here(piece, selected.pos):
+            if isinstance(piece, Pilot) and not selected.pilots and chess.deploy_can_drop_here(piece, selected.pos):
                 IF_ACTIVATED = True
-                f_prep_drop_piece(piece, selected.pos)
+                f_deploy_drop_piece(piece, selected.pos)
                 renpy.restart_interaction()
             else:
                 f_select(drag.drag_name)
@@ -450,7 +448,7 @@ init python:
             f_select(drag.drag_name)
             renpy.restart_interaction()
 
-transform t_show_prep_screen(size):
+transform t_show_deploy_screen(size):
     on show:
         xysize (0,0)
         linear 0.25 xysize (size)

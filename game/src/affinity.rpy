@@ -120,7 +120,7 @@ init python:
 # (TRUST_TO_LOYALTY, LOYALTY_LETTERS). C, where every pair starts, and B have smaller letters (AFFINITY_LETTER_SCALE).
 # Lelouch's row and column are Trust.
 # Debug (show_debug_menu): clicking a cell types its affinity (affinity_debug_edit), and TALKs can't be played.
-#   s_relationships_table():       every pilot in TEAM (RELATIONSHIPS tab of the PILOTS list, src/pilot_list.rpy),
+#   s_relationships_table():       every pilot in TEAM (RELATIONSHIPS tab of the RESERVE, src/reserve.rpy),
 #                                  drawn as an LD plot (s_relationships_ld_plot) or, with RELATIONSHIPS_LD_PLOT = False,
 #                                  as the old square table (s_relationships_table_grid)
 #   s_pilot_relationships(pilot):  only that pilot's row: the affinity numbers, each with its letter below
@@ -164,7 +164,7 @@ screen s_affinity_value(a, b, cell, talk=False, number=False): # talk: show (and
             action debug_edit
         elif can_talk:
             at t_interactive
-            action Return(('talk', a, b)) # l_pilot_list plays it
+            action Return(('talk', a, b)) # l_reserve plays it
 
 
 screen s_relationships_table():
@@ -250,7 +250,7 @@ screen s_affinity_diamond(a, b, cell, pair, highlight=False): # pair: (i, j), th
             action debug_edit
         elif talk:
             at t_interactive
-            action Return(('talk', a, b)) # l_pilot_list plays it
+            action Return(('talk', a, b)) # l_reserve plays it
         else:
             action NullAction() # still hoverable, to light up the two faces
         if highlight:

@@ -5,8 +5,8 @@
 # In story mode, Queens have a second seat for this (Robot_Piece.__init__ in src/CHESS/PIECE.rpy).
 # Roguelite has no affinity: there, only drive_q drives a Queen.
 #
-# Used by Robot_Piece.setup_piece / check_for_pilot (src/CHESS/PIECE.rpy) and the preparation
-# (prep_can_drop_here in src/CHESS/CHESS_ui.rpy, f_prep_drop_piece in src/CHESS/s_preparation.rpy).
+# Used by Robot_Piece.setup_piece / check_for_pilot (src/CHESS/PIECE.rpy) and the deployment
+# (deploy_can_drop_here in src/CHESS/CHESS_ui.rpy, f_deploy_drop_piece in src/CHESS/s_deployment.rpy).
 
 define QUEEN_CO_DRIVE_AFFINITY = 10
 
@@ -36,7 +36,7 @@ init python:
         return queen_co_drive_skills(robot.pilots[0], robot.pilots[1])
 
     def pilot_fits_robot(pilot, robot_type):
-        """Preparation: the pilot can sit in this robot, to drive it or to co-drive a Queen."""
+        """Deployment: the pilot can sit in this robot, to drive it or to co-drive a Queen."""
         if robot_type in pilot.can_drive:
             return True
         return robot_type == '*' and not rogue and (can_drive_rook(pilot) or can_drive_minor(pilot))

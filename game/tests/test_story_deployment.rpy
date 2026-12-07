@@ -15,10 +15,10 @@
 #   TEAM = [gp] (GenericPilot, can drive '^')
 #   ROBOTS = [pawn_1, pawn_2] (story pawns, not on the board)
 
-testsuite story_preparation:
+testsuite story_deployment:
     setup:
         $ done_flag["oncePerRun"].add('tuto_basic')
-        $ done_flag["oncePerRun"].add('tuto_preparation')
+        $ done_flag["oncePerRun"].add('tuto_deployment')
         $ done_flag["oncePerRun"].add('tuto_loyalty')
         $ rogue = False
 
@@ -32,7 +32,7 @@ testsuite story_preparation:
         $ ROBOTS = [pawn_1, pawn_2]
         $ chess.drop(Robot_Piece('k', color=1), chess.TO_POS('d5'))
         $ game = Game('l_map_rogue')
-        run Jump('l_preparation')
+        run Jump('l_deployment')
         pause until screen 's_battlefield'
 
     testcase pilot_cannot_drop_on_empty_back_row:
@@ -44,7 +44,7 @@ testsuite story_preparation:
         assert eval (chess.ui['moves'].get(chess.TO_POS('e2')) is not None) timeout 1.0
 
         # even if called directly, nothing is deployed
-        $ f_prep_drop_piece(gp, chess.TO_POS('e1'))
+        $ f_deploy_drop_piece(gp, chess.TO_POS('e1'))
         assert eval (chess.board[chess.TO_POS('e1')] is c.EMPTY) timeout 1.0
         assert eval (not gp.deployed) timeout 1.0
         $ f_dismiss()
@@ -52,7 +52,7 @@ testsuite story_preparation:
     testcase pawn_cannot_move_to_back_row:
         description "A deployed pawn can't be moved to the back row"
 
-        $ f_prep_drop_piece(gp, chess.TO_POS('e2'))
+        $ f_deploy_drop_piece(gp, chess.TO_POS('e2'))
         assert eval (chess.board[chess.TO_POS('e2')] is pawn_1) timeout 1.0
         assert eval (len(story_pawns()) == 1) timeout 1.0
 
@@ -65,7 +65,7 @@ testsuite story_preparation:
     testcase pawn_move_along_pawn_row_keeps_its_robot:
         description "Moving a deployed pawn e2 -> d2 keeps the same PAWN robot (no pawn used up)"
 
-        $ f_prep_drop_piece(gp, chess.TO_POS('e2'))
+        $ f_deploy_drop_piece(gp, chess.TO_POS('e2'))
         assert eval (len(story_pawns()) == 1) timeout 1.0
 
         $ f_select(pawn_1)
@@ -81,7 +81,7 @@ testsuite story_preparation:
         assert eval (len(story_pawns()) == 1) timeout 1.0
 
         # undeploying it gives the pawn back
-        $ f_unprepare(pawn_1)
+        $ f_undeploy(pawn_1)
         assert eval (len(story_pawns()) == 2) timeout 1.0
         assert eval (not gp.deployed) timeout 1.0
 
@@ -125,13 +125,13 @@ testsuite story_preparation:
         assert eval (drag_xy(queen) == square_xy('b1')) timeout 1.0
 
     # A piloted PAWN dropped on an empty robot of the back row: its pilot gets in (if they can drive it)
-    # and the PAWN goes back to the reserve (f_prep_pawn_pilot_out in src/CHESS/s_preparation.rpy)
+    # and the PAWN goes back to the reserve (f_deploy_pawn_pilot_out in src/CHESS/s_deployment.rpy)
     testcase pawn_pilot_cannot_enter_robot_they_cant_drive:
         description "PAWN e2 selected: the empty BISHOP c1 is greyed if its pilot can't drive a BISHOP"
 
         $ bishop = Robot_Piece('b', color=0)
-        $ f_prep_drop_piece(bishop, chess.TO_POS('c1'))
-        $ f_prep_drop_piece(gp, chess.TO_POS('e2'))
+        $ f_deploy_drop_piece(bishop, chess.TO_POS('c1'))
+        $ f_deploy_drop_piece(gp, chess.TO_POS('e2'))
         $ f_select(pawn_1)
         $ renpy.restart_interaction()
         assert eval (chess.TO_POS('c1') in chess.ui['moves'] and chess.ui['moves'][chess.TO_POS('c1')] is None) timeout 1.0
@@ -142,8 +142,8 @@ testsuite story_preparation:
 
         $ gp.can_drive = {'^':'p', 'x':'b'}
         $ bishop = Robot_Piece('b', color=0)
-        $ f_prep_drop_piece(bishop, chess.TO_POS('c1'))
-        $ f_prep_drop_piece(gp, chess.TO_POS('e2'))
+        $ f_deploy_drop_piece(bishop, chess.TO_POS('c1'))
+        $ f_deploy_drop_piece(gp, chess.TO_POS('e2'))
         $ f_dismiss()
         $ renpy.restart_interaction()
         assert eval (bishop.pilot is None and pawn_1.pilot is gp and len(story_pawns()) == 1) timeout 1.0
@@ -164,8 +164,8 @@ testsuite story_preparation:
 
         $ gp.can_drive = {'^':'p', 'x':'b'}
         $ bishop = Robot_Piece('b', color=0)
-        $ f_prep_drop_piece(bishop, chess.TO_POS('c1'))
-        $ f_prep_drop_piece(gp, chess.TO_POS('e2'))
+        $ f_deploy_drop_piece(bishop, chess.TO_POS('c1'))
+        $ f_deploy_drop_piece(gp, chess.TO_POS('e2'))
         $ f_dismiss()
         $ renpy.restart_interaction()
         pause 0.3
@@ -225,7 +225,7 @@ testsuite story_preparation:
 
         $ queen = Robot_Piece('q', color=0)
         $ chess.drop(queen, chess.TO_POS('a1'))
-        $ f_prep_drop_piece(gp, chess.TO_POS('e2'))
+        $ f_deploy_drop_piece(gp, chess.TO_POS('e2'))
         $ f_dismiss()
         $ renpy.restart_interaction()
         pause 0.3
@@ -255,8 +255,8 @@ testsuite story_preparation:
 
         $ knight = Robot_Piece('n', color=0)
         $ queen = Robot_Piece('q', color=0)
-        $ f_prep_drop_piece(knight, chess.TO_POS('b1'))
-        $ f_prep_drop_piece(queen, chess.TO_POS('a1'))
+        $ f_deploy_drop_piece(knight, chess.TO_POS('b1'))
+        $ f_deploy_drop_piece(queen, chess.TO_POS('a1'))
         $ f_dismiss()
         $ renpy.restart_interaction()
         pause 0.3

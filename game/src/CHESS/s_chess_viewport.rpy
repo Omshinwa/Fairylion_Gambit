@@ -186,7 +186,7 @@ screen s_chess_main(chess, demo=False, *args, **kwargs):
 
             # index piece: each drag keeps its own piece's state (its dragged position) when the screen updates.
             # By loop position, after a swap the piece now on the dragged one's square inherited the drop position
-            # and was drawn on top of the other piece (src/CHESS/s_chess_utils.rpy, f_prep_click_sq_swap)
+            # and was drawn on top of the other piece (src/CHESS/s_chess_utils.rpy, f_deploy_click_sq_swap)
             for piece index piece in chess.get_drag_list():
                 if chess.ui['animation_move'] and piece == chess.ui['animation_move'].piece:
                     continue
@@ -228,19 +228,19 @@ screen s_chess_main(chess, demo=False, *args, **kwargs):
                             
                             # if chess.bg_board is None:
                             # is it also in danger of dying?
-                            if piece.pilots and any(pilot.health == 1 for pilot in piece.pilots) and 'battle' in g.state:
+                            if piece.pilots and any(pilot.health == 1 for pilot in piece.pilots) and g.state & {'battle', 'deployment'}:
                                 at t_low_health
                             if len(chess.history) == 0 and chess.move_first and any('initiative' in pilot.skills['setup'] for pilot in piece.drivers):
                                 at t_highlight
 
-                        # display the pilot in prep
-                        if 'preparation' in g.state and len(piece.pilots) >= 2:
+                        # display the pilot in the deployment
+                        if 'deployment' in g.state and len(piece.pilots) >= 2:
                             # two pilots (queen co-drive): the triangle is cut in two halves, the first pilot on the right half,
                             # the second on the bottom half (same order as the PILOT INSPECT in s_battle_.rpy).
                             # Each face is moved by the offset between the centroid of the half and the one of the whole triangle.
                             add AlphaMask(Transform(piece.pilots[0].img_side(), xysize=(360,360), crop=(-243, -116,1.0,1.0)), "triangle_mask_right") xysize (1.0,1.0) align (1.0,1.0)
                             add AlphaMask(Transform(piece.pilots[1].img_side(), xysize=(360,360), crop=(-157, -184,1.0,1.0)), "triangle_mask_bottom") xysize (1.0,1.0) align (1.0,1.0)
-                        elif 'preparation' in g.state and piece.pilots:
+                        elif 'deployment' in g.state and piece.pilots:
                             $ pilot = piece.pilots[0]
                             add AlphaMask(Transform(pilot.img_side(), xysize=(360,360), crop=(-200, -150,1.0,1.0)), "triangle_mask") xysize (1.0,1.0) align (1.0,1.0)
 
@@ -257,7 +257,7 @@ screen s_chess_main(chess, demo=False, *args, **kwargs):
                                 else:
                                     text str(piece.pid) pos(SQUARESIZE-50,SQUARESIZE-50) color "#f0f"
 
-            #           MOVING BUTTONS, hide it during prep sometimes
+            #           MOVING BUTTONS, hide it during the deployment sometimes
             #
             #       ::: ::::::::   ::::::::  :::    :::     :::     :::::::::  :::::::::: 
             #      :+: :+:    :+: :+:    :+: :+:    :+:   :+: :+:   :+:    :+: :+:        
@@ -267,13 +267,13 @@ screen s_chess_main(chess, demo=False, *args, **kwargs):
             #  #+#     #+#    #+# #+#   +#+  #+#    #+# #+#     #+# #+#    #+# #+#        
             # ###       ########   ###### ### ########  ###     ### ###    ### ########## 
 
-            if demo or not 'preparation' in g.state or (chess.ui['selected'] and chess.ui['selected'].deployed) or chess.state == 'idle':
+            if demo or not 'deployment' in g.state or (chess.ui['selected'] and chess.ui['selected'].deployed) or chess.state == 'idle':
                 for pos, move in chess.ui['moves'].items():
                     $ x = chess.POS_TO_SXY(pos)[0]
                     $ y = chess.POS_TO_SXY(pos)[1]
-                    # preparation, drawn over a piece: a drag from this square drags that piece and selects it,
-                    # a click stays the square's (f_prep_square_joined in src/CHESS/s_chess_utils.rpy)
-                    $ drags_piece = 'preparation' in g.state and chess.state == 'selecting' and isinstance(chess.board[pos], Robot_Piece) and chess.board[pos].fen != c.RUBBLE
+                    # deployment, drawn over a piece: a drag from this square drags that piece and selects it,
+                    # a click stays the square's (f_deploy_square_joined in src/CHESS/s_chess_utils.rpy)
+                    $ drags_piece = 'deployment' in g.state and chess.state == 'selecting' and isinstance(chess.board[pos], Robot_Piece) and chess.board[pos].fen != c.RUBBLE
                     drag:
                         tooltip pos # this bugs, when you hover it does infinite loop
                         id ("move_%s" % chess.POS_TO_A8(pos))
@@ -281,7 +281,7 @@ screen s_chess_main(chess, demo=False, *args, **kwargs):
                         xysize(SQUARESIZE, SQUARESIZE)
                         pos (x, y)
                         draggable drags_piece
-                        drag_joined f_prep_square_joined # these 3: only when it's dragged, so only if drags_piece
+                        drag_joined f_deploy_square_joined # these 3: only when it's dragged, so only if drags_piece
                         mouse_drop True
                         drag_offscreen True
                         droppable True

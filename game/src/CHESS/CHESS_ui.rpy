@@ -41,7 +41,7 @@ init -1 python:
             self.xadj = NoInertiaAdjustment(range=1920, value=1920/2)
             self.yadj = NoInertiaAdjustment(range=1080, value=1080/2)
             self._zoom = 18 - max(chess.size[1], chess.size[0]) # max size
-            if 'preparation' in g.state:
+            if 'deployment' in g.state:
                 self._zoom -= 2
             if prefs.layout == 'portrait':
                 self._zoom += 2
@@ -261,7 +261,7 @@ init -1 python:
         def real_dist_between_two_pos(self, pos1, pos2):
             return math.sqrt((self.POS_TO_XY[pos1][0]-self.POS_TO_XY[pos2][0])**2 + (self.POS_TO_XY[pos1][1]-self.POS_TO_XY[pos2][1])**2)
 
-        def prep_can_drop_here(self, element, pos, req_true = False):
+        def deploy_can_drop_here(self, element, pos, req_true = False):
             target = self.board[pos]
 
             if element == target:
@@ -283,7 +283,7 @@ init -1 python:
                 return type(target) is Robot_Piece and pilot_fits_robot(element, target.type)
 
             # a piloted PAWN on an empty robot: only its pilot gets in, so the robot can be unmovable
-            if self.prep_pawn_pilot_out(element, pos):
+            if self.deploy_pawn_pilot_out(element, pos):
                 return True
 
             # select unmovable piece, only possible if Pilot can drive it
@@ -297,18 +297,18 @@ init -1 python:
                         return True
                     if self.POS_TO_XY_POV(pos)[1] != 1:
                         return False
-                    return self.prep_can_drop_here(target, element.pos, True)
+                    return self.deploy_can_drop_here(target, element.pos, True)
                 # if its a normal robot, cant be above the bottom row
                 return self.POS_TO_XY_POV(pos)[1] != 1
 
-        def prep_pawn_pilot_out(self, element, pos):
-            """Preparation: a deployed PAWN with a pilot, dropped on an empty robot of the back row that the pilot can drive.
-            The pilot gets in and the PAWN goes back to the reserve (f_prep_pawn_pilot_out in src/CHESS/s_preparation.rpy)."""
+        def deploy_pawn_pilot_out(self, element, pos):
+            """Deployment: a deployed PAWN with a pilot, dropped on an empty robot of the back row that the pilot can drive.
+            The pilot gets in and the PAWN goes back to the reserve (f_deploy_pawn_pilot_out in src/CHESS/s_deployment.rpy)."""
             target = self.board[pos]
             return (type(element) is Robot_Piece and element.type == '^' and element.deployed and not element.unmovable
                     and element.pilot is not None and self.POS_TO_XY_POV(pos)[1] == 0
                     and type(target) is Robot_Piece and not target.pilots
-                    and self.prep_can_drop_here(element.pilot, pos))
+                    and self.deploy_can_drop_here(element.pilot, pos))
 
         def get_drag_list(self):
             # return get_pieces() sorted by IDs
