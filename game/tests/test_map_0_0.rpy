@@ -29,6 +29,7 @@ testsuite battle_conditions:
     testcase win_capture_last_pawn:
         description "Capturing the only white pawn triggers the win screen (no stalemate msg)"
 
+        $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_map_0_0")
         skip until screen "s_start_battle"
         click until eval ('battle' in g.state)
@@ -55,6 +56,7 @@ testsuite battle_conditions:
     testcase stalemate_white_skips_turn:
         description "White pawn blocked by a rook: skip message shown, battle continues"
 
+        $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_map_0_0")
         skip until screen "s_start_battle"
         click until eval ('battle' in g.state)
@@ -92,6 +94,7 @@ testsuite battle_conditions:
     testcase lose_pawn_reaches_back_rank:
         description "White pawn one step from y=7: AI advances it, lose screen appears"
 
+        $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_map_0_0")
         skip until screen "s_start_battle"
         click until eval ('battle' in g.state)

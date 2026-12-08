@@ -149,23 +149,23 @@ screen s_shop_coin():
     button at t_interactive:
         action Call('l_shop_rogue')
         style_prefix 'sty_btn'
-        xysize(INFOBOX_WIDTH-50,110)
+        xysize(DEPLOY_PER_ROW*100-10,90)
 
         if 'deployment' in g.state:
-            anchor(0, 0)
-            pos (190, 960)
+            anchor(0, 1.0)
+            pos (190, 1070)
         else: # The shop button can move depending on the state
             align(1.0, 1.0)
 
         hbox:
             xpos 20
-            ypos -30
-            text _("> SHOP") size 50
+            ypos -40
+            text _("> SHOP") size 40
 
             fixed:
                 # add "#0f0"
                 xysize (100,100)
-                add Transform("coin", xysize=(100,100), pos=(50,50)) at trs_coin
+                add Transform("coin", xysize=(80,80), pos=(50,50)) at trs_coin
                 text str(g.money):
                     font "fonts/Venus+Cormier.otf" color "#ffffa0" outlines [ (5, "#a98a46", 0, 2) ] size 50 align 0.5,0.5
     

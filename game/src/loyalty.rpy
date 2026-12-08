@@ -9,7 +9,8 @@
 #   10 to 19     B     Normal.
 #   0 to 9       C     Default. Won't fight if they could die: 1 small heart.
 #   -1 to -10    D     Only fights with full HEALTH.
-#   below -10    E     Same as D. 50% chance to leave the group each new day (l_new_day in src/day.rpy).
+#   below -10    E     Same as D. May leave the group each new day (l_new_day in src/day.rpy):
+#                       9% per point of Trust below -10 (-11: 9%, -15: 45%, -21: 99%, -22 or less: 100%).
 #
 # Small hearts are HP the pilot won't risk: they can only be deployed with more HP than that.
 # A 1-HP pilot at C has no big heart, so they can't be deployed.
@@ -29,20 +30,12 @@ define LOYALTY_COLORS = [("#374233", "#838e82"), ("#a2c5c6","#637b86"), ("#95b94
 define LOYALTY_TO_NAME = [_('Worst'),_('Bad'),_('Average'),_('Good'),_('Best')]
 define LOYALTY_LETTERS = ['E', 'D', 'C', 'B', 'A'] # the Relationships table's grades (s_affinity_value in src/affinity.rpy)
 define LOYALTY_EMOJI = ["💀", "🤢", "😐", "🙂", "😄"] # skull, sick, neutral, smile, big smile
-define LOYALTY_E_LEAVE_CHANCE = 0.5 # each new day
+define LOYALTY_THRESHOLD = [float('-inf'), -10, 0, 10, 20] # lowest Trust of each level, E D C B A
 
 init python:
     def TRUST_TO_LOYALTY(trust):
-        if trust < -10:
-            return LOYALTY_E
-        elif trust < 0:
-            return LOYALTY_D
-        elif trust < 10:
-            return LOYALTY_C
-        elif trust < 20:
-            return LOYALTY_B
-        else:
-            return LOYALTY_A
+        """The highest level whose LOYALTY_THRESHOLD the trust reaches."""
+        return max(level for level, lowest in enumerate(LOYALTY_THRESHOLD) if trust >= lowest)
 
     def loyalty_of(pilot):
         """A pilot's loyalty level. Use this rather than TRUST_TO_LOYALTY(pilot.trust)."""
@@ -103,12 +96,18 @@ init python:
         renpy.show_screen('s_loyalty_refuse', message=message, color=loyalty_color(pilot))
         renpy.restart_interaction() # called from click callbacks: make sure it gets drawn
 
+    def loyalty_leave_chance(pilot):
+        """Chance that a pilot leaves the group on a new day. 0 above E rank."""
+        if loyalty_of(pilot) != LOYALTY_E:
+            return 0.0
+        return min(1.0, (LOYALTY_THRESHOLD[LOYALTY_D] - pilot.trust) * 0.09)
+
     def loyalty_deserters():
         """E pilots who leave the group today (l_new_day). Never generic pilots.
         lelouch comes first: his leaving is a game over (l_lelouch_desert), so the others don't get their talk."""
         deserters = [pilot for pilot in TEAM
             if affinity_counts(pilot)
-            and loyalty_of(pilot) == LOYALTY_E and renpy.random.random() < LOYALTY_E_LEAVE_CHANCE]
+            and renpy.random.random() < loyalty_leave_chance(pilot)]
         deserters.sort(key=lambda pilot: pilot is not lelouch) # stable: lelouch first, then TEAM order
         return deserters
 

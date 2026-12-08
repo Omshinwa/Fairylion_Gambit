@@ -2,53 +2,45 @@
 
 What's left to do. `SPECS.md` (in this folder) has the full design of the game: read it first.
 
-## Story
+## WHO START?
 
-- Write all the scenes for maps 1-1 to 1-4. Design the maps and win conditions, and tweak or change the AI if needed.
-- After map 1-4, the ship becomes available and the random battles start: `STORY_RANDOM_FROM` (`src/story_battles.rpy`) is 105 (right after map 1-4). Move it when the next maps are written.
+By default, white always start, but during deployment they cannot see the black army (there's some fog hiding the opposing army).
+There's a second mode (triggered by the RADAR room, or some TACTIC cards), where the black army composition is revealed, in this case, black starts.
+There's a skill 'initiative'. if black is supposed to start first, then if white has a piece with 'initiative'
 
-## Characters
 
-- Decide kaworu's personality and gender.
-- Write a dummy social dialogue for every pair of characters the player has after map 1-4 (lelouch, kallen, kaworu, nunnally, the scientist and the mercenary). Labels: `l_talk_<id>_<id>_<number>`, ids in alphabetical order. Until one is written, a placeholder plays.
+## MOOD DIALOGs
 - Write the coffee scenes of the rest room: `l_coffee_<id>_<id>`, ids in alphabetical order. None is written yet.
+- Give each character their own lines when they leave the group (`l_pilot_desert` in `src/MSG/SCRIPT/pilot_lines.rpy`). For now everyone uses the same placeholder lines.
+
+## STORY
 - suzaku's talk with lelouch. It must set the flag: `$ done_flag['oncePerRun'].add('suzaku_trusts_lelouch')`.
 - nunnally's scripted mission, to learn to drive a Ghost with cc, or a Cannon with china:
   1. A conversation where she convinces lelouch.
   2. Put nunnally in the classroom with cc or china. This works even if the teacher hasn't learned all their skills.
   3. Put nunnally in a robot with an extra seat, with the same teacher, to finalize it. She learns the skill, and a scripted dialogue plays.
-- Give each character their own lines when they leave the group (`l_pilot_desert` in `src/MSG/SCRIPT/pilot_lines.rpy`). For now everyone uses the same placeholder lines.
-
-## World map and deployment
-
-- The PREPARATION menu on the world map: the player builds their tactic card deck (see Tactic cards). Its formations are done (`src/formations.rpy`).
 
 ## The ship
 
 - Some rare days have no battle, so everyone gets a chance to rest and use the ship's facilities.
 - The ship's UI: a big hollow ship with empty spaces where the player builds and extends rooms. For now it's a placeholder grid (`SHIP_HULL_SPACES` in `src/ship.rpy`).
 - The hangar: it stores the robots, and it must be upgraded to hold more robots.
-- The radar room: the player can preview the enemy composition of the next fight from the world map. It works by itself once built, with no pilot needed. It needs the next battle to be made in advance.
+- The radar room: the player can use it to see the enemy composition of the next fight.
 
 ## Tactic cards
 
-- In game, call them TACTIC CARDS so it's explicit that they change the battle.
+- In game, call them TACTIC CARDS .
 - For now, a pilot unlocks their tarot skill when they have learned all their skills (in the final game it should be tied to the story).
-- The limited deck: in the PREPARATION menu, the player chooses which tactic cards they can use in a battle (for example, only 3 different cards).
 - More cards: only the Fool, the Magician and the Empress exist (`src/TAROT.rpy`).
 
 ## Robots
 
 - The Millenium Dynasty's shop (Cannons).
-- A robot destroyed in battle must be repaired with money before it can fight again.
 - New upgrades:
-  - Auto repair: doesn't need to be repaired after being destroyed in battle.
+ - Allow repainting the robot.
   - Bitcoin miner: when this robot doesn't fight, +2 money.
-  - Extra seat: the robot holds 2 pilots. Every robot can get it (see Seats).
+  - Extra seat: the robot holds 2 pilots. Every robot can get it (see Seats in SPECS).
 - Show the upgrades in the robot's info panel during battles. For now they only show in the CHESSMEN tab of the RESERVE.
-- Allow repainting the robot.
-- Maybe remove `drive_q` (driving a Queen alone) from story mode only. Roguelike mode uses it.
-- Seats: only the first seat drives, except in a Queen, where both pilots are drivers. A passenger's skills don't affect the robot, and a passenger alone can't move it (already in the code). There's no way to seat a passenger yet, and the number of seats isn't displayed: each robot needs to show its seats in the UI (how many, who sits where, driver or passenger), and the deployment needs a way to put a second pilot in a robot that has a free seat.
 
 ### Difficulty
 

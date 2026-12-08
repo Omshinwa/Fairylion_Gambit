@@ -20,6 +20,7 @@ testsuite tutorial_checkmate_2Q:
     testcase stalemate_triggers_undo_not_game_over:
         description "Stalemate: undo item fires and battle continues, no game-over"
 
+        $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_tutorial_checkmate_2Q")
         skip until screen "s_start_battle"
         click until eval ('battle' in g.state)
@@ -57,6 +58,7 @@ testsuite tutorial_checkmate_2Q:
         description "After stalemate undo, player can make a different (non-stalemate) move"
 
         $ persistent.tutorial_2Q = False
+        $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_tutorial_checkmate_2Q")
         skip until screen "s_start_battle"
         click until eval ('battle' in g.state)
