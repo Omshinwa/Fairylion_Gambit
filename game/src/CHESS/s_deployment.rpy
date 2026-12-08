@@ -132,19 +132,19 @@ screen s_deployment_overlay():
             action Return()
 
 screen s_inventories():
-    use s_inventory('pilot', (400 + DEPLOY_MARGIN*2, 600), (190-DEPLOY_MARGIN, -5))
-    use s_inventory('robot', (400 + DEPLOY_MARGIN*2, 500), (190-DEPLOY_MARGIN, 570))
+    $ PILOT_PANEL_YSIZE = 625
+    use s_inventory('pilot', (DEPLOY_PER_ROW * 100 + DEPLOY_MARGIN*2, PILOT_PANEL_YSIZE), (180-DEPLOY_MARGIN, -5))
+    use s_inventory('robot', (DEPLOY_PER_ROW * 100 + DEPLOY_MARGIN*2, 1110-PILOT_PANEL_YSIZE), (180-DEPLOY_MARGIN, PILOT_PANEL_YSIZE-25))
 
 define DEPLOY_MARGIN = 15
-define DEPLOY_PER_ROW = 4
+define DEPLOY_PER_ROW = 3
 
 screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
 
-    $ v_inspect = chess.ui['inspected']
     $ v_select = chess.ui['selected'] or chess.ui['inspected']
 
     if pilot_or_robot == 'pilot':
-        $ inventory = ship_deployment_reserve() # pilots in a ship room: SHIP on 
+        $ inventory = ship_deployment_reserve()
     else:
         $ inventory = ROBOTS if rogue else [robot for robot in ROBOTS if robot.type != '^']
 
@@ -161,23 +161,25 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
             button at t_interactive:
                 action Function(Pilot.sort, TEAM)
                 style_prefix 'sty_btn'
-                xysize(80,150)
-                pos (410, 0)
+                xysize(90,150)
+                pos (DEPLOY_PER_ROW * 100 + 10, 0)
+                padding (0, 0) # sty_btn's 30 would leave the icon 10 px
 
-                $ sort_label = '-' if Pilot.sort_method == 'default' else Pilot.sort_method # the default sort shows as '-'
-                text _("SORT:\n[sort_label]") text_align 0 size 20
+                $ sort_label = '' if Pilot.sort_method == 'default' else Pilot.sort_method # the default sort shows as '-'
+                add "images/misc/sort.svg" align (0.5, 0.5)
+                text sort_label style 'style_3d_big_txt_vertical' size 32 align (0.5, 0.5) at t_ship_vertical_text # top to bottom, as the ship's RETURN (src/ship.rpy)
         else:
             fixed: # PAWN counter
                 xysize size
-                pos (0, 410)
                 hbox:
-                    xalign 0.5
+                    align (0.5,1.0)
+                    yoffset (-60 if rogue else -5)
                     add "white pawn merida" xysize(80,80) yalign 0.0
-                    text "=" size 60 style "style_3d_big_txt" yalign 0.5
+                    text "=" size 60 style "style_3d_big_txt" ypos 15 xpos -5
                     if rogue: # unlimited pawns
-                        text "∞" size 100 style "style_3d_big_txt" yalign 0.5
+                        text "∞" size 100 style "style_3d_big_txt"
                     else:
-                        text str(len(story_pawns())) size 70 style "style_3d_big_txt" yalign 0.5
+                        text str(len(story_pawns())) size 70 style "style_3d_big_txt" ypos 15
 
     draggroup:
         if pilot_or_robot == 'pilot':
@@ -192,7 +194,6 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
         for element in inventory:
             if not element.deployed:
                 $ i += 1
-            $ selected = chess.ui['selected']
             drag:
                 drag_name element
                 xysize (100, 100)
@@ -203,7 +204,7 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
 
                 if pilot_or_robot == 'pilot':
                     id getattr(element, 'id', element)
-                    ypos 20+offset[1] + 100*int(i/DEPLOY_PER_ROW) + DEPLOY_MARGIN
+                    ypos offset[1] + 100*int(i/DEPLOY_PER_ROW) + DEPLOY_MARGIN
                     if type(v_select) == Robot_Piece:
                         if v_select.fen != 'p':
                             if not pilot_fits_robot(element, v_select.type):

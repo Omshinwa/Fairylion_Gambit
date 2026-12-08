@@ -146,26 +146,25 @@ screen s_pilot_icon(pilot, picked=False, greyed=False, ship=False):
 transform t_greyed:
     matrixcolor SaturationMatrix(0.6) * ColorizeMatrix("#333","#aaa")
 
-# skills already shown as an icon in the robot row of the STATS tab
-define PILOT_SCREEN_ROW_SKILLS = {'stamina','rest','promote_q','drive_p', 'drive_k', 'drive_r', 'drive_n', 'drive_b', 'drive_q'}
+# skills already shown as an icon in the robot row of the STATS tab (plus every drive_ skill, drive_g and drive_c included)
+define PILOT_SCREEN_ROW_SKILLS = {'stamina','rest','promote_q'}
 
 init python:
     def pilot_screen_learned_skills(pilot):
         """Learned skills that aren't already in the robot row: icons in STATS, descriptions in SKILLS."""
-        return [skill for category in ('once', 'setup') for skill in pilot.skills[category] if skill not in PILOT_SCREEN_ROW_SKILLS]
+        return [skill for category in ('once', 'setup') for skill in pilot.skills[category]
+                if skill not in PILOT_SCREEN_ROW_SKILLS and not skill.startswith('drive_')]
 
 screen s_pilot_tab_stats(pilot):
     $ loyalty_level = loyalty_of(pilot)
     $ loyalty_color = LOYALTY_COLORS[loyalty_level]
-    if rogue: # loyalty is locked in roguelite, the Trust number means nothing there
-        $ loyalty_text = __(LOYALTY_TO_NAME[loyalty_level])
-    else:
-        $ loyalty_text = "{} ({})".format(pilot.trust, __(LOYALTY_TO_NAME[loyalty_level]))
+    $ loyalty_text = "{} ({})".format(pilot.trust, __(LOYALTY_TO_NAME[loyalty_level]))
     # drawn with Ren'Py's emoji font, without the outline (it draws a stroke across emoji)
     $ loyalty_text += " {outlinecolor=#0000}" + LOYALTY_EMOJI[loyalty_level] + "{/outlinecolor}"
+    $ stats_rows = 3 if rogue else 4 # no LOYALTY row in roguelite: it's locked there (src/loyalty.rpy)
     vbox:
         spacing 10
-        grid 2 4:
+        grid 2 stats_rows:
             yspacing -20
             xspacing 80
             text _("HEALTH:") style 'style_3d_big_txt' align 1.0,0.5
@@ -184,11 +183,12 @@ screen s_pilot_tab_stats(pilot):
             text _("VALUE?") style "style_3d_big_txt" align 1.0,0.5
             text _("[pilot.price_euristic()]") font "fonts/cmu_b.ttf" size 60 color "#ffffff" outlines [ (4, "#000000", 0, 2) ]  yalign 1.0
 
-            text _("LOYALTY:") style "style_3d_big_txt" align 1.0,0.5
-            text loyalty_text font "fonts/cmu_b.ttf" size 60 color loyalty_color[0] outlines [ (4, loyalty_color[1], 0, 2) ] yalign 1.0
+            if not rogue:
+                text _("LOYALTY:") style "style_3d_big_txt" align 1.0,0.5
+                text loyalty_text font "fonts/cmu_b.ttf" size 60 color loyalty_color[0] outlines [ (4, loyalty_color[1], 0, 2) ] yalign 1.0
 
-        # LOYALTY passive (see src/loyalty.rpy)
-        $ loyalty_desc = loyalty_passive_desc(pilot)
+        # LOYALTY passive (see src/loyalty.rpy), not in roguelite
+        $ loyalty_desc = None if rogue else loyalty_passive_desc(pilot)
         if loyalty_desc:
             hbox:
                 xalign 0.5
