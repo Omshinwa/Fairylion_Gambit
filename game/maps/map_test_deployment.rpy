@@ -46,7 +46,7 @@ label l_test_map_1_4:
     jump l_map_1_4
 
 # TEST: the rewards screen of a won day, with pilots in every room of the ship (src/ship.rpy):
-# kaworu in the training room, cc and china in the (extended) rest room (half the time they share a coffee),
+# kaworu in the gym, cc and china in the (extended) lounge (half the time they share a coffee),
 # nunnally in the heavy gravity room, oghi in the healing tank, stanley (who learned every skill) teaches abel
 # in the classroom, suzaku rests normally. lelouch and kallen fought, kallen made the checkmate.
 # Start it from the console with:  jump l_test_ship_rewards
@@ -71,7 +71,6 @@ label l_test_ship_rewards:
             pilot.health = 1
         stanley.xp = 5 # the classroom's teacher gives them to abel
         stanley.skills['can_learn'] = [] # MAX: nothing left to learn (a test shortcut: the skills aren't really learned)
-        SHIP_RESEARCHED = set(SHIP_ROOM_KINDS)
         SHIP_ROOMS = {}
         for kind in SHIP_ROOM_KINDS:
             SHIP_ROOMS[kind] = ShipRoom(kind)
@@ -119,7 +118,6 @@ label l_test_rewards_16_16:
         rewards_pending = True # l_map_select shows the day's rewards
         stanley.xp = 5 # the classroom's teacher gives them to abel
         stanley.skills['can_learn'] = [] # MAX (a test shortcut, see l_test_ship_rewards)
-        SHIP_RESEARCHED = set(SHIP_ROOM_KINDS)
         SHIP_ROOMS = {}
         for kind in SHIP_ROOM_KINDS:
             SHIP_ROOMS[kind] = ShipRoom(kind)

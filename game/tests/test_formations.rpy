@@ -1,7 +1,7 @@
 # Tests for the formations (src/formations.rpy): the FORMATION screen (LOAD, SAVE, RENAME) of the deployment
 # and of the PREPARATION menu of the world map.
 #
-#   TEAM = [lelouch, kallen, kaworu, nunnally], loyalty B, kallen in the TRAINING ROOM.
+#   TEAM = [lelouch, kallen, kaworu, nunnally], loyalty B, kallen in the GYM (training).
 #   ROBOTS = a KING, a ROOK, a KNIGHT and 2 PAWNs (story robots, like map 1-2's).
 #   The formation of most tests, 8 wide:  b1 ROOK (kallen), e1 KING (lelouch), g1 KNIGHT (kaworu), c2 PAWN (nunnally).
 
@@ -193,7 +193,7 @@ testsuite formations:
         assert eval (chess.board[chess.TO_POS('g1')].type == 'L' and chess.board[chess.TO_POS('g1')].pilot is kaworu)
         assert eval (chess.board[chess.TO_POS('c2')].type == '^' and chess.board[chess.TO_POS('c2')].pilot is nunnally)
         assert eval (len(story_pawns()) == 1)
-        assert eval (ship_room_of(kallen) is None) # pulled out of the TRAINING ROOM to fight
+        assert eval (ship_room_of(kallen) is None) # pulled out of the GYM to fight
 
         # loading it again changes nothing
         $ formation_load(2)
@@ -235,7 +235,7 @@ testsuite formations:
         $ f_deploy_drop_piece(kallen, chess.TO_POS('b1'))
         $ f_deploy_drop_piece(lelouch, chess.TO_POS('e1'))
         $ f_dismiss()
-        assert eval (ship_room_of(kallen) is None) # she left the TRAINING ROOM to fight
+        assert eval (ship_room_of(kallen) is None) # she left the GYM to fight
         $ formation_save(0)
         $ formation_test_undo = g.items['undo']
         $ formation_test_board = chess

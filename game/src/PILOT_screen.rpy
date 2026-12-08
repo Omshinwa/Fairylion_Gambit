@@ -115,23 +115,33 @@ screen s_pilot_icon(pilot, picked=False, greyed=False, ship=False):
             at t_greyed
 
         if pilot.id in {'kallen', 'lelouch'}:
-            add f"head {pilot.id}" xysize (1.0,1.0) offset(-7,-7):
+            add f"head {pilot.id}" xysize (1.0,1.0):
                 if pilot.health == 1:
                     at t_low_health
         else:
             add pilot.img_side() xysize (1.0,1.0):
                 if pilot.health == 1:
                     at t_low_health
-        if Pilot.sort_method == 'default' or Pilot.sort_method == 'HP' or Pilot.sort_method == 'value':
-            if pilot.health == 1:
-                text "{b}[pilot.health]{size=-10}/[pilot.max_health]" style "big_numbers" color '#d30000' outlines [ (4, "#f00", 0, 0) ]
-            elif pilot.health == pilot.max_health:
-                text "{b}[pilot.health]{size=-10}/[pilot.max_health]" style "big_numbers" color '#87fffd' outlines [ (4, "#1d499a", 0, 0) ]
-            else:
-                text "{b}[pilot.health]{size=-10}/[pilot.max_health]" style "big_numbers"
+        if Pilot.sort_method == 'default' or Pilot.sort_method == 'HP':
+            text "/[pilot.max_health]" style "style_3d_big_txt" size 25 align (1.0,1.0):
+                if pilot.health == 1:
+                    color '#d30000' outlines [ (4, "#f00", 0, 0) ]
+                elif pilot.health != pilot.max_health:
+                    color '#eeddb0' outlines [ (4, "#d69200", 2, 0) ]
+            text "{b}[pilot.health]" style "style_3d_big_txt" size 38 align (0.6,1.0) yoffset 12:
+                if pilot.health == 1:
+                    color '#d30000' outlines [ (4, "#f00", 0, 0) ]
+                elif pilot.health != pilot.max_health:
+                    color '#eeddb0' outlines [ (4, "#d69200", 2, 0) ]
+                at transform:
+                    rotate 8
+        elif Pilot.sort_method == 'value':
+            text "{b}[pilot.price_euristic()]" style "style_3d_big_txt" size 38 align (1.0,1.0) yoffset 12:
+                at transform:
+                    rotate 8
         elif Pilot.sort_method == 'EXP':
             if len(pilot.skills['can_learn']) == 0:
-                text _("{b}{size=-15}MAX") style "big_numbers"
+                text _("{b}{size=-15}MAX") style "style_3d_big_txt"
             elif pilot.xp:
                 grid 3 3:
                     yspacing -30
@@ -139,7 +149,7 @@ screen s_pilot_icon(pilot, picked=False, greyed=False, ship=False):
                         if (pilot.xp > ___):
                             text '*' style 'style_3d_big_txt'
         if ship: # on top, in the colors of full HP
-            text _("{b}SHIP") style "big_numbers" size 26 color '#87fffd' outlines [ (4, "#1d499a", 0, 0) ] align (0.5, 0.0) yoffset -4
+            text _("(ship)") size 26 color '#87fffd' outlines [ (4, "#1d499a", 0, 0) ] align (0.5, 0.5) yoffset -4
 
 # the grey of what can't be picked in the deployment: a pilot who can't drive the selected robot, and the other way around.
 # ColorizeMatrix works channel by channel: alone, it only darkened the colors
