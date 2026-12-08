@@ -8,6 +8,7 @@ testsuite battle_maps:
     testcase map_1_0:
         description "Move g3 to f3 and wait for enemy reply"
 
+        $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_map_1_0")
         skip until screen "s_start_battle"
         click until eval ('battle' in g.state)
@@ -22,6 +23,7 @@ testsuite battle_maps:
     testcase map_1_0_bis:
         description "Move d4 infantry: click/unclick, then e4 > e5 > d5 to enter rook (win)"
 
+        $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_map_1_0_bis")
         skip until screen "s_start_battle"
         click until eval ('battle' in g.state)
@@ -47,6 +49,7 @@ testsuite battle_maps:
     testcase map_1_0_drag:
         description "Drag g3 to f4 instead of clicking: same move, and the piece is drawn on f4"
 
+        $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_map_1_0")
         skip until screen "s_start_battle"
         click until eval ('battle' in g.state)

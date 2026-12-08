@@ -54,7 +54,6 @@ They click on the next dot for the next scripted fight.
 ## Deployment
 
 Deployment is the step right before a battle starts, where the player makes their last adjustments. Once the world map is unlocked, the player can arrange their army. They prepare the 16 squares available to them, choosing where the robots are placed and who pilots them. They can quick-load a formation if it has the same width as the board, then adjust it by hand for that board. The king must start in the middle of the back row (e1 for White on an 8x8 board). The Middle Kingdom is always white.
-In story mode, the deployment has the same top buttons as the PREPARATION menu: FORMATIONS in the middle, WORLDMAP in the top right corner. WORLDMAP shows the world map, without a new day; the battle can wait. Its flag then brings back the same deployment (board, robots and pilots as they were), without replaying the map's talk.
 
 From map 1-0 on, every battle board is 6 or 8 wide.
 
@@ -123,21 +122,15 @@ Since Trust is lelouch's affinity, it follows the same rules: it goes up when a 
 
 Trust sets a loyalty level, and each level has its own color and effect.
 
-Small hearts show the HP a pilot won't risk: they can only be deployed with more HP than that. Pilots with 1 max HP can't be deployed if their Trust is too low. Show each level's effect in the pilot stats menu as a passive, so the player remembers it. The STATS tab also shows an emoji after LOYALTY, from Grey to Red: 💀 🤢 😐 🙂 😄 (`LOYALTY_EMOJI` in `src/loyalty.rpy`).
+A rank: +2 HP per rest instead of +1.
+B rank: No effect
+C rank: Default. Won't fight if they could die: needs at least 2 HPs
+D rank: Only fights with full health.
+E rank: Only fights with full health. At the start of each day, might leave.
 
-| Trust | Color | Effect |
-|---|---|---|
-| 20 or more | Red | +2 HP per rest instead of +1. |
-| 10 to 19 | Blue | Normal. |
-| 0 to 9 | Green | Default. Won't fight if they could die: 1 small heart, so they need 2 HP to be deployed. |
-| -10 to -1 | Yellow | Only fights with full health: every heart is small except the last one. |
-| below -10 | Grey | Same as Yellow, and 50% chance to leave the group at the start of each day. |
+In roguelite mode, every pilot is locked at B rank.
 
-In roguelite mode, every pilot is locked at Blue.
-
-Lelouch has his own Trust (`lelouch.trust`), and his loyalty follows the same table as everyone else's: his hearts, STATS tab and RESERVE show it the same way. At Grey he can leave too: he has his own scene (`l_lelouch_desert` in `src/MSG/SCRIPT/pilot_lines.rpy`), then it's a game over (`l_game_over` in `src/game_manager.rpy`: DEFEAT, then back to the start of the last battle, like a lost battle). He goes first, so if he leaves, the other deserters don't get their talk.
-
-A character who leaves goes into `DEAD_OR_DESERT`. Before they leave, a short conversation plays (2 or 3 lines) where the pilot tells lelouch why they're leaving.
+A character who leaves goes into `DEAD_OR_DESERT`.
 
 ## Skills
 
@@ -145,24 +138,19 @@ Each pilot has skills (see `PILOTS.csv` and `src/PILOT_SKILLS.rpy`): driving ski
 
 ### Tactic cards
 
-Tactic cards are themed on tarot cards. In game, call them TACTIC CARDS so it's explicit that they change the battle.
-
-When a character progresses in the story, they gain a tarot skill that unlocks their tarot card. For example, lelouch is the Magician: he makes his plans reality.
+Tactic cards are themed on tarot cards. They are produced from Tarot skills. A Tarot skill is given to a character when they have completed their character arc.
 
 During a battle, the player can play tactic cards. Each card has an effect that totally changes the rules of chess for 1 move. For example, the Fool: skip your turn.
 
-The player has a limited deck: in the PREPARATION menu, they choose which tactic cards they can use in a battle (for example, only 3 different cards).
-
 ## Robots
 
-In story mode, the player gets their first robots in map 1-2: lelouch's convoy (1 KING, 1 ROOK, 1 PAWN) and the hangar's BISHOP and PAWN (`maps/map_1_2.rpy`). From map 1-2 on, the written maps use a deployment too (`story_map_setup`). `ROBOTS` keeps every robot the player owns; robots destroyed in battle stay in it. The KING is the one placed in the middle of the back row; Lelouch usually drives it, but any pilot who can drive a King can take his place. The generator gives no free robots in story mode (only in the roguelite). To get more, the player buys them from the United Nations.
+The KING is the one placed in the middle of the back row; Lelouch usually drives it, but any pilot who can drive a King can take his place. The generator gives no free robots in story mode (only in the roguelite). To get more, the player buys them from the United Nations.
 
-On the world map, the player clicks the UN or the Dynasty country to buy more robots and robot upgrades with money. The upgrades mostly reward keeping robots out of battle when you can. Robots of a class are all the same: an upgrade belongs to the class, so an upgrade bought for the PAWNS upgrades every PAWN, the ones bought later too.
-
+upgrade?:
 - Bitcoin miner: when this robot doesn't fight, +2 money.
 - Research lab: when this robot doesn't fight, +2 TECH at the new day.
 - Allow repainting the robot.
-- Extra seat: the robot holds 2 pilots. Every robot can get this upgrade. Only the first pilot drives it (except for Queens, where both pilots are drivers, see Trust and affinity), so the second pilot's main use is gaining affinity with the first. The second pilot is a passenger: their skills don't affect the robot. A passenger alone stays in the robot, but the robot can't move. A robot with a free seat can also RESCUE a stray pilot by moving onto them.
+- Extra seat: the robot holds 2 pilots. Every robot can get this upgrade. Only the first pilot drives it (except for Queens, where both pilots are drivers). The second pilot is a passenger: their skills don't affect the robot. A passenger alone stays in the robot, but the robot can't move. A robot with a free seat can also RESCUE a stray pilot by moving onto them.
 
 ### Difficulty
 
@@ -180,8 +168,6 @@ Only allow the modifiers if the player has finished the story mode at least once
 
 
 ## ignore
-
-those are notes i scrambled for now, dont take that section into account
 
 ### team preview or fog of war?
 
