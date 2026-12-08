@@ -54,7 +54,7 @@ They click on the next dot for the next scripted fight.
 ## Deployment
 
 Deployment is the step right before a battle starts, where the player makes their last adjustments. Once the world map is unlocked, the player can arrange their army. They prepare the 16 squares available to them, choosing where the robots are placed and who pilots them. They can quick-load a formation if it has the same width as the board, then adjust it by hand for that board. The king must start in the middle of the back row (e1 for White on an 8x8 board). The Middle Kingdom is always white.
-In story mode, the deployment has the same top buttons as the PREPARATION menu: FORMATIONS in the middle, WORLDMAP in the top right corner. WORLDMAP puts the board away (pilots who left a ship room to fight go back in it) and shows the world map, without a new day; the battle can wait.
+In story mode, the deployment has the same top buttons as the PREPARATION menu: FORMATIONS in the middle, WORLDMAP in the top right corner. WORLDMAP shows the world map, without a new day; the battle can wait. Its flag then brings back the same deployment (board, robots and pilots as they were), without replaying the map's talk.
 
 From map 1-0 on, every battle board is 6 or 8 wide.
 
@@ -95,7 +95,7 @@ The pilot screen (`s_character_info` in `src/PILOT_screen.rpy`) has three tabs:
 
 - STATS (`s_pilot_tab_stats`): HP, experience, value, LOYALTY (for example "5 (Average)", only the name in roguelite), the loyalty passive, the robot row, and the icons of the other learned skills.
 - SKILLS (`s_pilot_tab_skills`): the learned skills with what each one does, and the skills to learn.
-- RELATIONSHIPS (`s_pilot_relationships` in `src/affinity.rpy`, story mode only): the pilot's row of the affinity table, their affinity with every other pilot in TEAM, colored like the loyalty levels. With Lelouch it's Trust. The whole table is in the PILOTS list of the world map.
+- RELATIONSHIPS (`s_pilot_relationships` in `src/affinity.rpy`, story mode only): the pilot's row of the affinity table, their affinity with every other pilot in TEAM, colored like the loyalty levels. With Lelouch it's Trust. The whole table is in the RESERVE of the world map.
 
 ## Permadeath
 
@@ -135,7 +135,7 @@ Small hearts show the HP a pilot won't risk: they can only be deployed with more
 
 In roguelite mode, every pilot is locked at Blue.
 
-Lelouch has his own Trust (`lelouch.trust`), and his loyalty follows the same table as everyone else's: his hearts, STATS tab and PILOTS list show it the same way. At Grey he can leave too: he has his own scene (`l_lelouch_desert` in `src/MSG/SCRIPT/pilot_lines.rpy`), then it's a game over (`l_game_over` in `src/game_manager.rpy`: DEFEAT, then back to the start of the last battle, like a lost battle). He goes first, so if he leaves, the other deserters don't get their talk.
+Lelouch has his own Trust (`lelouch.trust`), and his loyalty follows the same table as everyone else's: his hearts, STATS tab and RESERVE show it the same way. At Grey he can leave too: he has his own scene (`l_lelouch_desert` in `src/MSG/SCRIPT/pilot_lines.rpy`), then it's a game over (`l_game_over` in `src/game_manager.rpy`: DEFEAT, then back to the start of the last battle, like a lost battle). He goes first, so if he leaves, the other deserters don't get their talk.
 
 A character who leaves goes into `DEAD_OR_DESERT`. Before they leave, a short conversation plays (2 or 3 lines) where the pilot tells lelouch why they're leaving.
 

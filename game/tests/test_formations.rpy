@@ -33,6 +33,8 @@ testsuite formations:
         $ formation_names = [None] * FORMATION_SLOTS
         $ formation_draft = None
         $ formation_editing = False # a testcase that failed in the PREPARATION menu didn't close it
+        $ renpy.hide_screen('s_map_select')
+        $ renpy.hide_screen('s_map_over_battle')
         $ renpy.hide_screen('s_formations') # SAVE leaves it open: a click on the FORMATION button under it would land on the panel
         $ formation_test_closed = False
 
@@ -222,8 +224,8 @@ testsuite formations:
         assert eval (formations[4]['back'][1] == (robot_uid(rook), '+', [kallen]))
         assert eval (formations[4]['back'][4][1:] == ('#', [lelouch]))
 
-    testcase deployment_worldmap_goes_back:
-        description "The deployment's WORLDMAP: the world map without a new day, nobody deployed, who left a ship room to fight is back in it, the formations are kept"
+    testcase deployment_worldmap_waits:
+        description "The deployment's WORLDMAP: the world map over the battlefield, without a new day; its flag hides it, the same deployment is there"
 
         $ story_map_setup('l_map_1_test', '3k4/8/8/8/8/8/8/8 w - - 0 1')
         run Jump('l_deployment')
@@ -236,14 +238,28 @@ testsuite formations:
         assert eval (ship_room_of(kallen) is None) # she left the TRAINING ROOM to fight
         $ formation_save(0)
         $ formation_test_undo = g.items['undo']
+        $ formation_test_board = chess
+        $ formation_test_game = game
 
-        click "WORLDMAP"
-        pause until screen 's_map_select'
-        assert eval (renpy.get_screen('s_battlefield') is None and tuple(chess.size) == (8, 8)) # reset_board: the world map's empty board
-        assert eval (not [pilot for pilot in TEAM if pilot.deployed] and 'deployment' not in g.state)
-        assert eval (ship_room_of(kallen) is SHIP_ROOMS['training'])
+        click id "worldmap_button"
+        pause until screen 's_map_over_battle'
+        assert eval (renpy.get_screen('s_battlefield') is not None and renpy.get_screen('s_map_select') is None)
+        assert eval (chess is formation_test_board and rook.pilot is kallen and kallen.deployed and lelouch.deployed) # the battle waits
+        assert eval (ship_room_of(kallen) is None) # she's still on the board
+        assert eval (not hasattr(character.kallen, 'char_on_battlefield')) # no cockpit on the world map's say screen
         assert eval (g.items['undo'] == formation_test_undo) # not l_map_select again: no new day
         assert eval (formations[0]['back'][1][2] == [kallen])
+        assert eval (renpy.get_widget('s_map_over_battle', 'world_map_flag') is not None) # the world map's flag...
+        assert eval (renpy.get_widget('s_map_over_battle', 'world_map_preparation') is None) # ...but no PREPARATION: its menu would make its own board
+        $ TALKS_DONE.clear()
+        assert eval (get_affinity(lelouch, kallen) >= TALK_RANKS[0] and not talks_available()) # no TALK either: a talk can change chess (src/talks.rpy)
+
+        # g.progress is STORY_RANDOM_FROM: from the world map itself, the flag would start a new random battle
+        click id "world_map_flag"
+        pause until eval (renpy.get_screen('s_map_over_battle') is None)
+        assert eval ('deployment' in g.state and chess is formation_test_board and game is formation_test_game)
+        assert eval (chess.board[chess.TO_POS('b1')] is rook and rook.pilot is kallen and kallen.deployed)
+        assert eval (character.kallen.char_on_battlefield is rook) # her cockpit is back
 
     testcase six_wide_deployment_leaves_out_edges:
         description "On a 6-wide board, LOAD leaves out the formation's edge columns without calling them missing; SAVE leaves them empty"

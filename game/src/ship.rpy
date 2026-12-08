@@ -7,8 +7,8 @@
 #     or click them, then click the room.
 #   - Pilots put in a room don't fight: the deployment (s_inventory in src/CHESS/s_deployment.rpy) shows them
 #     with SHIP on their icon in its reserve, last in the default sort (ship_deployment_reserve). Deploying one takes them out of
-#     their room (ship_leave_to_fight), and the deployment's WORLDMAP puts them back. Otherwise they stay in their room
-#     from day to day until the player moves them.
+#     their room (ship_leave_to_fight); the deployment's WORLDMAP keeps them on the board, the battle waits.
+#     Otherwise they stay in their room from day to day until the player moves them.
 #   - Starting a battle with an empty room while some pilots neither fight nor sit in a room asks first
 #     (ship_idle_warning, in l_start_battle).
 #   - Each room's effect replaces the pilot's rest on the rewards screen (its RESERVE column, see ship_room_rest).
@@ -22,7 +22,6 @@ default ship_unlocked = False
 default TECH = 0
 default SHIP_RESEARCHED = set()
 default SHIP_ROOMS = {} # kind -> ShipRoom
-default ship_left_to_fight = [] # (pilot, room): who the deployment took out of a room, for its WORLDMAP (ship_back_from_deployment)
 
 define SHIP_ROOM_KINDS = ['training', 'rest', 'gravity', 'healing', 'classroom'] # research order
 define SHIP_ROOM_NAME = {
@@ -121,20 +120,8 @@ init python:
             room.pilots.remove(pilot)
 
     def ship_leave_to_fight(pilot):
-        """The deployment: a pilot in a room leaves it to fight. It's remembered until the next deployment is set up
-        (story_map_setup, story_battle_setup in src/story_battles.rpy), for the deployment's WORLDMAP."""
-        room = ship_room_of(pilot)
-        if room is not None:
-            ship_unassign(pilot)
-            ship_left_to_fight.append((pilot, room))
-
-    def ship_back_from_deployment():
-        """The deployment's WORLDMAP (l_deployment_world_map): who left a room to fight goes back in it,
-        unless they were put in another room since, or someone took their seat."""
-        for pilot, room in ship_left_to_fight:
-            if ship_room_of(pilot) is None:
-                ship_assign(pilot, room)
-        store.ship_left_to_fight = []
+        """The deployment: a pilot in a room leaves it to fight."""
+        ship_unassign(pilot)
 
     ### MOVING PILOTS: drag them, or click them then click the room (like the deployment, src/CHESS/s_deployment.rpy)
     # Targets are drags named ('room', kind) for a room, SHIP_REST_SPACE for the rest space.

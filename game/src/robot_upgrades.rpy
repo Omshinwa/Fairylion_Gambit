@@ -3,7 +3,7 @@
 #     An upgrade bought for the PAWNS upgrades every PAWN, the ones bought later too.
 #   - They're bought from the United Nations (src/un_shop.rpy). The test labels give them too.
 #   - 'tech', the RESEARCH LAB: when a robot of the class doesn't fight, +2 TECH at the new day (ship_new_day in src/ship.rpy).
-#   - robot_classes: the player's robots by class, with how many of each (the CHESSMEN tab of src/pilot_list.rpy, the shop).
+#   - robot_classes: the player's robots by class, with how many of each (the CHESSMEN tab of the RESERVE, src/reserve.rpy, the shop).
 
 define ROBOT_UPGRADES = { # id: (name, what it does)
     'tech': (_("RESEARCH LAB"), _("When this robot doesn't fight: +2 TECH.")),

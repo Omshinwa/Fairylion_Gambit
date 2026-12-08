@@ -1,29 +1,30 @@
-# PILOTS LIST
-# The PILOTS button of the world map (s_map_select in maps/s_map_select.rpy) opens this list:
+# RESERVE
+# The RESERVE button of the world map (s_map_select in maps/s_map_select.rpy) opens it:
 # PILOTS tab: one row per pilot in TEAM with a summary (HP, EXP, loyalty). Click a row to open their
-# profile (s_character_info in src/PILOT_screen.rpy); closing the profile brings the list back.
+# profile (s_character_info in src/PILOT_screen.rpy); closing the profile brings the RESERVE back.
 # RELATIONSHIPS tab: the affinity table of the whole TEAM (s_relationships_table in src/affinity.rpy).
 # The pairs who can talk show TALK in the table: click it to play the talk (src/talks.rpy).
 # CHESSMEN tab (story mode): one row per class of the robots the player owns (ROBOTS, src/story_battles.rpy), with how many
 # (X2 for 2) and the class's upgrades (src/robot_upgrades.rpy). More are bought from the United Nations (src/un_shop.rpy).
 
-label l_pilot_list(start_tab='pilots'):
+label l_reserve(start_tab='pilots'):
     play sound 'sound/misc/plop.wav'
     label .loop:
-        # blur the map behind the list (closing a profile removes it, see l_close_pop_up)
+        # blur the map behind the RESERVE (closing a profile removes it, see l_close_pop_up)
         $ renpy.layer_at_list([t_blur], layer="master")
-        # returns the pilot clicked, ('talk', pilot, pilot) for a talk, or False to close the list
-        call screen s_pilot_list(start_tab) with Dissolve(0.2)
+        # returns the pilot clicked, ('talk', pilot, pilot) for a talk, or False to close the RESERVE
+        call screen s_reserve(start_tab) with Dissolve(0.2)
         if isinstance(_return, Pilot):
-            call l_character_info(_return) # the list is hidden while the profile is open
+            call l_character_info(_return) # the RESERVE is hidden while the profile is open
             $ start_tab = 'pilots'
             jump .loop
         elif isinstance(_return, tuple) and _return[0] == 'talk':
+            $ remove_blur_master() # the talk's characters are on the master layer too: not blurred with the map
             call l_talk(_return[1], _return[2]) # see src/talks.rpy
             $ start_tab = 'relationships'
             jump .loop
     $ remove_blur_master()
-    with Dissolve(0.2)
+    # with Dissolve(0.2)
     return
 
 init python:
@@ -31,12 +32,12 @@ init python:
         """True if the pilot has enough EXP for one of their skills to learn."""
         return any(SKILLLIST[skill].cost <= pilot.xp for skill in pilot.skills['can_learn'])
 
-screen s_pilot_list(start_tab='pilots'):
+screen s_reserve(start_tab='pilots'):
     zorder 1
     modal True
     default tab = start_tab
     add "#0009"
-    button: # click outside the list to close it
+    button: # click outside the RESERVE to close it
         action Return(False) # not None: Return(None) returns True
 
     frame:
@@ -71,7 +72,7 @@ screen s_pilot_list(start_tab='pilots'):
                         spacing 10
                         xalign 0.5
                         for pilot in TEAM:
-                            use s_pilot_list_row(pilot)
+                            use s_reserve_row(pilot)
 
     button at t_interactive:
         align (1.0, 0.0)
@@ -79,14 +80,14 @@ screen s_pilot_list(start_tab='pilots'):
         action Return(False)
         text 'X' style 'style_3d_big_txt' size 60 align 0.5,0.5
 
-screen s_pilot_list_row(pilot):
+screen s_reserve_row(pilot):
     $ show_loyalty = not rogue # loyalty is locked in roguelite (src/loyalty.rpy)
     button at t_interactive:
         xsize 1240
         ysize 120
         background Solid("#fff1")
         hover_background Solid("#fff3")
-        action Return(pilot) # l_pilot_list opens their profile
+        action Return(pilot) # l_reserve opens their profile
         hbox:
             yalign 0.5
             spacing 25

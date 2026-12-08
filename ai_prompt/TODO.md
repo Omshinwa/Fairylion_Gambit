@@ -45,7 +45,7 @@ What's left to do. `SPECS.md` (in this folder) has the full design of the game: 
   - Auto repair: doesn't need to be repaired after being destroyed in battle.
   - Bitcoin miner: when this robot doesn't fight, +2 money.
   - Extra seat: the robot holds 2 pilots. Every robot can get it (see Seats).
-- Show the upgrades in the robot's info panel during battles. For now they only show in the CHESSMEN tab of the PILOTS list.
+- Show the upgrades in the robot's info panel during battles. For now they only show in the CHESSMEN tab of the RESERVE.
 - Allow repainting the robot.
 - Maybe remove `drive_q` (driving a Queen alone) from story mode only. Roguelike mode uses it.
 - Seats: only the first seat drives, except in a Queen, where both pilots are drivers. A passenger's skills don't affect the robot, and a passenger alone can't move it (already in the code). There's no way to seat a passenger yet, and the number of seats isn't displayed: each robot needs to show its seats in the UI (how many, who sits where, driver or passenger), and the deployment needs a way to put a second pilot in a robot that has a free seat.

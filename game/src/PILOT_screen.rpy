@@ -87,7 +87,7 @@ screen s_character_info(pilot):
 
 
 # TABS: same width each and filling the parent, so they don't move when the content below changes.
-# Each tab sets the screen variable 'tab' of the screen using this one (s_character_info, s_pilot_list).
+# Each tab sets the screen variable 'tab' of the screen using this one (s_character_info, s_reserve).
 screen s_tab_bar(tabs): # tabs: [(tab_id, name), ...]
     grid len(tabs) 1:
         xfill True

@@ -52,7 +52,6 @@ init python:
         story_robots_refresh()
         for pilot in TEAM:
             pilot.deployed = False
-        store.ship_left_to_fight = [] # a new deployment: nobody left their ship room yet (src/ship.rpy)
         chess.drop(story_king(), chess.XY_TO_POS[chess.size[0] // 2][0])
         Pilot.sort(TEAM, 'default')
         ROBOTS.sort(key=lambda element: (-element.value, element.fen == 'n'))
@@ -104,7 +103,6 @@ init python:
         story_robots_refresh()
         for pilot in TEAM:
             pilot.deployed = False
-        store.ship_left_to_fight = [] # a new deployment: nobody left their ship room yet (src/ship.rpy)
         story_battles.setup_rogue() # board and enemies; the KING comes from ROBOTS (story_king)
         Pilot.sort(TEAM, 'default')
         ROBOTS.sort(key=lambda element: (-element.value, element.fen == 'n'))

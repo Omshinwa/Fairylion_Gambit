@@ -7,7 +7,8 @@
 #     LOAD puts one on the board, SAVE keeps what's on the board in one, RENAME (or a click on the selected one) names it.
 #     The deployment and the PREPARATION menu share their top buttons (s_formation_menu): WORLDMAP, and FORMATIONS, which opens it
 #     as a panel a third of the screen wide, under that button. Its title or a click beside it closes it.
-#     The deployment's WORLDMAP puts the board away and shows the world map (l_deployment_world_map in src/CHESS/s_deployment.rpy).
+#     The deployment's WORLDMAP shows the world map over the battlefield, which waits under it; the map's flag hides it again
+#     (s_map_over_battle, maps/s_map_select.rpy).
 #   - The PREPARATION menu is a deployment on a board 2 rows high (l_formations), so robots and pilots are placed like before
 #     a battle. Its board is a draft, kept between visits (formation_draft), and SAVE puts it in a formation.
 #     Placing a pilot there doesn't take them out of their ship room, and loyalty doesn't stop anyone (the deployment checks it).
@@ -321,11 +322,12 @@ label l_formations_close:
 # the deployment has START under WORLDMAP, and SHIP (s_deployment_overlay).
 screen s_formation_menu():
     button at t_interactive:
+        id 'worldmap_button'
         align (0.99, 0.02)
         if formation_editing:
             action Jump('l_formations_close')
-        else: # the world map as it was when its flag was clicked (src/CHESS/s_deployment.rpy)
-            action Jump('l_deployment_world_map')
+        else: # the world map over the battlefield, which waits under it: its flag hides the map (maps/s_map_select.rpy)
+            action Function(f_dismiss), Function(board_unlink_pilots), Show('s_map_over_battle', dissolve)
         text _("WORLDMAP") style 'style_3d_big_txt' size 50
     vbox:
         spacing -10

@@ -12,6 +12,7 @@ label l_talk_kallen_stanley_1:
     stanley "What did I do."
 
     "Qualigne - amie d'enfance de Kallen"
+    return
 
 # kallen with suzaku
 label l_talk_kallen_suzaku_1:
@@ -27,9 +28,11 @@ label l_talk_kallen_suzaku_1:
     kallen "no, i like the way i look, get out"
     suzaku "whatever you say lobster head"
     kallen "lobster?!"
+    return
 
 
 # kallen with suzaku
 label l_talk_kallen_suzaku_2:
     suzaku "hey carrot head"
     kallen "??"
+    return

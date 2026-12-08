@@ -30,24 +30,6 @@ label l_deployment():
     jump .loop
     return
 
-# The deployment's WORLDMAP (s_formation_menu in src/formations.rpy): the world map again, like the PREPARATION menu's
-# WORLDMAP, without a new day (l_map_select's loop, not l_map_select). The board is put away: nobody is deployed,
-# and the pilots who left a ship room to fight are back in it. The formations saved or renamed here are kept.
-# Its flag starts the battle again: a story map plays its talk again, a random battle gets a new board.
-label l_deployment_world_map:
-    $ f_dismiss()
-    $ ship_back_from_deployment() # src/ship.rpy
-    python:
-        for pilot in TEAM:
-            pilot.deployed = False
-        reset_board() # maps/s_map_select.rpy
-        g.state = {'cutscene'} # not 'deployment' anymore
-    scene onlayer screens
-    scene # a story map's background
-    show screen s_map_select
-    with dissolve
-    jump l_map_select.loop
-
 label l_start_battle():
     $ autosave('battle')
     $ renpy.stop_skipping()
@@ -60,7 +42,7 @@ label l_start_battle():
         if empty_robots:
             "The [c.FEN_TO_PIECE[empty_robots[0].fen].capitalize()] on [chess.POS_TO_A8(empty_robots[0].pos).upper()] doesn't have any pilot. You won't be able to move it. Double click to store it."
             menu:
-                "Start Deployement anyway?"
+                "Start Deployment anyway?"
                 "Yes":
                     pass
                 "No":
@@ -150,62 +132,54 @@ screen s_deployment_overlay():
             action Return()
 
 screen s_inventories():
-    use s_inventory('pilot', (400 + DEPLOY_X_MARGIN*2, 580), (190-DEPLOY_X_MARGIN, -5))
-    use s_inventory('robot', (400 + DEPLOY_X_MARGIN*2, 530), (190-DEPLOY_X_MARGIN, 515))
+    use s_inventory('pilot', (400 + DEPLOY_MARGIN*2, 600), (190-DEPLOY_MARGIN, -5))
+    use s_inventory('robot', (400 + DEPLOY_MARGIN*2, 500), (190-DEPLOY_MARGIN, 570))
 
-define DEPLOY_X_MARGIN = 15
+define DEPLOY_MARGIN = 15
+define DEPLOY_PER_ROW = 4
 
 screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
 
-    $ v_select = chess.ui['selected']
     $ v_inspect = chess.ui['inspected']
+    $ v_select = chess.ui['selected'] or chess.ui['inspected']
 
-    # if square is None, we're not in the battlefield
-    default SPCE_TWEEN_P_R = 40
-    default PER_ROW = 4
-
-    button:
-        style_prefix 'sty_btn'
-        at t_show_deploy_screen(size)
-        xysize size
-        if pilot_or_robot == 'pilot':
-            pos (offset[0], offset[1])
-        else:
-            pos (offset[0], offset[1] + SPCE_TWEEN_P_R)
-        $ v_select = chess.ui['selected'] or chess.ui['inspected']
-            
     if pilot_or_robot == 'pilot':
-        
-        button at t_interactive:
-            action Function(Pilot.sort, TEAM)
-            style_prefix 'sty_btn'
-            xysize(INFOBOX_WIDTH-50,110)
-            anchor(0, 0)
-            pos (190, 0)
-
-            hbox:
-                ypos DEPLOY_X_MARGIN*2 - 40
-                $ inventory = ship_deployment_reserve() # pilots in a ship room: SHIP on their icon, last in the default sort (src/ship.rpy)
-                text _("Reserve") xalign 0.5 size 50
-                $ sort_label = '-' if Pilot.sort_method == 'default' else Pilot.sort_method # the default sort shows as '-'
-                text _("sort:\n[sort_label]") text_align 0 yoffset -4 size 30
-
+        $ inventory = ship_deployment_reserve() # pilots in a ship room: SHIP on 
     else:
-        # story mode: the PAWN robots are counted below, a pilot dropped on the pawn row takes one (src/story_battles.rpy)
         $ inventory = ROBOTS if rogue else [robot for robot in ROBOTS if robot.type != '^']
-        fixed:
-            xysize size
-            pos (offset[0], offset[1] + SPCE_TWEEN_P_R + 340)
-            hbox:
-                xalign 0.5
-                add "white pawn merida" xysize(80,80) yalign 0.0
-                text "=" size 60 style "style_3d_big_txt" yalign 0.5
-                if rogue: # unlimited pawns
-                    text "∞" size 100 style "style_3d_big_txt" yalign 0.5
-                else:
-                    text str(len(story_pawns())) size 70 style "style_3d_big_txt" yalign 0.5
-    draggroup:
 
+    fixed:
+        pos offset
+
+        button:
+            style_prefix 'sty_btn'
+            at t_show_deploy_screen(size)
+            xysize size
+        
+        if pilot_or_robot == 'pilot':
+            # SORT BUTTON
+            button at t_interactive:
+                action Function(Pilot.sort, TEAM)
+                style_prefix 'sty_btn'
+                xysize(80,150)
+                pos (410, 0)
+
+                $ sort_label = '-' if Pilot.sort_method == 'default' else Pilot.sort_method # the default sort shows as '-'
+                text _("SORT:\n[sort_label]") text_align 0 size 20
+        else:
+            fixed: # PAWN counter
+                xysize size
+                pos (0, 410)
+                hbox:
+                    xalign 0.5
+                    add "white pawn merida" xysize(80,80) yalign 0.0
+                    text "=" size 60 style "style_3d_big_txt" yalign 0.5
+                    if rogue: # unlimited pawns
+                        text "∞" size 100 style "style_3d_big_txt" yalign 0.5
+                    else:
+                        text str(len(story_pawns())) size 70 style "style_3d_big_txt" yalign 0.5
+
+    draggroup:
         if pilot_or_robot == 'pilot':
             id 'deploy_draggroup_pilot'
         else:
@@ -225,18 +199,18 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
                 if element.deployed: # offscreen
                     xpos -250 + offset[0]
                 else:
-                    xpos i%PER_ROW*100 + offset[0] + DEPLOY_X_MARGIN
+                    xpos i%DEPLOY_PER_ROW*100 + offset[0] + DEPLOY_MARGIN
 
                 if pilot_or_robot == 'pilot':
                     id getattr(element, 'id', element)
-                    ypos 75+20+offset[1] + 100*int(i/PER_ROW) +DEPLOY_X_MARGIN
+                    ypos 20+offset[1] + 100*int(i/DEPLOY_PER_ROW) + DEPLOY_MARGIN
                     if type(v_select) == Robot_Piece:
                         if v_select.fen != 'p':
                             if not pilot_fits_robot(element, v_select.type):
                                 draggable False
                                 hovered NullAction()
                 else:
-                    ypos SPCE_TWEEN_P_R+offset[1] + 100*int(i/PER_ROW)+DEPLOY_X_MARGIN
+                    ypos offset[1] + 100*int(i/DEPLOY_PER_ROW) + DEPLOY_MARGIN
                     if isinstance(v_select, Pilot):
                         if element.fen != 'p':
                             if not pilot_fits_robot(v_select, element.type):
@@ -268,7 +242,7 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
                 unhovered SetDict(chess.ui, 'inspected', None)
 
         #
-        #           MOVING BUTTONS, annoying because i gotta reproduce the chess_camera behavior
+        #           MOVING BUTTONS, annoying because i gotta reproduce the chess_camera behavior, also annoying because all drag groups need to be on the same layer
         #
         if chess.ui['selected'] and not v_select.deployed:
             if (pilot_or_robot == 'pilot' and isinstance(v_select, Pilot)) or (pilot_or_robot == 'robot' and isinstance(v_select, Robot_Piece)):
