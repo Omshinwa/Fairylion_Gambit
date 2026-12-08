@@ -53,6 +53,7 @@ define SHIP_ROOM_MAX_SIZE = 2
 define SHIP_ROOM_START_SIZE = {'classroom': 2, 'radar': 0} # seats when built (otherwise 1). No seat: it can't be extended
 define SHIP_HANGAR_CAPACITY = [6, 12, None] # robots the hangar holds, at each level (None: no limit)
 define SHIP_HANGAR_UPGRADE_COST = [5, 10] # TECH, to go to the next level
+define SHIP_HANGAR_ART = ["ship hangar small", "ship hangar medium", None] # at each level, drawn over the hull (None: the hull's own, full size)
 define SHIP_COFFEE_CHANCE = 0.5 # two pilots in the lounge share a coffee (the day's report, l_ship_day)
 define AFFINITY_ROOM = 3
 define SHIP_TECH_PER_DAY = 10 # every new day, once the ship is unlocked
@@ -736,8 +737,9 @@ screen s_ship_hull():
     add "ship hull" zoom SHIP_ART_ZOOM pos SHIP_ART_POS
     if ship_radar_on(): # the same picture, but only the radar on top of the tower: lit, scanning
         add "ship radar on" zoom SHIP_ART_ZOOM pos SHIP_ART_POS
-    if renpy.has_image("ship hangar {}".format(ship_hangar_level)): # a smaller hangar, before its last upgrade (same picture, only the stern)
-        add "ship hangar {}".format(ship_hangar_level) zoom SHIP_ART_ZOOM pos SHIP_ART_POS
+    $ hangar_art = SHIP_HANGAR_ART[ship_hangar_level]
+    if hangar_art is not None: # a smaller hangar, before its last upgrade: the same picture, only its stern (the top sealed)
+        add hangar_art zoom SHIP_ART_ZOOM pos SHIP_ART_POS
 
 # THE HANGAR, at the stern: how many robots it holds, and its "+" to upgrade it (asked and paid by l_ship, like the rooms)
 screen s_ship_hangar():
