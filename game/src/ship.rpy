@@ -1,8 +1,11 @@
 # SHIP (story mode), parts 1 and 2. See The ship in ai_prompt/SPECS.md.
 #   - The SHIP button of the world map opens it, once ship_unlocked is True. So does the SHIP button of the
 #     deployment (story mode): the deployment picks who fights, the ship where the others spend the day.
-#   - Rooms are researched, built, then built again to extend them to 2 pilots, with TECH points.
-#     A room can't be used on the day it's extended.
+#   - Rooms are built (the "+" in their place), then extended to 2 pilots (the "+" of the built room), with TECH points.
+#     Every purchase is a "+" that asks first (l_ship_buy). The pilots in the room stay in it.
+#   - The ship is a cutaway: a side view of a hull that's always the same size and fills the screen.
+#     Every room has its place on one of the two decks, built or not (dark: nothing is installed yet), and together
+#     they fill both decks (ship_room_places): a room is as wide as its seats, so an extended room grows and its neighbors shrink.
 #   - Pilots are moved like in the deployment: drag them to a room (or back to the rest space),
 #     or click them, then click the room.
 #   - Pilots put in a room don't fight: the deployment (s_inventory in src/CHESS/s_deployment.rpy) shows them
@@ -14,46 +17,75 @@
 #   - Each room's effect replaces the pilot's rest on the rewards screen (its RESERVE column, see ship_room_rest).
 #     Then at the new day (l_new_day in src/day.rpy), roommates get +3 affinity, the ship gives 10 TECH,
 #     and every robot with a RESEARCH LAB that didn't fight gives 2 more (src/robot_upgrades.rpy).
-#   - Rooms: training, rest (two pilots there may share a coffee), heavy gravity, healing tank (costs more)
-#     and classroom (2 seats: a pilot who learned every skill gives all their EXP to the other).
-# Not done yet: the hangar, the radar room, days without a battle.
+#   - Rooms: the GYM (training), the LOUNGE (rest: two pilots there may share a coffee), heavy gravity,
+#     healing tank (costs more) and classroom (2 seats: a pilot who learned every skill gives all their EXP to the other).
+#   - The RADAR, in the compartment under the antenna: no seat, and it does nothing yet, but once it's built
+#     the radar on top of the tower lights up (ship_radar_on).
+#   - The HANGAR, at the stern, holds the player's robots (ROBOTS): 6 at first, upgraded with TECH to 12, then no limit
+#     (SHIP_HANGAR_CAPACITY); its picture grows with it. The United Nations sell no robot while it's full (src/un_shop.rpy).
+# Not done yet: days without a battle.
 
 default ship_unlocked = False
 default TECH = 0
-default SHIP_RESEARCHED = set()
 default SHIP_ROOMS = {} # kind -> ShipRoom
+default ship_hangar_level = 0 # how many times the hangar was upgraded (SHIP_HANGAR_CAPACITY)
 
-define SHIP_ROOM_KINDS = ['training', 'rest', 'gravity', 'healing', 'classroom'] # research order
+define SHIP_ROOM_KINDS = ['training', 'rest', 'gravity', 'healing', 'classroom', 'radar']
+define SHIP_DECK_ROOMS = ['training', 'rest', 'gravity', 'healing', 'classroom'] # their order on the decks (the radar is under the antenna)
 define SHIP_ROOM_NAME = {
-    'training': _("TRAINING ROOM"),
-    'rest': _("RESTING ROOM"),
+    'training': _("GYM"),
+    'rest': _("LOUNGE"),
     'gravity': _("GRAVITY ROOM"),
     'healing': _("HEALING TANK"),
     'classroom': _("CLASSROOM"),
+    'radar': _("RADAR"),
 }
-define SHIP_ROOM_DESC = { # one line: about 32 characters at most
+define SHIP_ROOM_DESC = { # short: a narrow room has about 240 pixels for it
     'training': _("+1 EXP, and they rest."),
     'rest': _("They rest, +1 more HP."),
     'gravity': _("+2 EXP, but no rest."),
     'healing': _("Restores all their HP."),
     'classroom': _("A MAX pilot teaches the other."), # MAX: learned every skill, like in the deployment's EXP sort
 }
-define SHIP_RESEARCH_COST = 2
 define SHIP_BUILD_COST = 2 # also the cost to extend a room
-define SHIP_ROOM_COST = {'healing': (4, 6)} # (research, build or extend) of the rooms that cost more
+define SHIP_ROOM_COST = {'healing': 6, 'radar': 4} # to build or extend the rooms that cost more
 define SHIP_ROOM_MAX_SIZE = 2
-define SHIP_ROOM_START_SIZE = {'classroom': 2} # seats when built (otherwise 1)
-define SHIP_COFFEE_CHANCE = 0.5 # two pilots in the rest room share a coffee (the day's report, l_ship_day)
-define SHIP_HULL_SPACES = 6 # empty spaces of the ship, where rooms are built
+define SHIP_ROOM_START_SIZE = {'classroom': 2, 'radar': 0} # seats when built (otherwise 1). No seat: it can't be extended
+define SHIP_HANGAR_CAPACITY = [6, 12, None] # robots the hangar holds, at each level (None: no limit)
+define SHIP_HANGAR_UPGRADE_COST = [5, 10] # TECH, to go to the next level
+define SHIP_COFFEE_CHANCE = 0.5 # two pilots in the lounge share a coffee (the day's report, l_ship_day)
 define AFFINITY_ROOM = 3
 define SHIP_TECH_PER_DAY = 10 # every new day, once the ship is unlocked
 
-# the ship screen's layout (pixels): the hull's spaces in 3 columns, the rest space under them
-define SHIP_SPACE_SIZE = (520, 270)
-define SHIP_HULL_POS = (160, 100)
-define SHIP_HULL_GAP = 20
-define SHIP_REST_RECT = (160, 780, 1600, 280) # x, y, width, height
-define SHIP_REST_PER_ROW = 12
+# the ship screen's layout (pixels). The hull is a side view, its stern on the left, its bow on the right:
+# the picture images/ship/ship hull.webp (1536x1024), shown at SHIP_ART_ZOOM, its top-left corner at SHIP_ART_POS:
+# as wide as the screen, the radar dish at its top, the ground cut off below the tracks. Everything else is drawn over it.
+# A spot of the picture (x, y) is at SHIP_ART_POS + SHIP_ART_ZOOM * (x, y). In the picture, the upper deck is
+# y 236-506, the lower deck 510-794, both x 320-1300; the hangar x 84-292, y 240-800; the radar dish x 770-840, y 14-95;
+# the compartment under the antenna x 642-963 at its floor (y 236), 677-913 at its ceiling (y 180): its walls slant.
+define SHIP_ART_ZOOM = 1.25
+define SHIP_ART_POS = (0, -10)
+define SHIP_DECKS = [ # x, y, width, height: where the rooms go. The lower deck stops above the rest space
+    (400, 287, 1225, 333), # upper deck
+    (400, 628, 1225, 333), # lower deck
+]
+define SHIP_ROOM_GAP = 8 # between two rooms of a deck
+define SHIP_ROOM_COLOR = "#1d3a66" # a room without its picture
+define SHIP_ROOM_ART_SIZE = (1100, 336) # pixels of a room's picture: the whole room box (images/ship/ship room <kind>.webp,
+# and ship room empty.webp for a room not built yet). A room shows its left part, then its right edge so its frame closes:
+define SHIP_ROOM_ART_EDGE = 50 # pixels of the picture
+define SHIP_SEAT_BOTTOM = 34 # pixels from a room's bottom to its seats' (over its floor)
+define SHIP_HANGAR_RECT = (105, 290, 260, 700) # x, y, width, height: the stern, as high as both decks
+define SHIP_RADAR_RECT = (802, 217, 402, 68) # x, y, width, height: the compartment under the antenna. Its slanted walls cut
+# the room's picture (images/ship/ship radar mask.png, made for this size):
+define SHIP_RADAR_ART_CROP = (0, 78, 870, 152) # the part of a room's picture it shows (the radar's screen and its map table)
+# the rest space, at the bottom: as tall as its rows of pilots (ship_rest_rect). Their icons are smaller than in the rooms.
+define SHIP_REST_X = (160, 1600) # x, width
+define SHIP_REST_BOTTOM = 1052 # above the quick menu
+define SHIP_REST_ICON = 80 # pixels
+define SHIP_REST_PITCH = 92 # from one pilot to the next
+define SHIP_REST_PADDING = 5
+define SHIP_REST_PER_ROW = 17
 define SHIP_SLIDE_TIME = 0.4 # seconds the ship screen takes to slide in or out (t_ship_push)
 
 default ship_selected = None # the pilot picked in the ship screen, before clicking where they go
@@ -65,10 +97,9 @@ init python:
             self.kind = kind
             self.size = SHIP_ROOM_START_SIZE.get(kind, 1) # how many pilots it holds
             self.pilots = []
-            self.extended_today = False
 
         def has_room(self):
-            return not self.extended_today and len(self.pilots) < self.size
+            return len(self.pilots) < self.size
 
     def ship_room_of(pilot):
         """The room the pilot is in, or None."""
@@ -77,36 +108,35 @@ init python:
                 return room
         return None
 
-    def ship_research_cost(kind):
-        return SHIP_ROOM_COST.get(kind, (SHIP_RESEARCH_COST, SHIP_BUILD_COST))[0]
-
     def ship_build_cost(kind):
         """To build the room, or to extend it."""
-        return SHIP_ROOM_COST.get(kind, (SHIP_RESEARCH_COST, SHIP_BUILD_COST))[1]
+        return SHIP_ROOM_COST.get(kind, SHIP_BUILD_COST)
 
-    def ship_research(kind):
-        global TECH
-        if TECH >= ship_research_cost(kind) and kind not in SHIP_RESEARCHED:
-            TECH -= ship_research_cost(kind)
-            SHIP_RESEARCHED.add(kind)
+    def ship_can_build(kind):
+        """Can the player build this room now, or extend it if it's built? (enough TECH, and not at its max size yet)"""
+        return TECH >= ship_build_cost(kind) and ship_next_purchase(kind) is not None
 
     def ship_build(kind):
-        """Build a researched room, or build it again to extend it (closed for the rest of the day)."""
+        """Build a room, or build it again to extend it: one more seat."""
         global TECH
-        if TECH < ship_build_cost(kind) or kind not in SHIP_RESEARCHED:
+        if not ship_can_build(kind):
             return
         room = SHIP_ROOMS.get(kind)
         if room is None:
-            if len(SHIP_ROOMS) >= SHIP_HULL_SPACES:
-                return
             SHIP_ROOMS[kind] = ShipRoom(kind)
-        elif room.size < SHIP_ROOM_MAX_SIZE:
-            room.size += 1
-            room.extended_today = True
-            del room.pilots[:] # back to the rest space
         else:
-            return
+            room.size += 1
         TECH -= ship_build_cost(kind)
+
+    def ship_next_purchase(kind):
+        """What the player can buy next for this room: 'build', 'extend', or None once it's at its max size
+        (or if it has no seat, like the radar)."""
+        room = SHIP_ROOMS.get(kind)
+        if room is None:
+            return 'build'
+        if 0 < room.size < SHIP_ROOM_MAX_SIZE:
+            return 'extend'
+        return None
 
     def ship_assign(pilot, room):
         if not room.has_room():
@@ -225,32 +255,119 @@ init python:
         renpy.restart_interaction()
 
     ### LAYOUT
-    def ship_space_pos(i):
-        """Top-left corner of the hull's space i."""
-        column, row = i % 3, i // 3
-        return (SHIP_HULL_POS[0] + column * (SHIP_SPACE_SIZE[0] + SHIP_HULL_GAP),
-                SHIP_HULL_POS[1] + row * (SHIP_SPACE_SIZE[1] + SHIP_HULL_GAP))
+    def ship_room_cells(kind):
+        """How much of its deck a room takes: its seats, or the seats it'll have once built."""
+        room = SHIP_ROOMS.get(kind)
+        return room.size if room is not None else SHIP_ROOM_START_SIZE.get(kind, 1)
 
-    def ship_seat_pos(i, seat):
-        """Top-left corner of a pilot sitting in seat `seat` of the room in space i (seats are 110 wide, pilots 100)."""
-        x, y = ship_space_pos(i)
-        return (x + 20 + seat * 120, y + 100)
+    def ship_room_places():
+        """Every room of the decks, built or not, and where the screen draws it: [(kind, (x, y), (width, height))].
+        The first half of SHIP_DECK_ROOMS (the odd one too) is on the upper deck, the others on the lower one,
+        in this order from the stern. They fill their deck, each as wide as its cells (ship_room_cells)."""
+        upper = (len(SHIP_DECK_ROOMS) + 1) // 2
+        places = []
+        for (x, y, width, height), kinds in zip(SHIP_DECKS, (SHIP_DECK_ROOMS[:upper], SHIP_DECK_ROOMS[upper:])):
+            cells = [ship_room_cells(kind) for kind in kinds]
+            free = width - SHIP_ROOM_GAP * (len(kinds) - 1) # the rooms share what the gaps leave
+            done = 0
+            for k, kind in enumerate(kinds):
+                left = x + free * done // sum(cells) + k * SHIP_ROOM_GAP
+                done += cells[k]
+                right = x + free * done // sum(cells) + k * SHIP_ROOM_GAP
+                places.append((kind, (left, y), (right - left, height)))
+        return places
+
+    def ship_seat_offset(seat, room, size):
+        """Top-left corner of a room's seat `seat` (110 pixels, a pilot's 100 and a margin), from the room's corner:
+        the room drawn at this size is cut into one part per seat, each seat at the bottom of its part, in its middle."""
+        return (size[0] * (2 * seat + 1) // (2 * room.size) - 55, size[1] - SHIP_SEAT_BOTTOM - 110)
+
+    def ship_seat_pos(xy, seat, room, size):
+        """Top-left corner of a pilot sitting in seat `seat` of the room drawn at xy."""
+        x, y = ship_seat_offset(seat, room, size)
+        return (xy[0] + x + 5, xy[1] + y + 5)
 
     def ship_rest_pos(index, count):
         """Top-left corner of the pilot number `index` of the rest space, which holds `count` pilots."""
         row, column = index // SHIP_REST_PER_ROW, index % SHIP_REST_PER_ROW
         in_row = min(SHIP_REST_PER_ROW, count - row * SHIP_REST_PER_ROW)
-        x0 = SHIP_REST_RECT[0] + (SHIP_REST_RECT[2] - (in_row * 120 - 20)) // 2
-        return (x0 + column * 120, SHIP_REST_RECT[1] + 60 + row * 120)
+        x, y, width, height = ship_rest_rect(count)
+        x0 = x + (width - (in_row * SHIP_REST_PITCH - (SHIP_REST_PITCH - SHIP_REST_ICON))) // 2 # the row, centered
+        return (x0 + column * SHIP_REST_PITCH, y + SHIP_REST_PADDING + row * SHIP_REST_PITCH)
 
-    def ship_room_child(room, color):
-        """A room's background and seats (the room is a drag the pilots are dropped on)."""
-        children = [Solid(color)]
+    def ship_rest_rect(count):
+        """The rest space, for `count` pilots: (x, y, width, height). One row at least, so there's a place to drop them."""
+        rows = max(1, (count + SHIP_REST_PER_ROW - 1) // SHIP_REST_PER_ROW)
+        height = rows * SHIP_REST_PITCH - (SHIP_REST_PITCH - SHIP_REST_ICON) + 2 * SHIP_REST_PADDING
+        return (SHIP_REST_X[0], SHIP_REST_BOTTOM - height, SHIP_REST_X[1], height)
+
+    def ship_room_art(name, size):
+        """A room's picture (the whole room box, SHIP_ROOM_ART_SIZE) for its place in the hull: as tall as it,
+        its left part, then its right edge (SHIP_ROOM_ART_EDGE) so its frame closes. Stretched if the place is wider
+        than the whole picture. Plain SHIP_ROOM_COLOR if there's no such picture."""
+        if not renpy.has_image(name):
+            return Solid(SHIP_ROOM_COLOR, xysize=size)
+        art_width, art_height = SHIP_ROOM_ART_SIZE
+        zoom = float(size[1]) / art_height
+        if size[0] >= art_width * zoom:
+            return Transform(name, xysize=size)
+        left = int(size[0] / zoom) + 1 # under the edge too: it fades in over its left part (ship edge fade.png), no seam
+        edge = Crop((art_width - SHIP_ROOM_ART_EDGE, 0, SHIP_ROOM_ART_EDGE, art_height), name)
+        edge = AlphaMask(edge, Transform("ship edge fade", xysize=(SHIP_ROOM_ART_EDGE, art_height)))
+        return Fixed(
+            Transform(Crop((0, 0, left, art_height), name), zoom=zoom),
+            Transform(edge, zoom=zoom, xpos=size[0], xanchor=1.0),
+            xysize=size)
+
+    def ship_room_child(room, color, size):
+        """A room's picture and seats (the room is a drag the pilots are dropped on).
+        A color other than SHIP_ROOM_COLOR (the picked pilot can go there, ...) tints it."""
+        children = [ship_room_art("ship room " + room.kind, size)]
+        if color != SHIP_ROOM_COLOR:
+            children.append(Transform(Solid(color), alpha=0.45))
         for seat in range(room.size):
-            children.append(Solid("#fff1", xysize=(110, 110), pos=(15 + seat * 120, 95)))
-            if seat >= len(room.pilots) and room.has_room():
-                children.append(Text("+", style='style_3d_big_txt', size=60, pos=(70 + seat * 120, 150), anchor=(0.5, 0.5)))
-        return Fixed(*children, xysize=SHIP_SPACE_SIZE)
+            x, y = ship_seat_offset(seat, room, size)
+            children.append(Solid("#fff1", xysize=(110, 110), pos=(x, y)))
+        return Fixed(*children, xysize=size)
+
+    def ship_radar_on():
+        """The radar on top of the tower turns on once the radar is built."""
+        return 'radar' in SHIP_ROOMS
+
+    def ship_radar_art(name):
+        """A room's picture (SHIP_ROOM_ART_SIZE) in the compartment under the antenna: its part SHIP_RADAR_ART_CROP,
+        cut by the compartment's slanted walls."""
+        x, y, width, height = SHIP_RADAR_ART_CROP
+        size = SHIP_RADAR_RECT[2:]
+        art = Transform(Crop((x, y, width, height), name), xysize=size) if renpy.has_image(name) else Solid(SHIP_ROOM_COLOR, xysize=size)
+        return AlphaMask(art, Transform("ship radar mask", xysize=size))
+
+    ### THE HANGAR: it holds the player's robots
+    def ship_hangar_capacity():
+        """How many robots the hangar holds (None: no limit)."""
+        return SHIP_HANGAR_CAPACITY[ship_hangar_level]
+
+    def ship_hangar_full():
+        """Story mode: no room for one more robot (the roguelite has no hangar)."""
+        capacity = ship_hangar_capacity()
+        return not rogue and capacity is not None and len(ROBOTS) >= capacity
+
+    def ship_hangar_upgrade_cost():
+        """TECH to upgrade the hangar, or None once it has no limit."""
+        if ship_hangar_level >= len(SHIP_HANGAR_UPGRADE_COST):
+            return None
+        return SHIP_HANGAR_UPGRADE_COST[ship_hangar_level]
+
+    def ship_can_upgrade_hangar():
+        cost = ship_hangar_upgrade_cost()
+        return cost is not None and TECH >= cost
+
+    def ship_upgrade_hangar():
+        global TECH, ship_hangar_level
+        if not ship_can_upgrade_hangar():
+            return
+        TECH -= ship_hangar_upgrade_cost()
+        ship_hangar_level += 1
 
     def ship_room_rest(pilot):
         """The day's rest of a pilot in a ship room, instead of pilot.rest(): given by the rewards screen
@@ -284,7 +401,7 @@ init python:
         return None
 
     def ship_coffee_label(a, b):
-        """Write a label with this name for two pilots' coffee break in the rest room (ids in alphabetical order)."""
+        """Write a label with this name for two pilots' coffee break in the lounge (ids in alphabetical order)."""
         return 'l_coffee_{}_{}'.format(*sorted((a.id, b.id)))
 
     def ship_new_day():
@@ -296,12 +413,11 @@ init python:
             room.pilots = [pilot for pilot in room.pilots if pilot in TEAM] # the dead and departed leave
             if room.kind == 'rest' and len(room.pilots) == 2 and renpy.random.random() < SHIP_COFFEE_CHANCE:
                 ship_coffee = tuple(room.pilots) # l_ship_day plays their coffee break
-                report.append(__("{} and {} shared a coffee in the rest room.").format(room.pilots[0].name, room.pilots[1].name))
+                report.append(__("{} and {} shared a coffee in the lounge.").format(room.pilots[0].name, room.pilots[1].name))
             for i in range(len(room.pilots)):
                 for j in range(i + 1, len(room.pilots)):
                     add_affinity(room.pilots[i], room.pilots[j], AFFINITY_ROOM) # see src/affinity.rpy
                     report.append(__("{} and {} shared a room: +{} affinity").format(room.pilots[i].name, room.pilots[j].name, AFFINITY_ROOM))
-            room.extended_today = False
         # robots with a RESEARCH LAB that didn't fight (src/robot_upgrades.rpy)
         lab_tech = ROBOT_UPGRADE_TECH * len([robot for robot in ROBOTS if not robot.deployed and robot_has_upgrade(robot, 'tech')])
         TECH += SHIP_TECH_PER_DAY + lab_tech
@@ -320,14 +436,11 @@ label l_ship:
     $ ship_selected = None
     # the ship comes from the right and pushes the deployment (or the world map) out to the left
     call screen s_ship(_with_none=False) with t_ship_push(1)
-    # a purchase returns ('research' or 'build', kind) and is paid here, then the ship opens again:
-    # each call screen is a rollback checkpoint, so Back undoes the purchases one by one
+    # a "+" returns ('build', kind), ('extend', kind) or ('hangar', None): asked and paid here, then the ship opens again.
+    # Each call screen is a rollback checkpoint, so Back undoes the purchases one by one
     # (bought inside the screen, Back undid them all and left the ship)
     while isinstance(_return, tuple):
-        if _return[0] == 'research':
-            $ ship_research(_return[1])
-        else:
-            $ ship_build(_return[1])
+        call l_ship_buy(*_return)
         $ renpy.retain_after_load() # each checkpoint ends it
         call screen s_ship(_with_none=False)
     $ ship_selected = None
@@ -336,6 +449,63 @@ label l_ship:
     # _with_none=False above keeps the ship's last frame as the scene this transition starts from.
     with t_ship_push(-1)
     return
+
+# a "+": it asks first, like learning a pilot's skill (l_try_to_learn in src/PILOT_SKILLS.rpy). purchase: 'build' or
+# 'extend' a room (kind), or upgrade the 'hangar'. The ship stays under the question (the say and choice screens are above it).
+label l_ship_buy(purchase, kind=None):
+    show screen s_ship_behind
+    if purchase == 'hangar':
+        $ ship_cost = ship_hangar_upgrade_cost()
+        $ ship_capacity = SHIP_HANGAR_CAPACITY[ship_hangar_level + 1]
+        if TECH < ship_cost:
+            "Not enough TECH. The ship has [TECH] TECH, upgrading the HANGAR requires [ship_cost] TECH."
+        elif ship_capacity is None:
+            menu:
+                "Upgrade the HANGAR for [ship_cost] TECH? It will hold any number of robots."
+                "Yes":
+                    $ ship_upgrade_hangar()
+                "No":
+                    pass
+        else:
+            menu:
+                "Upgrade the HANGAR for [ship_cost] TECH? It will hold [ship_capacity] robots."
+                "Yes":
+                    $ ship_upgrade_hangar()
+                "No":
+                    pass
+    else:
+        $ ship_room_name = __(SHIP_ROOM_NAME[kind])
+        $ ship_cost = ship_build_cost(kind)
+        if purchase == 'extend':
+            if TECH < ship_cost:
+                "Not enough TECH. The ship has [TECH] TECH, extending the [ship_room_name] requires [ship_cost] TECH."
+            else:
+                menu:
+                    "Extend the [ship_room_name] for [ship_cost] TECH? It will hold one more pilot."
+                    "Yes":
+                        $ ship_build(kind)
+                    "No":
+                        pass
+        else:
+            if TECH < ship_cost:
+                "Not enough TECH. The ship has [TECH] TECH, building the [ship_room_name] requires [ship_cost] TECH."
+            else:
+                menu:
+                    "Build the [ship_room_name] for [ship_cost] TECH?"
+                    "Yes":
+                        $ ship_build(kind)
+                    "No":
+                        pass
+    hide screen s_ship_behind
+    return
+
+# the ship under l_ship_buy's question: seen, but nothing in it takes a click (a "+" clicked there ended the question),
+# and nothing under it either (modal)
+screen s_ship_behind():
+    modal True
+    zorder 1
+    fixed at Transform(events=False):
+        use s_ship
 
 # a transition (ATL: Ren'Py gives the old and new scenes): the new scene comes from the right (direction 1)
 # or from the left (-1), and pushes the old one out on the other side
@@ -380,140 +550,226 @@ screen s_ship_report(lines):
     button: # click anywhere to continue
         action Return()
 
-# THE SHIP: rooms built in the hull's empty spaces, research, and the rest space (pilots not in a room, not fighting).
+# THE SHIP: every room in its place on the decks (dark, with its "+" to build it, until it's built), and the rest space
+# (pilots not in a room, not fighting), all drawn over the hull's picture, which fills the screen.
 # The pilots are drags, like the deployment's reserve: drag one to a room (or back to the rest space),
-# or click it, then click where it goes. The rooms and the rest space are the drop targets.
+# or click it, then click where it goes. The built rooms and the rest space are the drop targets.
 screen s_ship():
     modal True
     zorder 1
-    add Solid("#0a1830f0")
+    add Solid("#0a1830")
     button: # a click in the void drops the pick
         style 'empty'
         xysize (1.0, 1.0)
         action SetVariable('ship_selected', None)
 
-    text _("SHIP") style 'style_purple_text' font "Venus+Plomb.otf" kerning 25 xalign 0.5 ypos 15
-    text _("TECH: [TECH]") style 'style_3d_big_txt' pos (40, 25)
+    use s_ship_hull # its picture, under everything else
+    use s_ship_hangar
+    use s_ship_radar
 
-    $ rooms = list(SHIP_ROOMS.values())
+    $ places = ship_room_places()
     $ rest_pilots = ship_rest_pilots()
     $ picked = ship_selected
+    $ rest_x, rest_y, rest_w, rest_h = ship_rest_rect(len(rest_pilots))
 
-    for i in range(len(rooms), SHIP_HULL_SPACES):
-        use s_ship_empty_space(i == len(rooms), ship_space_pos(i)) # only the first empty space can be built on
-
-    hbox: # research: up to two lines, between the hull and the rest space
-        xalign 0.5
-        ypos 668
-        xmaximum 1600 # as wide as the hull: 1700 ran into the RETURN column
-        box_wrap True
-        spacing 20
-        $ to_research = [kind for kind in SHIP_ROOM_KINDS if kind not in SHIP_RESEARCHED]
-        if to_research:
-            text _("RESEARCH:") style 'style_3d_big_txt' size 34 yalign 0.5
-            for kind in to_research:
-                textbutton _("{} ({} TECH)").format(__(SHIP_ROOM_NAME[kind]), ship_research_cost(kind)) at t_interactive:
-                    text_style 'style_big_white_text'
-                    text_size 28
-                    sensitive TECH >= ship_research_cost(kind)
-                    action Return(('research', kind)) # bought by l_ship
+    for kind, xy, size in places:
+        if kind not in SHIP_ROOMS:
+            use s_ship_empty_room(kind, xy, size)
 
     draggroup:
         # the drop targets: rooms (brighter when the picked pilot can go there) and the rest space
-        for i, room index room.kind in enumerate(rooms):
-            $ room_color = "#16294a" if room.extended_today else "#1d3a66"
-            $ can_go = picked is not None and ship_can_move(picked, room)
-            drag:
-                drag_name ('room', room.kind)
-                draggable False
-                droppable True
-                drop_allowable ship_drop_allowable
-                pos ship_space_pos(i)
-                clicked ship_target_clicked
-                idle_child ship_room_child(room, "#2b5596" if can_go else room_color)
-                hover_child ship_room_child(room, "#3a6cb5" if can_go else room_color)
-                selected_idle_child ship_room_child(room, COLOR_HIGHLIGHT())
-                selected_hover_child ship_room_child(room, COLOR_HIGHLIGHT())
+        for kind, xy, size index kind in places:
+            if kind in SHIP_ROOMS:
+                $ room = SHIP_ROOMS[kind]
+                $ can_go = picked is not None and ship_can_move(picked, room)
+                drag:
+                    drag_name ('room', kind)
+                    draggable False
+                    droppable True
+                    drop_allowable ship_drop_allowable
+                    pos xy
+                    clicked ship_target_clicked
+                    idle_child ship_room_child(room, "#2b5596" if can_go else SHIP_ROOM_COLOR, size)
+                    hover_child ship_room_child(room, "#3a6cb5" if can_go else SHIP_ROOM_COLOR, size)
+                    selected_idle_child ship_room_child(room, COLOR_HIGHLIGHT(), size)
+                    selected_hover_child ship_room_child(room, COLOR_HIGHLIGHT(), size)
 
-        $ rest_size = (SHIP_REST_RECT[2], SHIP_REST_RECT[3])
+        $ rest_size = (rest_w, rest_h)
         $ can_go = picked is not None and ship_can_move(picked, None)
-        drag:
+        drag: # dark, so the pilots show over the hull
             drag_name SHIP_REST_SPACE
             draggable False
             droppable True
             drop_allowable ship_drop_allowable
-            pos (SHIP_REST_RECT[0], SHIP_REST_RECT[1])
+            pos (rest_x, rest_y)
             clicked ship_target_clicked
-            idle_child Solid("#ffffff1c" if can_go else "#ffffff0c", xysize=rest_size)
-            hover_child Solid("#ffffff2a" if can_go else "#ffffff0c", xysize=rest_size)
+            idle_child Solid("#1d3a66d0" if can_go else "#06101fb0", xysize=rest_size)
+            hover_child Solid("#2b5596d0" if can_go else "#06101fb0", xysize=rest_size)
             selected_idle_child Solid(COLOR_HIGHLIGHT(), xysize=rest_size)
             selected_hover_child Solid(COLOR_HIGHLIGHT(), xysize=rest_size)
 
         # the pilots
-        for i, room index room.kind in enumerate(rooms):
-            for seat, pilot index pilot.id in enumerate(room.pilots):
-                use s_ship_pilot(pilot, ship_seat_pos(i, seat), picked)
+        for kind, xy, size index kind in places:
+            if kind in SHIP_ROOMS:
+                for seat, pilot index pilot.id in enumerate(SHIP_ROOMS[kind].pilots):
+                    use s_ship_pilot(pilot, ship_seat_pos(xy, seat, SHIP_ROOMS[kind], size), picked)
         for k, pilot index pilot.id in enumerate(rest_pilots):
-            use s_ship_pilot(pilot, ship_rest_pos(k, len(rest_pilots)), picked)
+            use s_ship_pilot(pilot, ship_rest_pos(k, len(rest_pilots)), picked, SHIP_REST_ICON)
 
-    # texts and buttons on top of the rooms (they're not drop targets: the room under them is)
-    for i, room in enumerate(rooms):
-        use s_ship_room_text(room, ship_space_pos(i))
+    # names and "+" on top of the rooms (they're not drop targets: the room under them is)
+    for kind, xy, size in places:
+        if kind in SHIP_ROOMS:
+            use s_ship_room_text(SHIP_ROOMS[kind], xy, size)
 
-    button at t_interactive: # RETURN: a column left of the hull, from its top to the rest space's bottom
-        pos (20, SHIP_HULL_POS[1])
-        xysize (SHIP_HULL_POS[0] - 40, SHIP_REST_RECT[1] + SHIP_REST_RECT[3] - SHIP_HULL_POS[1])
-        background Solid("#ffffff0c")
-        hover_background Solid("#ffffff22")
+    text _("TECH: [TECH]") style 'style_3d_big_txt' pos (40, 25)
+    text _("SHIP") style 'style_purple_text' font "Venus+Plomb.otf" kerning 25 xanchor 1.0 xpos 1880 ypos 20 # in the sky, right of the radar
+
+    button at t_interactive: # RETURN: a column over the stern, as high as the decks
+        pos (8, SHIP_DECKS[0][1])
+        xysize (90, SHIP_DECKS[1][1] + SHIP_DECKS[1][3] - SHIP_DECKS[0][1])
+        background Solid("#06101fa0")
+        hover_background Solid("#1d3a66d0")
         action Return()
         text _("RETURN") style 'style_3d_big_txt_vertical' align (0.5, 0.5) at t_ship_vertical_text
 
-screen s_ship_pilot(pilot, xy, picked):
+    use s_ship_tooltip # last: on top of everything
+
+# what the "+" of a room under the mouse does, next to it
+screen s_ship_tooltip():
+    $ tip = GetTooltip('s_ship') # its own only: the deployment under it has tooltips that aren't text (a square's number)
+    if tip:
+        nearrect:
+            focus "tooltip"
+            frame:
+                style 'empty'
+                xalign 0.5
+                background Solid("#000d")
+                padding (14, 8)
+                text tip style 'style_big_white_text' size 26 color "#cde"
+
+screen s_ship_pilot(pilot, xy, picked, icon=100): # icon: its size in pixels
     drag:
         drag_name pilot
         pos xy
-        xysize (100, 100)
+        xysize (icon, icon)
         droppable False
         mouse_drop True # dropped on the room under the mouse
         clicked ship_pilot_clicked
         dragging ship_pilot_dragging
         dragged ship_pilot_dragged
-        use s_pilot_icon(pilot, picked=(picked is pilot)) # the deployment's icon, see src/PILOT_screen.rpy
+        fixed: # the deployment's icon (src/PILOT_screen.rpy), made for 100 pixels: scaled, its numbers too
+            xysize (100, 100)
+            at Transform(zoom=icon / 100.0)
+            use s_pilot_icon(pilot, picked=(picked is pilot))
 
-screen s_ship_room_text(room, xy):
-    vbox:
-        pos (xy[0] + 15, xy[1] + 10)
-        spacing 6
-        text __(SHIP_ROOM_NAME[room.kind]) style 'style_big_white_text' size 34
-        text __(SHIP_ROOM_DESC[room.kind]) style 'style_big_white_text' size 26 color "#cde"
-    if room.extended_today:
-        text _("Extended: closed until tomorrow.") style 'style_big_white_text' size 24 color "#ffa" pos (xy[0] + 15, xy[1] + 222)
-    elif room.size < SHIP_ROOM_MAX_SIZE:
-        textbutton _("EXTEND ({} TECH)").format(ship_build_cost(room.kind)) at t_interactive:
-            pos (xy[0] + 15, xy[1] + 215)
-            text_style 'style_big_white_text'
-            text_size 26
-            sensitive TECH >= ship_build_cost(room.kind)
-            action Return(('build', room.kind)) # bought by l_ship
+# the rooms' names and what they do, in the middle of the room's top: quieter than the buttons (FONT_title),
+# the description in the dialogues' font
+style ship_room_name is text:
+    font "FONT_bold"
+    size 30
+    kerning 2
+    color "#eef4ff"
+    outlines [(3, "#000d", 0, 0)]
+    xalign 0.5
+    textalign 0.5
+style ship_room_desc is ship_room_name:
+    font "fonts/Compagnon-Medium.otf"
+    size 25
+    kerning 0
+    color "#d2e4f8"
 
-screen s_ship_empty_space(buildable, xy):
-    frame:
-        style 'empty'
+# a room not built yet: dark, nothing is installed. Its "+" (to build it) is in its middle.
+screen s_ship_empty_room(kind, xy, size):
+    fixed:
         pos xy
-        xysize SHIP_SPACE_SIZE
-        background Solid("#ffffff0c")
-        padding (15, 10)
-        vbox:
-            spacing 8
-            text _("EMPTY SPACE") style 'style_big_white_text' size 30 color "#fff8"
-            if buildable:
-                for kind in SHIP_ROOM_KINDS:
-                    if kind in SHIP_RESEARCHED and kind not in SHIP_ROOMS:
-                        textbutton _("BUILD {} ({} TECH)").format(__(SHIP_ROOM_NAME[kind]), ship_build_cost(kind)) at t_interactive:
-                            text_style 'style_big_white_text'
-                            text_size 26
-                            sensitive TECH >= ship_build_cost(kind)
-                            action Return(('build', kind)) # bought by l_ship
+        xysize size
+        add ship_room_art("ship room empty", size)
+    vbox: # its name, and what it will do
+        pos (xy[0] + 16, xy[1] + 14)
+        xsize size[0] - 32
+        spacing 2
+        text __(SHIP_ROOM_NAME[kind]) style 'ship_room_name' color "#8fa3bf"
+        text __(SHIP_ROOM_DESC[kind]) style 'ship_room_desc' color "#a9bcd6"
+    use s_ship_plus('build', kind, (xy[0] + size[0] // 2, xy[1] + size[1] * 3 // 5), (0.5, 0.5))
+
+screen s_ship_room_text(room, xy, size):
+    vbox: # its name, and what it does
+        pos (xy[0] + 16, xy[1] + 14)
+        xsize size[0] - 32
+        spacing 2
+        text __(SHIP_ROOM_NAME[room.kind]) style 'ship_room_name'
+        text __(SHIP_ROOM_DESC[room.kind]) style 'ship_room_desc'
+    if ship_next_purchase(room.kind) == 'extend': # one more seat: the room grows
+        use s_ship_plus('extend', room.kind, (xy[0] + size[0] - 20, xy[1] + size[1] // 2 - 20), (1.0, 0.5))
+
+# a "+": something to buy for the ship. It doesn't buy it: l_ship asks first (l_ship_buy), then pays.
+# Its tooltip says what it gives and what it costs; its alt text names it (the tests click it by that name).
+screen s_ship_plus(purchase, kind, xy, anchor, size=80):
+    if purchase == 'hangar':
+        $ next_capacity = SHIP_HANGAR_CAPACITY[ship_hangar_level + 1]
+        $ tip = (_("UPGRADE: {} robots ({} TECH)").format(next_capacity, ship_hangar_upgrade_cost()) if next_capacity is not None
+            else _("UPGRADE: no limit ({} TECH)").format(ship_hangar_upgrade_cost()))
+        $ name = _("Upgrade the HANGAR")
+    elif purchase == 'extend':
+        $ tip = _("EXTEND: one more pilot ({} TECH)").format(ship_build_cost(kind))
+        $ name = _("Extend the {}").format(__(SHIP_ROOM_NAME[kind]))
+    else:
+        $ tip = _("BUILD ({} TECH)").format(ship_build_cost(kind))
+        $ name = _("Build the {}").format(__(SHIP_ROOM_NAME[kind]))
+    textbutton "+" at t_interactive:
+        style 'empty'
+        xysize (size, size)
+        anchor anchor
+        pos xy
+        background Solid("#06101fb0")
+        hover_background Solid("#2b5596d0")
+        text_style 'style_3d_big_txt'
+        text_size size * 7 // 8
+        text_xalign 0.5
+        text_yalign 0.5
+        alt name
+        tooltip tip
+        action Return((purchase, kind))
+
+# THE HULL: its picture, as wide as the screen; the rooms are drawn over its decks. The hangar takes the stern.
+screen s_ship_hull():
+    add "ship hull" zoom SHIP_ART_ZOOM pos SHIP_ART_POS
+    if ship_radar_on(): # the same picture, but only the radar on top of the tower: lit, scanning
+        add "ship radar on" zoom SHIP_ART_ZOOM pos SHIP_ART_POS
+    if renpy.has_image("ship hangar {}".format(ship_hangar_level)): # a smaller hangar, before its last upgrade (same picture, only the stern)
+        add "ship hangar {}".format(ship_hangar_level) zoom SHIP_ART_ZOOM pos SHIP_ART_POS
+
+# THE HANGAR, at the stern: how many robots it holds, and its "+" to upgrade it (asked and paid by l_ship, like the rooms)
+screen s_ship_hangar():
+    $ hx, hy, hw, hh = SHIP_HANGAR_RECT
+    $ capacity = ship_hangar_capacity()
+    $ cost = ship_hangar_upgrade_cost()
+    vbox:
+        pos (hx, hy + 14)
+        xsize hw
+        spacing 2
+        text _("HANGAR") style 'ship_room_name'
+        if capacity is None:
+            text _("{} ROBOTS, no limit").format(len(ROBOTS)) style 'ship_room_desc'
+        else:
+            text _("ROBOTS: {}/{}").format(len(ROBOTS), capacity) style 'ship_room_desc' color ("#ffb4a0" if ship_hangar_full() else "#d2e4f8")
+    if cost is not None:
+        use s_ship_plus('hangar', None, (hx + hw // 2, hy + hh // 2), (0.5, 0.5))
+
+# THE RADAR, in the compartment under the antenna: no seat, nothing to drop there. Built, the radar on top lights up
+# (s_ship_hull); it does nothing else yet.
+screen s_ship_radar():
+    $ x, y, width, height = SHIP_RADAR_RECT
+    $ built = 'radar' in SHIP_ROOMS
+    fixed:
+        pos (x, y)
+        xysize (width, height)
+        add ship_radar_art("ship room radar" if built else "ship room empty")
+        if built:
+            text __(SHIP_ROOM_NAME['radar']) style 'ship_room_name' size 26 ypos 4
+        else: # dark, its name and a smaller "+" side by side: the compartment is low
+            text __(SHIP_ROOM_NAME['radar']) style 'ship_room_name' size 26 color "#8fa3bf" xanchor 0.5 xpos width // 2 - 36 yalign 0.5
+            use s_ship_plus('build', 'radar', (width // 2 + 50, height // 2 + 2), (0.0, 0.5), 54)
 
 # the RESERVE column of the rewards screen (s_result_screen_mini in src/roguelike_events.rpy), for a pilot in a room
 screen s_result_room_gains(pilot, room, state, original_health, original_xp):

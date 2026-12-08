@@ -10,7 +10,7 @@ There's a skill 'initiative'. if black is supposed to start first, then if white
 
 
 ## MOOD DIALOGs
-- Write the coffee scenes of the rest room: `l_coffee_<id>_<id>`, ids in alphabetical order. None is written yet.
+- Write the coffee scenes of the lounge: `l_coffee_<id>_<id>`, ids in alphabetical order. None is written yet.
 - Give each character their own lines when they leave the group (`l_pilot_desert` in `src/MSG/SCRIPT/pilot_lines.rpy`). For now everyone uses the same placeholder lines.
 
 ## STORY
@@ -23,9 +23,8 @@ There's a skill 'initiative'. if black is supposed to start first, then if white
 ## The ship
 
 - Some rare days have no battle, so everyone gets a chance to rest and use the ship's facilities.
-- The ship's UI: a big hollow ship with empty spaces where the player builds and extends rooms. For now it's a placeholder grid (`SHIP_HULL_SPACES` in `src/ship.rpy`).
-- The hangar: it stores the robots, and it must be upgraded to hold more robots.
-- The radar room: the player can use it to see the enemy composition of the next fight.
+- The ship's UI: a full-screen cutaway of the hull. Every room has its place on the two decks, dark with its BUILD button until it's built, and together they fill both decks (`ship_room_places` in `src/ship.rpy`); a room's "+" extends it, after a question. The RADAR is in the compartment under the antenna (no seat, it does nothing yet, but it lights the radar on top). The hull, each room, an empty room and the lit radar have their picture (`images/ship/`, made with ChatGPT).
+- The radar: it does nothing yet. The idea: it shows the enemy composition of the next fight.
 
 ## Tactic cards
 
@@ -35,12 +34,12 @@ There's a skill 'initiative'. if black is supposed to start first, then if white
 
 ## Robots
 
-- The Millenium Dynasty's shop (Cannons).
 - New upgrades:
  - Allow repainting the robot.
   - Bitcoin miner: when this robot doesn't fight, +2 money.
   - Extra seat: the robot holds 2 pilots. Every robot can get it (see Seats in SPECS).
 - Show the upgrades in the robot's info panel during battles. For now they only show in the CHESSMEN tab of the RESERVE.
+Currently the UI doesnt show when there's several seats for the robots, that should be shown
 
 ### Difficulty
 

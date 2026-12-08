@@ -2,6 +2,7 @@
 #   - Click the United Nations on the world map (s_map_select in maps/s_map_select.rpy), once the random battles started.
 #   - Money: g.money, from the won random battles (STORY_MONEY_PER_WIN in src/story_battles.rpy).
 #   - CHESSMEN at their chess value. A bought robot joins the player's robots, ROBOTS (src/story_battles.rpy).
+#     Not while the ship's hangar is full (ship_hangar_full in src/ship.rpy): it's upgraded in the SHIP.
 #   - Upgrades for a class of the player's robots (src/robot_upgrades.rpy): the RESEARCH LAB. Every robot of the class gets it.
 #     Not for the KING: it always fights.
 # Looks like the roguelite's shop (s_shop_rogue in src/roguelike_events.rpy).
@@ -16,7 +17,7 @@ init python:
 
     def un_buy_robot(fen):
         price = UN_ROBOT_PRICE[fen]
-        if g.money < price:
+        if g.money < price or ship_hangar_full():
             return
         g.money -= price
         ROBOTS.append(story_new_robot(fen))
@@ -74,12 +75,18 @@ screen s_shop_un():
             spacing 20
 
             text _("CHESSMEN") style 'style_3d_txt' xalign 0.5
+            $ hangar_capacity = ship_hangar_capacity()
+            if hangar_capacity is not None: # the ship's hangar holds them (src/ship.rpy)
+                if ship_hangar_full():
+                    text _("The hangar is full ({}/{} robots): upgrade it in the SHIP.").format(len(ROBOTS), hangar_capacity) style 'style_big_white_text' size 30 color "#ffb4a0" xalign 0.5
+                else:
+                    text _("Hangar: {}/{} robots").format(len(ROBOTS), hangar_capacity) style 'style_big_white_text' size 30 xalign 0.5
             hbox:
                 xalign 0.5
                 spacing 40
                 for fen, price in UN_ROBOT_PRICE.items():
                     button at t_interactive:
-                        sensitive g.money >= price
+                        sensitive g.money >= price and not ship_hangar_full()
                         action Function(un_buy_robot, fen)
                         vbox:
                             fixed:
