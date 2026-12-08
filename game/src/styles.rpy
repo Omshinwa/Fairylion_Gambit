@@ -115,6 +115,11 @@ transform t_interactive:
     on insensitive:
         matrixcolor ColorizeMatrix("#333", "#777")
 
+# t_interactive's hover, always on: for what Ren'Py sends no hover event to, like the child of a drag
+# (the ship's pilots, src/ship.rpy: lit while the mouse is over them)
+transform t_interactive_hovered:
+    matrixcolor ColorizeMatrix("#644", "#fff5aa")
+
 init python:
     # whatever, TODO
     class AmbientMatrix(ColorMatrix):

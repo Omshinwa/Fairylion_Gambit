@@ -41,11 +41,12 @@ define SHIP_ROOM_NAME = {
     'radar': _("RADAR"),
 }
 define SHIP_ROOM_DESC = { # short: a narrow room has about 240 pixels for it
-    'training': _("+1 EXP, and they rest."),
-    'rest': _("They rest, +1 more HP."),
-    'gravity': _("+2 EXP, but no rest."),
-    'healing': _("Restores all their HP."),
-    'classroom': _("A MAX pilot teaches the other."), # MAX: learned every skill, like in the deployment's EXP sort
+    'training': _("+1 EXP"),
+    'rest': _("+2 HP instead of 1"),
+    'gravity': _("+2 EXP, no rest"),
+    'healing': _("Restores all HP"),
+    'classroom': _("A MAX pilot teaches the other"), # MAX: learned every skill, like in the deployment's EXP sort
+    'radar': _("Foresee the next fight"),
 }
 define SHIP_BUILD_COST = 2 # also the cost to extend a room
 define SHIP_ROOM_COST = {'healing': 6, 'radar': 4} # to build or extend the rooms that cost more
@@ -558,6 +559,7 @@ screen s_ship_report(lines):
 screen s_ship():
     modal True
     zorder 1
+    default hovered_pilot = None # the pilot under the mouse, lit like a button (s_ship_pilot)
     add Solid("#0a1830")
     button: # a click in the void drops the pick
         style 'empty'
@@ -574,8 +576,8 @@ screen s_ship():
     $ rest_x, rest_y, rest_w, rest_h = ship_rest_rect(len(rest_pilots))
 
     for kind, xy, size in places:
-        if kind not in SHIP_ROOMS:
-            use s_ship_empty_room(kind, xy, size)
+        if kind not in SHIP_ROOMS: # dark, nothing is installed yet. Under the pilots: one dragged over it stays in sight
+            add ship_room_art("ship room empty", size) pos xy
 
     draggroup:
         # the drop targets: rooms (brighter when the picked pilot can go there) and the rest space
@@ -613,14 +615,13 @@ screen s_ship():
         for kind, xy, size index kind in places:
             if kind in SHIP_ROOMS:
                 for seat, pilot index pilot.id in enumerate(SHIP_ROOMS[kind].pilots):
-                    use s_ship_pilot(pilot, ship_seat_pos(xy, seat, SHIP_ROOMS[kind], size), picked)
+                    use s_ship_pilot(pilot, ship_seat_pos(xy, seat, SHIP_ROOMS[kind], size), picked, hovered_pilot is pilot)
         for k, pilot index pilot.id in enumerate(rest_pilots):
-            use s_ship_pilot(pilot, ship_rest_pos(k, len(rest_pilots)), picked, SHIP_REST_ICON)
+            use s_ship_pilot(pilot, ship_rest_pos(k, len(rest_pilots)), picked, hovered_pilot is pilot, SHIP_REST_ICON)
 
     # names and "+" on top of the rooms (they're not drop targets: the room under them is)
     for kind, xy, size in places:
-        if kind in SHIP_ROOMS:
-            use s_ship_room_text(SHIP_ROOMS[kind], xy, size)
+        use s_ship_room_text(kind, xy, size, kind in SHIP_ROOMS)
 
     text _("TECH: [TECH]") style 'style_3d_big_txt' pos (40, 25)
     text _("SHIP") style 'style_purple_text' font "Venus+Plomb.otf" kerning 25 xanchor 1.0 xpos 1880 ypos 20 # in the sky, right of the radar
@@ -648,7 +649,8 @@ screen s_ship_tooltip():
                 padding (14, 8)
                 text tip style 'style_big_white_text' size 26 color "#cde"
 
-screen s_ship_pilot(pilot, xy, picked, icon=100): # icon: its size in pixels
+# lit: the mouse is over them. A drag gets no hover event (t_interactive), so the ship remembers who's under the mouse
+screen s_ship_pilot(pilot, xy, picked, lit, icon=100): # icon: its size in pixels
     drag:
         drag_name pilot
         pos xy
@@ -658,10 +660,15 @@ screen s_ship_pilot(pilot, xy, picked, icon=100): # icon: its size in pixels
         clicked ship_pilot_clicked
         dragging ship_pilot_dragging
         dragged ship_pilot_dragged
+        hovered SetScreenVariable('hovered_pilot', pilot) # s_ship's
+        unhovered SetScreenVariable('hovered_pilot', None)
         fixed: # the deployment's icon (src/PILOT_screen.rpy), made for 100 pixels: scaled, its numbers too
             xysize (100, 100)
             at Transform(zoom=icon / 100.0)
-            use s_pilot_icon(pilot, picked=(picked is pilot))
+            fixed:
+                if lit:
+                    at t_interactive_hovered # src/styles.rpy
+                use s_pilot_icon(pilot, picked=(picked is pilot))
 
 # the rooms' names and what they do, in the middle of the room's top: quieter than the buttons (FONT_title),
 # the description in the dialogues' font
@@ -679,29 +686,19 @@ style ship_room_desc is ship_room_name:
     kerning 0
     color "#d2e4f8"
 
-# a room not built yet: dark, nothing is installed. Its "+" (to build it) is in its middle.
-screen s_ship_empty_room(kind, xy, size):
-    fixed:
-        pos xy
-        xysize size
-        add ship_room_art("ship room empty", size)
-    vbox: # its name, and what it will do
-        pos (xy[0] + 16, xy[1] + 14)
+# a room's name and what it does, at its top, and its "+". Not built yet (its place is dark, s_ship draws it): dimmer,
+# and the "+" in its middle builds it. Built: the "+" on its right extends it (one more seat), until its max size.
+screen s_ship_room_text(kind, xy, size, built=True):
+    vbox:
+        spacing -10
+        pos (xy[0] + 16, xy[1] + 25)
         xsize size[0] - 32
-        spacing 2
-        text __(SHIP_ROOM_NAME[kind]) style 'ship_room_name' color "#8fa3bf"
-        text __(SHIP_ROOM_DESC[kind]) style 'ship_room_desc' color "#a9bcd6"
-    use s_ship_plus('build', kind, (xy[0] + size[0] // 2, xy[1] + size[1] * 3 // 5), (0.5, 0.5))
-
-screen s_ship_room_text(room, xy, size):
-    vbox: # its name, and what it does
-        pos (xy[0] + 16, xy[1] + 14)
-        xsize size[0] - 32
-        spacing 2
-        text __(SHIP_ROOM_NAME[room.kind]) style 'ship_room_name'
-        text __(SHIP_ROOM_DESC[room.kind]) style 'ship_room_desc'
-    if ship_next_purchase(room.kind) == 'extend': # one more seat: the room grows
-        use s_ship_plus('extend', room.kind, (xy[0] + size[0] - 20, xy[1] + size[1] // 2 - 20), (1.0, 0.5))
+        text __(SHIP_ROOM_NAME[kind]) style 'ship_room_name' color ("#eef4ff" if built else "#8fa3bf")
+        text __(SHIP_ROOM_DESC[kind]) style 'ship_room_desc' color ("#d2e4f8" if built else "#a9bcd6")
+    if not built:
+        use s_ship_plus('build', kind, (xy[0] + size[0] // 2, xy[1] + size[1] * 3 // 5), (0.5, 0.5))
+    elif ship_next_purchase(kind) == 'extend':
+        use s_ship_plus('extend', kind, (xy[0] + size[0] - 20, xy[1] + size[1] // 2 - 20), (1.0, 0.5))
 
 # a "+": something to buy for the ship. It doesn't buy it: l_ship asks first (l_ship_buy), then pays.
 # Its tooltip says what it gives and what it costs; its alt text names it (the tests click it by that name).
