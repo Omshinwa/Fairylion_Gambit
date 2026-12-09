@@ -38,3 +38,19 @@ init python:
             trans.zoom = chess_camera.zoom
             return 0 if st < 0.6 else None
         return _f
+
+    def free_side_of(piece) -> (int, str):
+        """Return an empty square next to piece, and the direction to drop a pilot there with chess.drop_with()
+        e.g. a pilot stepping out of a robot in a cutscene:
+            $ free_sq, free_dir = free_side_of(get('K'))
+            $ chess.drop_with(lelouch, free_sq, direction=free_dir)
+        Tries right, left, up, down; (None, None) if all four are taken."""
+        if chess[piece.pos + 1] == c.EMPTY:
+            return piece.pos + 1, 'right'
+        if chess[piece.pos - 1] == c.EMPTY:
+            return piece.pos - 1, 'left'
+        if chess[piece.x, piece.y + 1] == c.EMPTY:
+            return (piece.x, piece.y + 1), 'up'
+        if chess[piece.x, piece.y - 1] == c.EMPTY:
+            return (piece.x, piece.y - 1), 'down'
+        return None, None

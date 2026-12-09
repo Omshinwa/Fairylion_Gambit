@@ -235,13 +235,13 @@ define -1 SKILLLIST = {
 
     'stamina': Skill(_("HP Up"), effect ='stamina', type='once', cost=2,
                 desc='Increases max HP by 1.',),
-    'rest': Skill(_("Rest Up"), effect ='no_eff', type='once', cost=2,
+    'rest': Skill(_("Rest Up"), type='once', cost=2,
                 desc='When resting, restore 1 extra HP.', ),
 
-    'promote_q': Skill(_("Queen Promotion"),   effect='no_eff', type='once', cost=1,
+    'promote_q': Skill(_("Queen Promotion"), type='once', cost=1,
                 desc=_("When promoting: [pilot.name] can promote to a QUEEN.")),
     # args in SETUP type just tells the UI what it affects
-    '2-step':   Skill(_("Double-Step"), effect ='no_eff', type='setup', cost=1, args=['p'],
+    '2-step':   Skill(_("Double-Step"), type='setup', cost=1, args=['p'],
                 desc=_('When piloting a PAWN: can do a two-step move on its first move (if the board has at least 7 rows).'), ),
     'castle':   Skill(_("Castle"), effect ='castle', type='setup', cost=3, args=['k'],
                 desc=_('When piloting a KING, [pilot.name] can perform a Castle.'), ),
@@ -270,6 +270,12 @@ define -1 SKILLLIST = {
                 desc=_("Don't pay when driving a ROOK or QUEEN."), ),
 
     # TODO
+    'bad pilot': Skill(_("Bad Pilot"), type='once', cost=-2,
+                desc=_("Every driving skill costs 1 more EXP to learn."), ),
+
+    'VIP': Skill(_("VIP"), type='once', cost=2,
+                desc=_("The opponent will target this piece more."), ),
+
     'veteran': Skill(_("Veteran"), effect ='veteran', type='once', cost=3, condition="pilot.exp>=3",
                 desc=_("Trade 3 EXP to restore 1 HP."), ),
 
@@ -278,10 +284,10 @@ define -1 SKILLLIST = {
     'adrenaline': Skill(_("Adrenaline"), effect ='initiative', type='once', cost=0,
                 desc=_("If [pilot.name] is deployed with 1 HP and survive, at the end of the battle: restore 1 HP."), ),
 
-    'rookie': Skill(_("Fast-Learner"), effect ='no_eff', type='once', cost=2,
+    'rookie': Skill(_("Fast-Learner"), type='once', cost=2,
                 desc=_("Gains 1 extra EXP on deployments"), ),
 
-    'undo': Skill(_("Undo"), effect ='no_eff', type='once', cost=2,
+    'undo': Skill(_("Undo"), type='once', cost=2,
                 desc=_("Undo."), ),
 
     ### TAROT

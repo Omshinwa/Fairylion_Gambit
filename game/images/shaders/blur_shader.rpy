@@ -73,3 +73,23 @@ transform blur_masked(sigma=8.0, mask=""):
     shader "fairylion.masked_blur"
     u_sigma float(sigma)
     u_mask  mask
+
+init python:
+    def bubble_mask(rects, base="mask_itembar"):
+        """
+        A mask for blur_masked, built from where the bubbles are: `base` (a mask image, stretched to the screen)
+        plus, in white, the bubbles' frame (gui/bubble_frame.webp: sty_btn_button's background, also the infobox's)
+        at each ((x, y), (w, h)) of `rects`, where it is drawn (inside its button's margin). Its rounded corners too.
+        The same rects give back the same displayable, so the transform using it isn't rebuilt for nothing.
+        """
+        key = (base, tuple(rects))
+        if key not in bubble_mask.cache:
+            if not rects:
+                mask = base
+            else:
+                screen = (config.screen_width, config.screen_height)
+                shape = Transform(style.sty_btn_button.background, matrixcolor=Matrix([0, 0, 0, 4] * 4)) # alpha .58 inside -> opaque white
+                mask = Fixed(Transform(base, xysize=screen), *[Transform(shape, pos=pos, xysize=size) for pos, size in rects], xysize=screen)
+            bubble_mask.cache[key] = mask
+        return bubble_mask.cache[key]
+    bubble_mask.cache = {} # a function attribute, so not in the saves. A few entries: the deployment, the infobox's two sides

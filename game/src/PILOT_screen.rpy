@@ -67,7 +67,8 @@ screen s_character_info(pilot):
 
     button at t_interactive:
         align (0.0, 1.0)
-        action Call('l_tutorial', 'pilot')
+        # in a new context: closing the tutorial only removes the new context's copy of the blur
+        action Function(renpy.call_in_new_context, 'l_tutorial', 'pilot_' + tab, _clear_layers=False)
         add 'info_button'
 
     if show_debug_menu:
