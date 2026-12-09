@@ -4,6 +4,26 @@ This is specifically to handle the small infobox with the stats
 
 define INFOBOX_WIDTH = 450
 define INFOBOX_HEIGHT = 210
+define INFOBOX_YPOS = 720 # the robot's (and rubble's) box
+
+init python:
+    def infobox_blur_rects():
+        """
+        Where s_infobox draws a bubble now, for the blur behind it (bubble_mask, s_battlefield): the robot's or the
+        rubble's box (the pilots' have no frame), inside its button's margin. Same conditions as s_infobox, landscape.
+        """
+        if 'tutorial' in game.level or renpy.get_screen('s_character_info'): # tutorials: no s_chessboard_overlay
+            return []
+        if not (chess.ui['selected'] or chess.ui['inspected']):
+            return []
+        piece = chess.ui['inspected'] or chess.ui['selected']
+        if type(piece) is int: # we selected the board in the deployment phase
+            piece = chess.board[piece]
+        if type(piece) is not Robot_Piece or piece.fen == 'i':
+            return []
+        x = (config.screen_width - INFOBOX_WIDTH if prefs.battlefield_layout_left else 0) - 15 # the button's xpos -15
+        m = style.button.left_margin
+        return [((x + m, INFOBOX_YPOS + m), (INFOBOX_WIDTH - 2 * m, INFOBOX_HEIGHT - 2 * m))]
 
 screen s_infobox():
     if not renpy.get_screen('s_character_info'):
@@ -52,11 +72,11 @@ screen s_infobox():
                                     pass
                                 elif piece.fen == c.RUBBLE:
                                     vbox:
-                                        ypos 720
+                                        ypos INFOBOX_YPOS
                                         use s_battlefield_rubble(piece)
                                 else:
                                     vbox:
-                                        ypos 720
+                                        ypos INFOBOX_YPOS
                                         use s_battlefield_robot(piece)
                                     
                             elif isinstance(piece, Pilot):

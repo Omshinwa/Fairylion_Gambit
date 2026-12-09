@@ -108,13 +108,22 @@ label l_map_1_0:
     "Beat the empire..."
 
 init python:
+    def kallen_piece_1_0(engine):
+        """The piece Kallen is in: on foot, or in the KING's second seat once Lelouch rescued her (easy mode).
+        Seats hold Pilots on the board, pilot ids in the AI's copy (engine_utils copy)."""
+        for piece in engine.get_pieces(0):
+            for pilot in piece._pilot:
+                if pilot is not None and getattr(pilot, 'id', pilot) == 'kallen':
+                    return piece
+        return None
+
     # lessons:
-    # set a -c.MAX_SCORE and a c.MAX_SCORE condition 
+    # set a -c.MAX_SCORE and a c.MAX_SCORE condition
     def eval_map_1_0(self):
-        if self.get(0) is None: # get(0) is get(kallen)
+        kallen_on_board = kallen_piece_1_0(self)
+        if kallen_on_board is None:
             return -c.MAX_SCORE
-        # kallen_x = self.get_pilot('kallen').x
-        kallen_x = self.get(0).x
+        kallen_x = kallen_on_board.x
         if kallen_x == 0:
             return c.MAX_SCORE
         kallen_position_bonus = (6 - kallen_x) * 10
@@ -142,11 +151,12 @@ label l_map_1_0_endTurn:
         else:
             $ chess.drop_with('K', 'a5')
         $ get('K').pilot = lelouch
-        if g.difficulty == 'normal':
-            $ chess.CRITICAL[0].append(get('K'))
         kallen "?!"
         kallen "A Chessman KING?"
         lelouch "Let's get her out of here."
+        $ chess.CRITICAL[0].append(get('K'))
+        $ get('K')._pilot.append(None)
+        call l_tutorial('story_rescue')
     return
 
 label l_map_1_0_Win:
@@ -161,7 +171,13 @@ label l_map_1_0_Win:
         $ chess.drop('K', 'b6')
         $ get('K').pilot = lelouch
         with dissolve
-    
+    elif get(kallen) is get(lelouch): # easy: she rode out in the KING's second seat, she steps out
+        $ seats = get('K')._pilot
+        $ seats[seats.index(kallen)] = None
+        $ free_sq, free_dir = free_side_of(get('K'))
+        $ chess.drop_with(kallen, free_sq, direction=free_dir)
+        pause .5
+
     # kallen has to be at least 2 space away from lelouch
     if abs(get(lelouch).x - get(kallen).x) + abs(get(lelouch).y - get(kallen).y) > 2:
         move kallen 1 toward lelouch
@@ -173,14 +189,9 @@ label l_map_1_0_Win:
     kallen "Only royalty and high ranking officers are allowed to pilot a Chessman KING."
     kallen "Prince...?"
     $ get('K').pilot = None
-    if chess[get('K').pos + 1] == c.EMPTY:
-        $ chess.drop_with(lelouch, get('K').pos + 1, direction='right')
-    elif chess[get('K').pos - 1] == c.EMPTY:
-        $ chess.drop_with(lelouch, get('K').pos - 1, direction='left')
-    elif chess[get('K').x, get('K').y + 1] == c.EMPTY:
-        $ chess.drop_with(lelouch, (get('K').x, get('K').y + 1), direction='up')
-    elif chess[get('K').x, get('K').y - 1] == c.EMPTY:
-        $ chess.drop_with(lelouch, (get('K').x, get('K').y - 1), direction='down')
+    $ free_sq, free_dir = free_side_of(get('K'))
+    if free_sq is not None:
+        $ chess.drop_with(lelouch, free_sq, direction=free_dir)
     $ get('K').check_for_pilot()
     show lelouch at left
     pause 1

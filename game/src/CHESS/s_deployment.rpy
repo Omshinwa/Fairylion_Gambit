@@ -132,12 +132,34 @@ screen s_deployment_overlay():
             action Return()
 
 screen s_inventories():
-    $ PILOT_PANEL_YSIZE = 625
-    use s_inventory('pilot', (DEPLOY_PER_ROW * 100 + DEPLOY_MARGIN*2, PILOT_PANEL_YSIZE), (180-DEPLOY_MARGIN, -5))
-    use s_inventory('robot', (DEPLOY_PER_ROW * 100 + DEPLOY_MARGIN*2, 1110-PILOT_PANEL_YSIZE), (180-DEPLOY_MARGIN, PILOT_PANEL_YSIZE-25))
+    use s_inventory('pilot', *deploy_panels()['pilot'])
+    use s_inventory('robot', *deploy_panels()['robot'])
 
 define DEPLOY_MARGIN = 15
 define DEPLOY_PER_ROW = 3
+define PILOT_PANEL_YSIZE = 625
+
+init python:
+    def deploy_panels():
+        """(size, offset) of the pilot and robot panels of s_inventories. deploy_blur_rects draws from it too."""
+        xsize = DEPLOY_PER_ROW * 100 + DEPLOY_MARGIN * 2
+        x = 180 - DEPLOY_MARGIN
+        return {
+            'pilot': ((xsize, PILOT_PANEL_YSIZE), (x, -5)),
+            'robot': ((xsize, 1110 - PILOT_PANEL_YSIZE), (x, PILOT_PANEL_YSIZE - 25)),
+            }
+
+    def deploy_blur_rects():
+        """
+        Where the deployment's bubbles draw their frame, for the blur behind them (bubble_mask, s_battlefield):
+        the pilot and robot panels and the SORT BUTTON of s_inventory, inside sty_btn_button's margin.
+        """
+        m = style.sty_btn_button.left_margin
+        panels = deploy_panels()
+        rects = [(offset, size) for size, offset in panels.values()]
+        pilot_x, pilot_y = panels['pilot'][1]
+        rects.append(((pilot_x + DEPLOY_PER_ROW * 100 + 10, pilot_y), (90, 150))) # s_inventory's SORT BUTTON
+        return [((x + m, y + m), (w - 2 * m, h - 2 * m)) for (x, y), (w, h) in rects]
 
 screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
 
@@ -194,6 +216,9 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
         for element in inventory:
             if not element.deployed:
                 $ i += 1
+            # what the selected one can't go with: greyed and not draggable (below)
+            $ greyed = ((pilot_or_robot == 'pilot' and type(v_select) == Robot_Piece and v_select.fen != 'p' and not pilot_fits_robot(element, v_select.type))
+                or (pilot_or_robot == 'robot' and isinstance(v_select, Pilot) and element.fen != 'p' and not pilot_fits_robot(v_select, element.type)))
             drag:
                 drag_name element
                 xysize (100, 100)
@@ -218,10 +243,13 @@ screen s_inventory(pilot_or_robot, size=(1.0, 1.0), offset=(0,0)):
                                 draggable False
                                 hovered NullAction()
                                 
-                fixed: # sprite
-                    if v_select == element:
+                fixed: # sprite. Selected: yellow. Under the mouse (inspected, see hovered below): lit like a button,
+                    # unless greyed. A drag gets no hover event for t_interactive, so it's t_interactive_hovered (src/styles.rpy)
+                    if chess.ui['selected'] == element:
                         at transform:
                             matrixcolor ColorizeMatrix("#7e0000","#ff0")
+                    elif chess.ui['inspected'] == element and not greyed:
+                        at t_interactive_hovered
 
                     if pilot_or_robot == 'pilot': # greyed: can't drive the selected robot. SHIP: in a ship room. see src/PILOT_screen.rpy
                         use s_pilot_icon(element, greyed=(type(v_select) == Robot_Piece and v_select.fen != 'p' and not pilot_fits_robot(element, v_select.type)), ship=(ship_room_of(element) is not None))

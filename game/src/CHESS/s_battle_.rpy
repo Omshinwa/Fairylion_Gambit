@@ -4,19 +4,22 @@ screen s_battlefield(*args, **kwargs):
     zorder -2
     layer 'master'
 
-    use s_chess_dismiss()
-    use s_chessboard_bg(*args, **kwargs)
     fixed:
         xysize (config.screen_width, config.screen_height)
 
         if 'deployment' in g.state:
-            at blur_masked(sigma=16.0, mask="mask_deploybox")
+            # masks built from where the bubbles are (bubble_mask, images/shaders/blur_shader.rpy)
+            at blur_masked(sigma=16.0, mask=bubble_mask(deploy_blur_rects() + infobox_blur_rects()))
         elif 'battle' in g.state or 'deployment' in g.state and not 'tutorial' in game.level: # s_chessboard_overlay is shown
-            at blur_masked(sigma=16.0, mask="mask_itembar")
+            at blur_masked(sigma=16.0, mask=bubble_mask(infobox_blur_rects()))
         else:
             at blur_masked(sigma=16.0, mask="mask_sides")
 
-
+        # all that is behind the bubbles goes in this fixed, for its mask to blur it: the background image
+        # (s_chess_dismiss), the inspected pilots (s_chessboard_bg), the board. Same order as before, so the
+        # dismiss button stays under the board's pieces.
+        use s_chess_dismiss()
+        use s_chessboard_bg(*args, **kwargs)
         use s_chessboard_viewport(chess)
     if 'deployment' in g.state:
         use s_deployment_overlay()
