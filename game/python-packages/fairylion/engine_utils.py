@@ -292,6 +292,7 @@ class EngineUtils():
                 for piece in chess.PIECELIST[color][category]:
                     new_piece = Simple_Piece(piece.fen, piece.color, piece.pos, range=piece.range,
                                              movement=piece.movement, pid=piece.pid, engine=self, pilot=[p.id if p is not None else None for p in piece._pilot])
+                    new_piece.value = piece.value # a pilot's skill can change it (VIP)
                     self.board[piece.pos] = new_piece
                     
                     # Manually append to avoid unwanted side-effects from _append_piece
@@ -355,6 +356,10 @@ class EngineUtils():
             for piece_index in range(len(self.CRITICAL[color])):
                 if self.CRITICAL[color][piece_index].pid != other.CRITICAL[color][piece_index].pid:
                     return False
+        # same fen, but a pilot's skill can change a piece's value (VIP)
+        for sq, other_sq in zip(self.board, other.board):
+            if isinstance(sq, Simple_Piece) and isinstance(other_sq, Simple_Piece) and sq.value != other_sq.value:
+                return False
         return True
         
     def is_sync(self):

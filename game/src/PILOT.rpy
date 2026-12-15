@@ -198,9 +198,9 @@ init -2 python:
             for category in pilot.skills:
                 for skill in pilot.skills[category]:
                     if category == 'can_learn':
-                        price += SKILLLIST[skill].cost/3
+                        price += SKILLLIST[skill].value/3
                     else:
-                        price += SKILLLIST[skill].cost/1.5
+                        price += SKILLLIST[skill].value/1.5
             if precise:
                 return price
 

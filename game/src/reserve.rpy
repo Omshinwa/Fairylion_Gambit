@@ -30,7 +30,13 @@ label l_reserve(start_tab='pilots'):
 init python:
     def pilot_can_learn(pilot):
         """True if the pilot has enough EXP for one of their skills to learn."""
-        return any(SKILLLIST[skill].cost <= pilot.xp for skill in pilot.skills['can_learn'])
+        for skill in pilot.skills['can_learn']:
+            cost = SKILLLIST[skill].cost
+            if 'bad_pilot' in pilot.skills['once'] and skill.startswith('drive_'):
+                cost += 1
+            if cost <= pilot.xp:
+                return True
+        return False
 
 screen s_reserve(start_tab='pilots'):
     zorder 1

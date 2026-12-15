@@ -1,9 +1,10 @@
 init -2 python:
 
     class Skill():
-        def __init__(self, name, cost=0, desc='', type=None, effect='no_eff', args=[], **kwargs):
+        def __init__(self, name, cost=0, desc='', type=None, effect='no_eff', args=[], value=None, **kwargs):
             self.name = name
-            self.cost = cost
+            self.cost = cost # EXP needed to learn it
+            self.value = cost if value is None else value # what it adds to the pilot's value, see Pilot.price_euristic
 
             self.type = type
             # different types, check PILOT
@@ -193,18 +194,20 @@ init -2 python:
                 renpy.with_statement(dissolve)
         
         @staticmethod #setup
-        def fatigue(element, piece, *args):
-            global pilot
+        def fatigue(pilot, piece, *args):
             if chess.state == 'start':
-                pilot = element
                 f_inspect(piece)
-                renpy.say(getattr(character,pilot.id),_("{i}[pilot.name] Loses 1 Heart."))
+                renpy.say(getattr(character,pilot.id), renpy.substitute(_("{i}[pilot.name] Loses 1 Heart."), scope={'pilot': pilot}))
 
                 pilot.health -= 1
                 renpy.sound.play('sound/misc/menu_back.ogg')
                 if pilot.health <= 0:
                     pilot.die()
                 renpy.with_statement(dissolve)
+        
+        @staticmethod #setup
+        def VIP(pilot, piece, *args):
+            piece.value += 200
 
         @staticmethod
         def f_call_tarot(tarot):
@@ -269,13 +272,13 @@ define -1 SKILLLIST = {
     'mercenary_major': Skill(_("Discount Major Pieces"), effect ='mercenary_major', type='once', cost=4,
                 desc=_("Don't pay when driving a ROOK or QUEEN."), ),
 
-    # TODO
-    'bad pilot': Skill(_("Bad Pilot"), type='once', cost=-2,
+    'bad_pilot': Skill(_("Bad Pilot"), type='once', cost=-2,
                 desc=_("Every driving skill costs 1 more EXP to learn."), ),
 
-    'VIP': Skill(_("VIP"), type='once', cost=2,
+    'VIP': Skill(_("VIP"), type='setup', effect='VIP', cost=2,
                 desc=_("The opponent will target this piece more."), ),
 
+    # TODO
     'veteran': Skill(_("Veteran"), effect ='veteran', type='once', cost=3, condition="pilot.exp>=3",
                 desc=_("Trade 3 EXP to restore 1 HP."), ),
 
@@ -300,14 +303,19 @@ define -1 SKILLLIST = {
 
 
 label l_try_to_learn(pilot, skill):
-    if pilot.xp < SKILLLIST[skill].cost:
-        "Not enough EXP. [pilot()] has [pilot.xp] EXP, the skill [SKILLLIST[skill].name.upper()] requires [SKILLLIST[skill].cost] EXP."
+
+    $ cost = SKILLLIST[skill].cost
+    if 'bad_pilot' in pilot.skills['once'] and skill.startswith('drive_'):
+        $ cost += 1
+
+    if pilot.xp < cost:
+        "Not enough EXP. [pilot()] has [pilot.xp] EXP, the skill [SKILLLIST[skill].name.upper()] requires [cost] EXP."
         return
     
     menu:
-        "Learn [SKILLLIST[skill].name.upper()] for [SKILLLIST[skill].cost] EXP?"
+        "Learn [SKILLLIST[skill].name.upper()] for [cost] EXP?"
         "Yes":
-            $ pilot.xp -= SKILLLIST[skill].cost
+            $ pilot.xp -= cost
             $ pilot.learn(skill)
         "No":
             return

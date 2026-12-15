@@ -123,6 +123,7 @@ init -1 python:
                         chess._append_piece(self)
 
             self.range = Robot_Piece.get_range_of(self.fen, self.engine, self.color)
+            self.value = c.FEN_TO_VALUE[self.fen] # a setup skill can change it (VIP) so we set it everytime
             for pilot in self.drivers: # passengers' skills don't count
                 for skill in pilot.skills['setup']:
                     SKILLLIST[skill].effect(pilot, self)

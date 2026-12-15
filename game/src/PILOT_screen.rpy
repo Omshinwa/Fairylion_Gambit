@@ -296,7 +296,10 @@ screen s_pilot_tab_skills(pilot):
                                         add 'skill [skill]' xysize 112,112 alpha 0.8 nearest True
                                     else:
                                         add 'skill none' xysize 112,112 nearest True
-                                    text "[SKILLLIST[skill].cost]" style 'style_purple_text' color COLOR_HIGHLIGHT() align 0.5,0.5 text_align 0.5
+                                    $ cost = SKILLLIST[skill].cost
+                                    if 'bad_pilot' in pilot.skills['once'] and skill.startswith('drive_'):
+                                        $ cost += 1
+                                    text "[cost]" style 'style_purple_text' color COLOR_HIGHLIGHT() align 0.5,0.5 text_align 0.5
                                 fixed:
                                     xysize 380,112
                                     text SKILLLIST[skill].desc font "FONT_bold" size 35 color "#fff9" align 0.3,0.5 layout "subtitle":
