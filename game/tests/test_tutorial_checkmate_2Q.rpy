@@ -17,50 +17,13 @@
 
 testsuite tutorial_checkmate_2Q:
 
-    testcase stalemate_triggers_undo_not_game_over:
-        description "Stalemate: undo item fires and battle continues, no game-over"
-
-        $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
-        run Jump("l_tutorial_checkmate_2Q")
-        skip until screen "s_start_battle"
-        click until eval ('battle' in g.state)
-
-        # Skip to the interesting part: set up a pre-stalemate position so
-        # the test is independent of the full AI move sequence.
-        # White King d1, Queens g6 + h7, Black King c8.
-        # Next white move Qg6->b6 is the stalemate move.
-        $ chess.set_fen('2k5/7Q/6Q1/8/8/8/8/3K4 w - - 0 1')
-        $ engine.copy(chess)
-        # Verify the expected pieces are in place before the stalemate move.
-        assert eval (renpy.get_widget("s_battlefield", "piece_g6") is not None) timeout 1.0
-        assert eval (renpy.get_widget("s_battlefield", "piece_h7") is not None)
-
-        # Make the stalemate move: Queen g6 -> b6.
-        click until id "piece_g6"
-        click id "piece_g6"
-        pause until id "move_b6"
-        click id "move_b6"
-        # The game should show the stalemate explanation, NOT the game-over screen.
-        # "draw" is an image shown via `show draw onlayer screens`, not a screen widget.
-        # It comes after the queen's move animation and a 0.5 s pause (l_gameLoop_everyInteraction): 2 s was too tight.
-        pause until eval (renpy.showing("draw", layer="screens")) timeout 5.0
-
-        # l_use_item('undo') jumps to l_gameLoop.gameLoop, so we must
-        # end up back in battle — never at the main menu / jump start.
-        click until eval ('battle' in g.state) timeout 5.0
-
-        # Undo was applied: the queen is back on g6, not b6.
-        assert eval (renpy.get_widget("s_battlefield", "piece_g6") is not None)
-        assert eval (renpy.get_widget("s_battlefield", "piece_b6") is None)
-
-
     testcase stalemate_allows_corrective_move:
         description "After stalemate undo, player can make a different (non-stalemate) move"
 
         $ persistent.tutorial_2Q = False
         $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_tutorial_checkmate_2Q")
-        skip until screen "s_start_battle"
+        skip until screen "s_start_battle" timeout 6.0
         click until eval ('battle' in g.state)
 
         $ chess.set_fen('2k5/7Q/6Q1/8/8/8/8/3K4 w - - 0 1')

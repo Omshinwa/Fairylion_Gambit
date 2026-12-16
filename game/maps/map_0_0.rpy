@@ -53,7 +53,7 @@ label l_map_0_0:
     soldier_empire " They saw us!"
     # stanley "Tsk, forget it, let me inside the KING."
     stanley "Don't let any of them get away! We don't want reinforcements here."
-    $ game.custom_objective = _("Don't let any pawn reach the bottom.")
+    $ game.primary_objective = _("Don't let any pawn reach the bottom.")
     jump l_start_battle
 
 init python:

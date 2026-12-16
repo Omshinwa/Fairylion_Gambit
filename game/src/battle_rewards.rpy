@@ -5,40 +5,18 @@
 # (affinity_day_won in src/affinity.rpy).
 #
 #   roguelite:  after each won battle, l_result_screen (src/roguelike.rpy) calls l_battle_rewards.
-#   story mode: from map 1-0 on (not the tutorial maps 0-x), once per day, right before the new day:
-#               l_new_day (src/day.rpy) calls l_story_day_rewards. A day can have several battles
-#               (map 1-0 has two): who fought in any of them gets the EXP, the last one's checkmate gets the +2.
+#   story mode: after the battles with a deployment (from map 1-1 on), once per day, right before the new day:
+#               l_new_day (src/day.rpy) calls l_story_day_rewards. If a day has several battles, who fought in any
+#               of them gets the EXP, and the last one's checkmate gets the +2.
 #
-# Who fought is pilot.deployed: set by the deployment in roguelite. In story mode, it's every pilot on the
-# player's side when a battle starts (rewards_battle_start) or is won (rewards_battle_won).
+# Who fought is pilot.deployed, set by the deployment, or by the map for a pilot it puts on the board itself (kaworu in
+# map 1-1). The day's rewards reset it. Nobody deployed (maps 0-x and 1-0): no rewards.
 
 default rewards_checkmate = [] # pilots of the last won battle's checkmate (in story mode the board is gone by the rewards)
 default rewards_pending = False # story mode: a battle was won today, l_new_day shows the rewards
 default rewards_seats = set() # story mode: pairs of pilots who sat in the same CHESSMAN today (+3 affinity)
 
 init python:
-    def story_rewards_battle():
-        """True for a story battle that gets the rewards screen: maps 1-0 and later, and the random battles."""
-        if rogue:
-            return False
-        if getattr(game, 'random_battle', False): # see src/story_battles.rpy
-            return True
-        if not game.level.startswith('l_map_'):
-            return False
-        chapter = game.level[len('l_map_'):].split('_')[0] # 'l_map_1_0_bis' -> '1'
-        return chapter.isdigit() and int(chapter) >= 1
-
-    def rewards_mark_fighters():
-        """Story mode: every pilot on the player's side fought today (pilot.deployed, reset by the day's rewards)."""
-        for piece in chess.get_pieces(chess.player):
-            for pilot in piece.pilots:
-                pilot.deployed = True
-
-    def rewards_battle_start():
-        """Called when a battle starts (l_start_battle)."""
-        if story_rewards_battle():
-            rewards_mark_fighters()
-
     def rewards_checkmate_pilots():
         """Pilots of the piece that made the winning move, if it's the player's: they get +2 EXP."""
         if not chess.history:
@@ -52,9 +30,7 @@ init python:
         """Called when a battle is won (l_after_successful_mission), while the board is still there."""
         global rewards_checkmate, rewards_pending
         rewards_checkmate = rewards_checkmate_pilots()
-        if story_rewards_battle():
-            rewards_mark_fighters() # pilots who joined during the battle also fought (like lelouch's KING in map 1-0)
-            # pilots sharing a CHESSMAN: story mode has no ROBOTS list yet, its robots are the player's pieces
+        if not rogue and any(pilot.deployed for pilot in TEAM):
             rewards_seats.update(affinity_seat_pairs()) # see src/affinity.rpy
             rewards_pending = True
 

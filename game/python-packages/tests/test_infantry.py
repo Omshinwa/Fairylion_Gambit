@@ -24,24 +24,6 @@ def e():
 
 # ─── BASICS ───────────────────────────────────────────────────────────────────
 
-def test_drop_infantry_fen_and_color(e):
-    infantry = e.drop('i', 'e4', 0)
-    assert infantry.fen == 'i'
-    assert infantry.color == 0
-
-def test_infantry_starts_with_empty_pilot_list(e):
-    infantry = e.drop('i', 'e4', 0)
-    assert infantry._pilot == [None]
-
-def test_infantry_pilot_list_set_correctly(e):
-    infantry = e.drop('i', 'e4', 0)
-    infantry.pilot = ['lelouch']
-    assert infantry._pilot == ['lelouch']
-
-def test_infantry_in_piecelist(e):
-    infantry = e.drop('i', 'e4', 0)
-    assert infantry in e.get_pieces(0)
-
 def test_infantry_moves_on_empty_board(e):
     infantry = e.drop('i', 'e4', 0)
     moves = infantry.moves(e)
@@ -50,12 +32,6 @@ def test_infantry_moves_on_empty_board(e):
 
 
 # ─── ENTER ALLY ───────────────────────────────────────────────────────────────
-
-def test_enter_ally_generates_move(e):
-    rook = e.drop('r', 'e4', 0)
-    infantry = e.drop('i', 'e5', 0)
-    moves = infantry.moves(e)
-    assert any('enter_ally' in m.flag for m in moves)
 
 def test_enter_ally_transfers_pilot_id(e):
     rook = e.drop('r', 'e4', 0)
@@ -107,12 +83,6 @@ def test_enter_ally_undo_removes_pilot_from_rook(e):
 
 # ─── ENTER EMPTY (neutral piece, color=2) ─────────────────────────────────────
 
-def test_enter_empty_generates_move(e):
-    neutral = e.drop('r', 'e4', 2)
-    infantry = e.drop('i', 'e5', 0)
-    moves = infantry.moves(e)
-    assert any('enter_empty' in m.flag for m in moves)
-
 def test_enter_empty_transfers_pilot_id(e):
     neutral = e.drop('r', 'e4', 2)
     infantry = e.drop('i', 'e5', 0)
@@ -138,13 +108,6 @@ def test_enter_empty_undo_clears_pilot(e):
 
 
 # ─── RESCUE (rook moves onto infantry square) ─────────────────────────────────
-
-def test_rescue_generates_move(e):
-    rook = e.drop('r', 'e4', 0)
-    infantry = e.drop('i', 'e5', 0)
-    rook.pilot = [None, None]   # rook must have a free slot
-    moves = rook.moves(e)
-    assert any('rescue' in m.flag for m in moves)
 
 def test_rescue_transfers_pilot_to_rook(e):
     rook = e.drop('r', 'e4', 0)

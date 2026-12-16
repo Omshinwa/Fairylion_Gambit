@@ -46,7 +46,7 @@ RESERVE: list the pilots you have, their health and relationships, trigger conve
 
 SHIP: Unlocked after chapter 1. more details below
 
-PREPARATION: design predeployment formations for your team. for 6-wide and 8-wide maps. There are 20 formations, 5 on a page (4 pages): the first 10 are 8 wide (a 6-wide map leaves out their edge columns), the last 10 are 6 wide; each remembers the exact robots and who sits in them. The FORMATION button opens them, here and in the deployment, to LOAD, SAVE or RENAME one (`src/formations.rpy`).
+PREPARATION: design predeployment formations for your team. for 6-wide and 8-wide maps. There are 20 formations, 5 on a page (4 pages): the first 10 are 8 wide (a 6-wide map leaves out their edge columns), the last 10 are 6 wide; each remembers the class of each robot (any free one of that class will do) and who sits in it. The FORMATION button opens them, here and in the deployment, to LOAD, SAVE or RENAME one (`src/formations.rpy`).
 Choose the cards you will use from your tactic cards (gained from tarot skills). You order the tarot by preferences from the one you want the most to the least. Unlocked with the ship, after map 1-4.
 
 They click on the next dot for the next scripted fight.
@@ -86,7 +86,7 @@ Rooms are places in the ship where the player puts pilots to spend a day. Pilots
 # Pilots
 
 Each character can pilot certain robots. Each has a HEALTH, shown as HP (`hp` in the code, `max_health` in `PILOTS.csv`). It decreases by 1 every time they are captured in battle. Every pilot who doesn't fight rests by default and gets +1 HP, like in roguelike mode (`pilot.rest()` in `src/roguelike.rpy`).
-After each won battle, the rewards screen gives +1 EXP to every pilot who fought, rests the others (or gives their ship room's effect), and gives +2 EXP to the pilot(s) of the piece that made the checkmate (the winning move). In story mode it starts at map 1-0 (not during the tutorial maps 0-x) and shows once per day, on the world map right before the new day (`l_new_day`): a day can have several battles (map 1-0 has two), everyone who fought in one of them gets the +1 EXP, and the last battle's checkmate gets the +2. See `src/battle_rewards.rpy`.
+After each won battle, the rewards screen gives +1 EXP to every pilot who fought, rests the others (or gives their ship room's effect), and gives +2 EXP to the pilot(s) of the piece that made the checkmate (the winning move). In story mode it starts at map 1-1, the first battle with a deployment, and shows once per day, on the world map right before the new day (`l_new_day`): if a day has several battles, everyone who fought in one of them gets the +1 EXP, and the last battle's checkmate gets the +2. See `src/battle_rewards.rpy`.
 
 ## Pilot screen
 
@@ -107,7 +107,7 @@ Characters can die if they lose all their health. Then, when they should talk, t
 
 Each character has an affinity with every other character. Lelouch's affinity with a character is their Trust: how much the character trusts Lelouch and their faction. Otherwise, affinity is a number that increases:
 
-- +1 with each other for all pilots who fought on a won day (given with the day's EXP, from map 1-0 on).
+- +1 with each other for all pilots who fought on a won day (given with the day's EXP, from map 1-1 on).
 - +3 more for two pilots who sat in the same CHESSMAN (a robot with an extra seat).
 - +3 with each other for all pilots in the same room of the ship.
 - Story mode only: roguelite mode has no affinity.

@@ -1,12 +1,17 @@
 label l_pre_map_1_1:
     lelouch "Currently I control 3 CHESSMEN. 1 King, 1 Rook."
 
-# MAP 1-1: on the way to rendezvous point A, kallen and lelouch meet kaworu, kallen's friend.
-# oghi's men catch up with them: kaworu joins the team (TEAM) and pilots the spare PAWN of lelouch's convoy.
-# The enemy: a KING and minor pieces (a KNIGHT, and a BISHOP if the difficulty isn't easy).
-# Win: checkmate their KING. Lose: lelouch's KING is checkmated.
-# The next map is 1-2 (rendezvous point A). Until it's written, the random battles start after this one
-# (STORY_RANDOM_FROM in src/story_battles.rpy).
+# MAP 1-1: on the way to rendezvous point A, kallen and lelouch find kaworu, kallen's friend, on foot in the middle
+# of the road, and oghi's men on the other side of it: a KING and a BISHOP, whatever the difficulty.
+# The first fight with a deployment (story_map_setup): lelouch's KING, with a 2nd seat, and kallen's ROOK.
+# Win: the KING reaches the last row (or checkmates theirs). Lose: lelouch's KING is checkmated.
+# Optional: rescue kaworu (l_map_1_1_Win).
+#   - aboard a CHESSMAN at the end: kaworu joins the team
+#   - still on foot: left behind, in DEAD_OR_DESERT
+#   - taken: dead, like any pilot (l_pilot_death)
+# kaworu starts on the BISHOP's color and a step on foot changes color. The game's MCTS playing both sides (2026-12-16):
+# with a KING that runs to the last row kaworu is nearly always taken, with one that goes to kaworu first the rescue works.
+# The next map is 1-2 (rendezvous point A).
 
 label l_map_1_1:
     stop music
@@ -22,35 +27,29 @@ label l_map_1_1:
     kallen "So he's safe! Thank God."
     lelouch "But maybe not for long. If I got this intel, it's possible [name('the Holy Empire')] also got it."
     kallen "Let's hurry then! Where is he?"
-    lelouch "First, let's go to rendez-vous point A."
-    # switch scene
-    # a KING and a ROOK moves in the desert
-    # kaworu is here
-
-    # should my pieces be able to rescue yet?
+    lelouch "We gotta make a detour first, I have to meet up with some of my men."
+    kallen "Is it far?"
+    lelouch "We just need to cross this path."
     hide kallen
     hide lelouch
     with dissolve
 
-    $ game = Game('l_map_1_1')
-    $ TEAM = [p for p in TEAM if p is not kaworu] or [kallen, lelouch] # kaworu joins below
-    $ chess = Chess_control((6,6), bg='desert', bg_board='sand')
-    $ chess.set_fen("6/6/6/6/6/6")
-    show screen s_battlefield(chess) with dissolve
-    $ chess.drop_with('K', 'a1')
-    $ get('K').pilot = lelouch
+    $ TEAM = [p for p in TEAM if p is not kaworu] or [kallen, lelouch] # kaworu is added below
+    $ ROBOTS = [story_new_robot(fen) for fen in 'kr']
+    $ story_map_setup('l_map_1_1', "8/8/8/8/8/8/8/8 w - - 0 1", bg='desert', bg_board='sand') 
     play sound 'sound/board/tank.wav'
-    $ chess.drop_with('R', 'a2')
-    $ get('R').pilot = kallen
-    pause 0.3
-    move kallen 5 right time 0.5
-    move lelouch 1 right time 0.4
+    show screen s_battlefield(chess) with dissolve
     pause 0.3
 
-    # kaworu runs to them, on foot
-    $ chess.drop_with(kaworu, 'd4', 0, direction='up')
-    pause 0.2
-    move kaworu 1 down time 0.4
+    $ chess.drop_with(kaworu, 'd8', 0)
+    move kaworu 1 down time 1.0
+    $ chess.drop_with('k', 'e8')
+    $ chess.drop_with('b', 'd8')
+    python:
+        get(kaworu).unmovable = True # the deployment can't move kaworu
+        TEAM.append(kaworu) # to die like any pilot if taken (l_pilot_death), and come back with an undo
+        kaworu.deployed = True # on the board: not in the deployment's reserve
+        kaworu.health = 1 # on foot: taken once is dead. Back to full health once rescued (l_map_1_1_Win)
 
     show kaworu at left
     show kallen at right
@@ -69,15 +68,13 @@ label l_map_1_1:
     hide kallen
     with dissolve
 
-    lelouch "Introductions can wait. We were followed."
+    lelouch "Introductions can wait. The road is blocked."
     $ chess_camera.center_on()
     play sound 'sound/board/tank.wav'
-    $ chess.drop_with('k', 'd6')
+    $ chess.drop_with('k', 'e8')
     pause 0.2
     play sound 'sound/board/tank.wav'
-    $ chess.drop_with('n', 'b6')
-    if g.difficulty != 'easy':
-        $ chess.drop_with('b', 'e6')
+    $ chess.drop_with('b', 'c8')
     with dissolve
 
     show soldier_kingdom at right
@@ -92,37 +89,36 @@ label l_map_1_1:
     hide kaworu
     hide kallen
     with dissolve
-    lelouch "Not if you're in a CHESSMAN."
-    lelouch "I control three CHESSMEN. A KING, a ROOK..."
-    play sound 'sound/board/tank.wav'
-    $ chess.drop_with('P', 'd2', 2, direction='down')
-    pause 0.3
-    lelouch "...and a PAWN my convoy left behind. Nobody pilots it."
-    lelouch "Can you pilot a PAWN?"
-    show kaworu at left
-    kaworu "Leave it to me!"
-    move kaworu 1 down time 0.4 # kaworu enters the PAWN
-    $ TEAM.append(kaworu)
-    kaworu "It's a bit cramped... but it moves!"
+    lelouch "My KING has a second seat. Your friend can ride with me, if we get there in time."
+    lelouch "But we can't win a long fight here. As soon as my KING is across, we leave."
     show kallen at right
-    kallen "[kaworu()], stay close to my ROOK. A PAWN can't take a hit like I can."
-    hide kaworu
-    hide kallen
-    with dissolve
-    lelouch "They brought a KING. Only an officer pilots one: that's who gives the orders."
-    lelouch "Checkmate it, and the rest will run."
+    kallen "I'm not leaving without [kaworu()]!"
+    hide kallen with dissolve
 
-    $ game.custom_objective = _("Checkmate the enemy KING.")
-    $ chess.side = chess.player # the scripted moves above don't leave the turn to the player
-    jump l_start_battle
+    $ game.primary_objective = _("Bring the KING to the other side.")
+    $ game.optional_objective = _("Rescue [kaworu()].")
+    $ chess_camera.center_on()
+    jump l_deployment
+
+init python:
+    def eval_map_1_1(self):
+        """The KING on the last row wins, and each row it climbs counts, so the AI tries to stop it."""
+        king_y = self.POS_TO_XY[self.PIECELIST[0]['K'][0].pos][1]
+        if king_y == self.size[1] - 1:
+            return c.MAX_SCORE
+        return self.eval_default() + king_y * 20
 
 label l_map_1_1_start:
-    call l_tutorial('story_health') # kaworu has 2 HP: a destroyed CHESSMAN costs HP
+    $ chess.goal = eval_map_1_1
+    $ chess.stalemate_flag = 2 # the one who gets stalemated loses
+    call l_tutorial('story_health') # kaworu has 1 HP: one hit is death
     return
 
 label l_map_1_1_endTurn:
-    if not get('n') and not_done('1', 'onceEveryFight'): # their KNIGHT was destroyed
-        soldier_kingdom "Our KNIGHT is down! Hold the line!"
+    if get(kaworu) and get(kaworu).fen != 'i' and not_done('rescue', 'onceEveryFight'): # kaworu is aboard
+        kaworu "It's a bit cramped... but I'm in!"
+    if not get('b') and not_done('1', 'onceEveryFight'): # their BISHOP was destroyed
+        soldier_kingdom "Our BISHOP is down! Hold the line!"
     return
 
 label l_map_1_1_Lost:
@@ -131,7 +127,7 @@ label l_map_1_1_Lost:
 
 label l_map_1_1_Win:
     show soldier_kingdom at right
-    soldier_kingdom "Retreat! Tell [oghi()] the Lion has friends now!"
+    soldier_kingdom "They got through! Tell [oghi()] the Lion has friends now!"
     hide soldier_kingdom
     with dissolve
 
@@ -144,6 +140,19 @@ label l_map_1_1_Win:
         lelouch "Rendezvous point A is still far. We leave now."
         return
 
+    if get(kaworu).fen == 'i': # still on foot: left behind
+        show kaworu at left
+        kaworu "[kallen.name!u]! WAIT."
+        show lelouch at right
+        lelouch "We can't wait on useless pilots."
+        hide kaworu
+        $ TEAM.remove(kaworu)
+        $ DEAD_OR_DESERT.append(kaworu)
+        show kallen at left
+        kallen "..."
+        return
+
+    $ kaworu.health = kaworu.max_health
     show kaworu at left
     show kallen at right
     kaworu "Phew... We did it!"
@@ -151,7 +160,7 @@ label l_map_1_1_Win:
     kaworu "I told you, I came to help. I'm not going back."
     hide kaworu
     show lelouch at left
-    lelouch "Then keep the PAWN."
+    lelouch "Then you'll need a CHESSMAN. There's an empty PAWN in my convoy, take it."
     lelouch "Someone who walks into a battlefield alone is either a fool, or someone I can use."
     show kaworu at left
     kaworu "...Which one am I?"

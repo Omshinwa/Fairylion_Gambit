@@ -24,6 +24,7 @@ default done_flag = {'oncePerFight':set(), 'oncePerRun':set(), 'onceEveryFight':
 init python:
     class Game():
         # handles event stuff for a single battle.
+        primary_objective = optional_objective = None # for the games of old saves, see game_after_load
         def __init__(self, level=None, **kwargs):
             global chess
             # self.player = chess.player # by default we play from White's perspective
@@ -43,7 +44,8 @@ init python:
 
             self.undoable_move = -1
 
-            self.custom_objective = None # text display for the start battle screen
+            self.primary_objective = None # text display for the start battle screen
+            self.optional_objective = None # same, for an optional mission (OPTIONAL: ...)
 
             for key,value in kwargs.items():
                 setattr(self, key, value)
@@ -67,12 +69,22 @@ init python:
         def turnLeft(self):
             return self.max_turn - self.turn
 
+    def game_after_load():
+        """A save from when primary_objective was called custom_objective: its battle gets the new name."""
+        battle = getattr(store, 'game', None)
+        if hasattr(battle, 'custom_objective'):
+            battle.primary_objective = battle.custom_objective
+            del battle.custom_objective
+
     class DotDict:
         # convert dict to set them as attribute, usage example:
         # self.ui['animation_move'] = DotDict(piece=None, fr=None, to=None, time=None)
         # Usage: self.ui['animation_move'].piece
         def __init__(self, **kwargs):
             self.__dict__.update(kwargs)
+
+init 1 python: # after the define of config.after_load_callbacks (src/debug.rpy)
+    config.after_load_callbacks.append(game_after_load)
 
 label l_after_successful_mission:
     $ rewards_battle_won() # who fought and the checkmate, for the rewards screen (src/battle_rewards.rpy)

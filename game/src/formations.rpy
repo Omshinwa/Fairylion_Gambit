@@ -15,8 +15,8 @@
 #     The WIDE button toggles the board's width. 6 WIDE shows the draft as a 6-wide battle would: the edge columns' robots
 #     and pilots are back in the reserve, but the draft keeps them, and 8 WIDE puts them back (unless they were placed somewhere else meanwhile).
 #     LOAD switches it to the formation's width.
-#   - A formation remembers the exact robots, by their uid (robot_uid: robots are made again before every battle), and who sits in them.
-#     The pawn row only remembers the pilots: any PAWN robot left will do, like in the deployment.
+#   - A formation remembers the class of each robot and who sits in it: any free robot of the class will do, they're all the same
+#     (their upgrades are their class's, src/robot_upgrades.rpy). The pawn row only remembers the pilots.
 #   - In the deployment, LOAD skips whatever can't be placed: a robot that's gone, a pilot who died or left, or won't risk their
 #     last heart (src/loyalty.rpy), a square under RUBBLE. Pilots in a ship room leave it to fight.
 #     SAVE keeps what's on the board: from a 6-wide board, the formation's edge columns are empty.
@@ -30,37 +30,32 @@ define FORMATION_CELL = 44 # a square of the FORMATION screen's previews: 5 card
 # the FORMATION panel: the bubble of the buttons, dark and see-through. Its image is only about 60% opaque:
 # OpacityMatrix above 1 makes it about 80% (the matrix scales the premultiplied color too, which keeps it dark)
 define FORMATION_PANEL_BACKGROUND = Frame(Transform('gui/bubble_frame.webp', matrixcolor=TintMatrix('#303848') * OpacityMatrix(1.3)), 55, 55, 40, 40)
-# a slot: None (empty), or {'back': {x: (robot uid, robot type, [pilots])}, 'pawns': {x: pilot}}, x on an 8-wide board
+# a slot: None (empty), or {'back': {x: (robot type, [pilots])}, 'pawns': {x: pilot}}, x on an 8-wide board
 # (a 6-wide formation only has x from 1 to 6)
 default formations = [None] * FORMATION_SLOTS
 default formation_names = [None] * FORMATION_SLOTS # None: 'FORMATION 1', 'FORMATION 2'... (formation_name)
-default robot_next_uid = 1
 default formation_editing = False # the PREPARATION menu is open
 default formation_draft = None # what's on the PREPARATION menu's board, as a formation
 default formation_return = None # (g.state, game) of the world map, given back when the menu closes
 
 init python:
-    def robot_uid(robot):
-        """The robot's permanent id. It survives story_robots_refresh (src/story_battles.rpy), which makes every robot again before a battle."""
-        uid = getattr(robot, 'uid', None)
-        if uid is None:
-            uid = robot.uid = store.robot_next_uid
-            store.robot_next_uid += 1
-        return uid
-
     def formation_empty(formation):
         return formation is None or not (formation['back'] or formation['pawns'])
 
     def formation_after_load():
         """A save from when formations were called team presets: they get the new names.
         A save from when there were fewer formations: the new ones are empty.
-        A save from when they were all 8 wide: the 6-wide ones lose their edge columns."""
+        A save from when they were all 8 wide: the 6-wide ones lose their edge columns.
+        A save from when robots had an id, (id, type, pilots): the formations lose it."""
         for old, new in (('team_presets', 'formations'), ('team_preset_names', 'formation_names'), ('team_preset_draft', 'formation_draft')):
             if hasattr(store, old):
                 setattr(store, new, getattr(store, old))
                 delattr(store, old)
         for slots in (store.formations, store.formation_names):
             slots.extend([None] * (FORMATION_SLOTS - len(slots)))
+        for formation in store.formations + [store.formation_draft]:
+            if formation:
+                formation['back'] = {x: square[-2:] for x, square in formation['back'].items()}
         for slot, formation in enumerate(store.formations):
             store.formations[slot] = formation_crop(formation, formation_width(slot))
 
@@ -101,16 +96,17 @@ init python:
             piece = chess.board[chess.XY_TO_POS[x][0]]
             if (isinstance(piece, Robot_Piece) and piece.fen != c.RUBBLE and piece.color != 1
                     and (piece.pilots or not formation_is_king(piece))):
-                back[x - shift] = (robot_uid(piece), piece.type, list(piece.pilots))
+                back[x - shift] = (piece.type, list(piece.pilots))
             piece = chess.board[chess.XY_TO_POS[x][1]]
             if isinstance(piece, Robot_Piece) and piece.color != 1 and piece.type == '^' and piece.pilot:
                 pawns[x - shift] = piece.pilot
         if old:
-            robots_on_board = [uid for uid, robot_type, pilots in back.values()]
-            pilots_on_board = [pilot for uid, robot_type, pilots in back.values() for pilot in pilots] + list(pawns.values())
-            for x, (uid, robot_type, pilots) in old['back'].items():
-                if not 0 <= x + shift < width and uid not in robots_on_board:
-                    back[x] = (uid, robot_type, [pilot for pilot in pilots if pilot not in pilots_on_board])
+            owned = dict(robot_classes()) # src/robot_upgrades.rpy
+            pilots_on_board = [pilot for robot_type, pilots in back.values() for pilot in pilots] + list(pawns.values())
+            for x, (robot_type, pilots) in old['back'].items():
+                used = len([square for square in back.values() if square[0] == robot_type])
+                if not 0 <= x + shift < width and used < owned.get(robot_type, 0): # one is left for the edge column
+                    back[x] = (robot_type, [pilot for pilot in pilots if pilot not in pilots_on_board])
             for x, pilot in old['pawns'].items():
                 if not 0 <= x + shift < width and pilot not in pilots_on_board:
                     pawns[x] = pilot
@@ -123,10 +119,10 @@ init python:
             if chess.POS_TO_XY_POV(pos)[1] <= 1 and isinstance(piece, Robot_Piece) and piece.fen != c.RUBBLE and piece.color != 1:
                 f_undeploy(piece)
 
-    def formation_robot(uid):
-        """The robot of ROBOTS with this uid, if it's not on the board yet."""
+    def formation_robot(robot_type):
+        """A robot of this class that's not on the board yet."""
         for robot in ROBOTS:
-            if robot_uid(robot) == uid and not robot.deployed:
+            if robot.type == robot_type and not robot.deployed:
                 return robot
         return None
 
@@ -140,14 +136,14 @@ init python:
         formation_undeploy()
         missing = []
         shift = formation_shift(chess.size[0])
-        for x, (uid, robot_type, pilots) in sorted(formation['back'].items()):
+        for x, (robot_type, pilots) in sorted(formation['back'].items()):
             names = [pilot.name for pilot in pilots]
             if not 0 <= x + shift < chess.size[0]:
                 continue # an edge column: the board is narrower than the formation
             pos = chess.XY_TO_POS[x + shift][0]
             robot = chess.board[pos]
             if not formation_is_king(robot): # the KING is already on its square
-                robot = formation_robot(uid)
+                robot = formation_robot(robot_type)
                 if robot is None or not chess.deploy_can_drop_here(robot, pos):
                     missing += [c.FEN_TO_PIECE[DEFAULT_ROBOT[robot_type]].upper()] + names
                     continue
@@ -225,7 +221,7 @@ init python:
                 if formation and y == 1 and x in formation['pawns']:
                     fen, pilots = 'p', [formation['pawns'][x]]
                 elif formation and y == 0 and x in formation['back']:
-                    fen, pilots = DEFAULT_ROBOT[formation['back'][x][1]], formation['back'][x][2]
+                    fen, pilots = DEFAULT_ROBOT[formation['back'][x][0]], formation['back'][x][1]
                 elif y == 0 and x == FORMATION_WIDTH // 2:
                     fen = 'k' # the KING is always there
                 robot = "white {} merida".format(c.FEN_TO_PIECE[fen]) if fen else None
@@ -246,15 +242,10 @@ init python:
         chess = Chess_control((width, 2))
         chess.side = 'move_first'
         chess.ui['moves'] = {}
-        # the robots are made after the board: a robot computes its moves on the board it was made for
-        story_robots_refresh()
-        for pilot in TEAM:
-            pilot.deployed = False
+        story_reserve_reset() # src/story_battles.rpy
         king = story_king()
         if king:
             chess.drop(king, chess.XY_TO_POS[width // 2][0])
-        Pilot.sort(TEAM, 'default')
-        ROBOTS.sort(key=lambda element: (-element.value, element.fen == 'n'))
         game = Game('l_formations')
         renpy.show_screen('s_battlefield', chess) # its argument is the board
 

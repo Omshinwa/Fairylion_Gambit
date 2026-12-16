@@ -213,10 +213,21 @@ init -2 python:
         def f_call_tarot(tarot):
             renpy.call('l_use_tarot', tarot)
 
-    class Tarot_skill(Skill):
+    class TarotSkill(Skill):
         def __init__(self, tarot, desc, type='trigger', **kwargs):
             super().__init__(tarot, type=type, desc=desc, effect ='f_call_tarot', args=[tarot], **kwargs)
 # desc=desc.replace(' \n ', '')
+
+    def skill_cost(pilot, skill):
+        """EXP this pilot needs to learn the skill (its id in SKILLLIST)."""
+        cost = SKILLLIST[skill].cost
+        if 'bad_pilot' in pilot.skills['once'] and (skill.startswith('drive_') or skill in DRIVING_RELATED_SKILLS):
+            cost += 1
+        return cost
+
+# ids of the skills that cost 1 more EXP with bad_pilot, on top of every 'drive_' skill (always included)
+define -1 DRIVING_RELATED_SKILLS = ['2-step', 'promote_q', 'castle', 'old_castle', 'pacifist', 'initiative', ]
+
 define -1 SKILLLIST = {
     ##driving skills
     'drive_p':  Skill(_("Pawn"),   effect='drive', type='once', args=['^','p'], cost=1,
@@ -246,7 +257,7 @@ define -1 SKILLLIST = {
     # args in SETUP type just tells the UI what it affects
     '2-step':   Skill(_("Double-Step"), type='setup', cost=1, args=['p'],
                 desc=_('When piloting a PAWN: can do a two-step move on its first move (if the board has at least 7 rows).'), ),
-    'castle':   Skill(_("Castle"), effect ='castle', type='setup', cost=3, args=['k'],
+    'castle':   Skill(_("Castle"), effect ='castle', type='setup', cost=2, args=['k'],
                 desc=_('When piloting a KING, [pilot.name] can perform a Castle.'), ),
     'old_castle':   Skill('Ancient Castle', effect ='castle',  type='setup', cost=2, args=['k'],
                 desc=_('When piloting a KING, the piece can Ancient Castle.'),),
@@ -272,7 +283,7 @@ define -1 SKILLLIST = {
     'mercenary_major': Skill(_("Discount Major Pieces"), effect ='mercenary_major', type='once', cost=4,
                 desc=_("Don't pay when driving a ROOK or QUEEN."), ),
 
-    'bad_pilot': Skill(_("Bad Pilot"), type='once', cost=-2,
+    'bad_pilot': Skill(_("Bad Pilot"), type='once', cost=-3,
                 desc=_("Every driving skill costs 1 more EXP to learn."), ),
 
     'VIP': Skill(_("VIP"), type='setup', effect='VIP', cost=2,
@@ -295,18 +306,16 @@ define -1 SKILLLIST = {
 
     ### TAROT
     
-    'fool' : Tarot_skill('fool', _("Pass \n your turn.")),
-    'magicien' : Tarot_skill('magicien', _("Go back \n one turn.")),
-    'high priestess' : Tarot_skill('high priestess', _("Get a move suggestion")),
-    'empress' : Tarot_skill('empress', _("Move the Queen to any empty square.")),
+    'fool' : TarotSkill('fool', _("Pass \n your turn.")),
+    'magicien' : TarotSkill('magicien', _("Go back \n one turn.")),
+    'high priestess' : TarotSkill('high priestess', _("Turn one of your pieces (except pawn) into a Bishop")),
+    'empress' : TarotSkill('empress', _("Move the Queen to any empty square.")),
 }
 
 
 label l_try_to_learn(pilot, skill):
 
-    $ cost = SKILLLIST[skill].cost
-    if 'bad_pilot' in pilot.skills['once'] and skill.startswith('drive_'):
-        $ cost += 1
+    $ cost = skill_cost(pilot, skill)
 
     if pilot.xp < cost:
         "Not enough EXP. [pilot()] has [pilot.xp] EXP, the skill [SKILLLIST[skill].name.upper()] requires [cost] EXP."

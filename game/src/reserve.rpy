@@ -31,10 +31,7 @@ init python:
     def pilot_can_learn(pilot):
         """True if the pilot has enough EXP for one of their skills to learn."""
         for skill in pilot.skills['can_learn']:
-            cost = SKILLLIST[skill].cost
-            if 'bad_pilot' in pilot.skills['once'] and skill.startswith('drive_'):
-                cost += 1
-            if cost <= pilot.xp:
+            if skill_cost(pilot, skill) <= pilot.xp:
                 return True
         return False
 

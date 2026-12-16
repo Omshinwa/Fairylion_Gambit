@@ -6,7 +6,7 @@ label l_map_1_0:
     "3 years later into the conflict-"
 
     $ game = Game('l_map_1_0')
-    $ TEAM = [kallen, lelouch] # the flashback team of map 0-4 is over (TEAM is shown by the rewards screen)
+    $ TEAM = [kallen, lelouch] # the flashback team of map 0-4 is over
     $ chess = Chess_control((5,5), bg='desert', bg_board='sand')
     $ chess.set_fen("5/5/5/5/5")
     $ chess.drop(kallen, 'c3', 0)
@@ -97,7 +97,7 @@ label l_map_1_0:
     # hide nunnally
     # with dissolve
 
-    $ game.custom_objective = _("[kallen()] escapes (reaches column A).")
+    $ game.primary_objective = _("[kallen()] escapes (reaches column A).")
     jump l_start_battle
 
     move kallen 1 left
@@ -227,7 +227,7 @@ label l_map_1_0_bis:
     kallen "Defeat... [name('the Holy Empire')]..."
 
     $ game = Game('l_map_1_0_bis')
-    $ game.custom_objective = _("Enter the ROOK and take arms.")
+    $ game.primary_objective = _("Enter the ROOK and take arms.")
     jump l_start_battle
 
 label l_map_1_0_bis_start:

@@ -16,8 +16,8 @@ init python:
 label l_map_select:
     $ g.items['undo'] += 3
     $ reset_board()
-    if not ship_unlocked and story_random_part(): # the written maps are over: random battles, the ship and robots
-        $ story_random_start() # see src/story_battles.rpy
+    if story_random_part(): # the written maps are over: random battles (src/story_battles.rpy) and the ship
+        $ ship_unlocked = True
     scene onlayer screens
     scene
     $ world_map_open() # the camera starts on the cleared map's spot, see src/world_map.rpy
@@ -55,13 +55,12 @@ screen s_map_select(over_battle=False):
     default current_chapter = str(g.progress//100)
     default current_mission = str(g.progress%100)
 
-    $ next_battle = story_next_battle(current_chapter, current_mission) # a written map, or a random battle (src/story_battles.rpy)
-
     # the map, zoomed in on the route of the story maps, or the whole world (src/world_map.rpy)
     $ zoom = world_map_zoom()
     $ progress = int(current_chapter) * 100 + int(current_mission)
+    $ random_battle = story_random_part(progress) # the written maps are over (src/story_battles.rpy)
     $ spot = world_map_spot(progress)
-    $ route = [] if story_random_part(progress) else world_map_route(progress) # the cleared spots of the chapter, then this one
+    $ route = [] if random_battle else world_map_route(progress) # the cleared spots of the chapter, then this one
     fixed at t_world_map_camera:
         xysize (int(WORLD_MAP_SIZE[0] * zoom), int(WORLD_MAP_SIZE[1] * zoom))
         add Transform('map', zoom=zoom)
@@ -82,7 +81,7 @@ screen s_map_select(over_battle=False):
             if over_battle: # the battle under it, as it was; the pilots get their cockpit back (src/debug.rpy)
                 action Play('audio', 'sound/UI/enter_142.wav'), Function(set_char_on_battlefield), Hide('s_map_over_battle', dissolve)
             else:
-                action Function(update_local_checkpoint_and_autosave), Play('audio', 'sound/UI/enter_142.wav'), Jump(next_battle)
+                action Function(update_local_checkpoint_and_autosave), Play('audio', 'sound/UI/enter_142.wav'), Jump(STORY_BATTLE_LABEL if random_battle else 'l_map_'+current_chapter+'_'+current_mission)
 
         if un_shop_open(): # the United Nations sell CHESSMEN and upgrades, see src/un_shop.rpy
             button at t_interactive:
@@ -97,7 +96,7 @@ screen s_map_select(over_battle=False):
                         use s_money(30)
 
     button at t_interactive:
-        if next_battle == STORY_BATTLE_LABEL:
+        if random_battle:
             text _('RANDOM BATTLE') style 'style_3d_big_txt' pos 20,20
         else:
             text 'MISSION [current_chapter]-[current_mission]' style 'style_3d_big_txt' pos 20,20

@@ -42,7 +42,7 @@ label l_map_1_4:
     show bg castle:
         xysize (1.0, 1.0)
     $ story_map_setup('l_map_1_4', "1r1kb1/4p1/1#2#1/3#2/6/6 w - - 0 1", bg='castle', bg_board='sand')
-    $ game.custom_objective = _("Checkmate the enemy KING.")
+    $ game.primary_objective = _("Checkmate the enemy KING.")
     show screen s_battlefield(chess)
     hide black onlayer screens with dissolve
 

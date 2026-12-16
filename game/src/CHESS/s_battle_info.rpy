@@ -205,11 +205,9 @@ screen s_battlefield_rubble(piece, scale=1): # RUBBLE (c.RUBBLE): no pilot and n
                 at t_interactive
             vbox:
                 hbox: # NAME
-                    xpos INFOBOX_WIDTH//10
+                    xalign .8
                     ypos 8
-                    text "MODEL:" yalign 0.5 size 25 font "fonts/DRAMEDYXY.ttf" color "#fff"
-                    $ kerning = (8 - len(c.FEN_TO_PIECE[piece.fen]))*4
-                    text "{k=[kerning]}[c.FEN_TO_PIECE[piece.fen].capitalize()]" style 'style_purple_text' color COLOR_HIGHLIGHT()
+                    text "{k=8}Rubble" style 'style_purple_text' color COLOR_HIGHLIGHT()
                     add 'info_button' yalign 0.5
                 add Solid("#0005") xysize(0.5, 3) ypos 5 xpos INFOBOX_WIDTH//4
                 hbox:

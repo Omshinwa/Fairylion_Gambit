@@ -18,6 +18,9 @@ testsuite formations:
         $ done_flag["oncePerRun"].add('tuto_deployment')
         $ done_flag["oncePerRun"].add('tuto_loyalty') # its tutorial card would eat the clicks (src/loyalty.rpy)
 
+    teardown:
+        $ g.state = {'cutscene'} # not {'deployment'}: l_start_battle would run its deployment checks in the next suites
+
     before testcase:
         $ rogue = False
         $ ship_unlocked = True
@@ -64,9 +67,9 @@ testsuite formations:
         click "SAVE"
         pause until eval (formations[1] is not None)
         $ formation = formations[1]
-        assert eval (formation['back'][1] == (robot_uid(rook), '+', [kallen]))
-        assert eval (formation['back'][4][1:] == ('#', [lelouch]))
-        assert eval (formation['back'][6] == (robot_uid(knight), 'L', [kaworu]))
+        assert eval (formation['back'][1] == ('+', [kallen]))
+        assert eval (formation['back'][4] == ('#', [lelouch]))
+        assert eval (formation['back'][6] == ('L', [kaworu]))
         assert eval (formation['pawns'] == {2: nunnally})
         assert eval (renpy.get_screen('s_formations') is not None) # still open: its preview shows the new formation
 
@@ -82,8 +85,7 @@ testsuite formations:
     testcase editor_loads_a_formation:
         description "LOAD puts a formation on the PREPARATION menu's board, which is still there at the next visit"
 
-        $ king, rook, knight = [[robot for robot in ROBOTS if robot.type == t][0] for t in '#+L']
-        $ formations[3] = {'back': {1: (robot_uid(rook), '+', [kallen]), 4: (robot_uid(king), '#', [lelouch]), 6: (robot_uid(knight), 'L', [kaworu])}, 'pawns': {2: nunnally}}
+        $ formations[3] = {'back': {1: ('+', [kallen]), 4: ('#', [lelouch]), 6: ('L', [kaworu])}, 'pawns': {2: nunnally}}
         run Jump('l_test_formations_editor')
         pause until eval (formation_editing and renpy.get_screen('s_battlefield') is not None)
         assert eval (chess.board[chess.TO_POS('b1')] is c.EMPTY)
@@ -109,9 +111,8 @@ testsuite formations:
     testcase editor_load_takes_the_formation_width:
         description "LOAD in the PREPARATION menu switches the board to the formation's width: 6 for FORMATION 11 to 20, 8 for the others"
 
-        $ king, rook, knight = [[robot for robot in ROBOTS if robot.type == t][0] for t in '#+L']
-        $ formations[10] = {'back': {1: (robot_uid(rook), '+', [kallen]), 4: (robot_uid(king), '#', [lelouch])}, 'pawns': {2: nunnally}}
-        $ formations[1] = {'back': {6: (robot_uid(knight), 'L', [kaworu])}, 'pawns': {7: nunnally}}
+        $ formations[10] = {'back': {1: ('+', [kallen]), 4: ('#', [lelouch])}, 'pawns': {2: nunnally}}
+        $ formations[1] = {'back': {6: ('L', [kaworu])}, 'pawns': {7: nunnally}}
         run Jump('l_test_formations_editor')
         pause until eval (formation_editing and renpy.get_screen('s_battlefield') is not None)
         assert eval (tuple(chess.size) == (8, 2))
@@ -176,9 +177,8 @@ testsuite formations:
     testcase deployment_loads_a_formation:
         description "LOAD of the deployment's FORMATION screen: a pilot in a ship room leaves it"
 
-        $ king, rook, knight = [[robot for robot in ROBOTS if robot.type == t][0] for t in '#+L']
-        $ formations[2] = {'back': {1: (robot_uid(rook), '+', [kallen]), 4: (robot_uid(king), '#', [lelouch]), 6: (robot_uid(knight), 'L', [kaworu])}, 'pawns': {2: nunnally}}
-        $ story_map_setup('l_map_1_test', '3k4/8/8/8/8/8/8/8 w - - 0 1') # robots made again: same uids
+        $ formations[2] = {'back': {1: ('+', [kallen]), 4: ('#', [lelouch]), 6: ('L', [kaworu])}, 'pawns': {2: nunnally}}
+        $ story_map_setup('l_map_1_test', '3k4/8/8/8/8/8/8/8 w - - 0 1')
         run Jump('l_deployment')
         pause until screen 's_battlefield'
 
@@ -221,8 +221,8 @@ testsuite formations:
         pause until screen 'confirm'
         click "Yes"
         pause until eval (formations[4]['pawns'] == {2: nunnally})
-        assert eval (formations[4]['back'][1] == (robot_uid(rook), '+', [kallen]))
-        assert eval (formations[4]['back'][4][1:] == ('#', [lelouch]))
+        assert eval (formations[4]['back'][1] == ('+', [kallen]))
+        assert eval (formations[4]['back'][4] == ('#', [lelouch]))
 
     testcase deployment_worldmap_waits:
         description "The deployment's WORLDMAP: the world map over the battlefield, without a new day; its flag hides it, the same deployment is there"
@@ -248,7 +248,7 @@ testsuite formations:
         assert eval (ship_room_of(kallen) is None) # she's still on the board
         assert eval (not hasattr(character.kallen, 'char_on_battlefield')) # no cockpit on the world map's say screen
         assert eval (g.items['undo'] == formation_test_undo) # not l_map_select again: no new day
-        assert eval (formations[0]['back'][1][2] == [kallen])
+        assert eval (formations[0]['back'][1][1] == [kallen])
         assert eval (renpy.get_widget('s_map_over_battle', 'world_map_flag') is not None) # the world map's flag...
         assert eval (renpy.get_widget('s_map_over_battle', 'world_map_preparation') is None) # ...but no PREPARATION: its menu would make its own board
         $ TALKS_DONE.clear()
@@ -264,8 +264,7 @@ testsuite formations:
     testcase six_wide_deployment_leaves_out_edges:
         description "On a 6-wide board, LOAD leaves out the formation's edge columns without calling them missing; SAVE leaves them empty"
 
-        $ king, rook, knight = [[robot for robot in ROBOTS if robot.type == t][0] for t in '#+L']
-        $ formations[1] = {'back': {0: (robot_uid(rook), '+', [kallen]), 4: (robot_uid(king), '#', [lelouch]), 6: (robot_uid(knight), 'L', [kaworu])}, 'pawns': {7: nunnally}}
+        $ formations[1] = {'back': {0: ('+', [kallen]), 4: ('#', [lelouch]), 6: ('L', [kaworu])}, 'pawns': {7: nunnally}}
         $ story_map_setup('l_map_1_test', '2k3/6/6/6/6/6 w - - 0 1')
         run Jump('l_deployment')
         pause until screen 's_battlefield'
@@ -317,9 +316,9 @@ testsuite formations:
     testcase load_skips_whats_missing:
         description "A robot that's gone, a pilot who left: skipped, the rest is placed"
 
-        $ king, rook, knight = [[robot for robot in ROBOTS if robot.type == t][0] for t in '#+L']
-        $ formations[0] = {'back': {1: (robot_uid(rook), '+', [kallen]), 4: (robot_uid(king), '#', [lelouch]), 6: (999, 'L', [kaworu])}, 'pawns': {2: nunnally}}
+        $ formations[0] = {'back': {1: ('+', [kallen]), 4: ('#', [lelouch]), 6: ('L', [kaworu])}, 'pawns': {2: nunnally}}
         $ TEAM.remove(kallen) # she left
+        $ ROBOTS = [robot for robot in ROBOTS if robot.type != 'L'] # no KNIGHT anymore
         $ story_map_setup('l_map_1_test', '3k4/8/8/8/8/8/8/8 w - - 0 1')
         run Jump('l_deployment')
         pause until screen 's_battlefield'
@@ -385,14 +384,15 @@ testsuite formations:
         pause until eval (renpy.get_screen('s_formations') is None)
 
     testcase old_save_gets_the_new_formations:
-        description "A save from when there were 12 formations, all 8 wide: after loading, the 8 new ones are empty, and the 6-wide ones lose their edge columns"
+        description "A save from when there were 12 formations, all 8 wide: after loading, the 8 new ones are empty, the 6-wide ones lose their edge columns, and the robots lose their id"
 
         assert eval (formation_after_load in config.after_load_callbacks)
-        $ formations = [None] * 5 + [{'back': {}, 'pawns': {3: kaworu}}] + [None] * 4 + [{'back': {}, 'pawns': {0: kallen, 3: nunnally}}, {'back': {}, 'pawns': {7: kallen}}]
+        $ formations = [None] * 5 + [{'back': {1: (12, '+', [kallen])}, 'pawns': {3: kaworu}}] + [None] * 4 + [{'back': {}, 'pawns': {0: kallen, 3: nunnally}}, {'back': {}, 'pawns': {7: kallen}}]
         $ formation_names = [None] * 5 + ['RUSH'] + [None] * 6
         $ formation_after_load()
         assert eval (len(formations) == len(formation_names) == FORMATION_SLOTS == 20)
         assert eval (formations[5]['pawns'] == {3: kaworu} and formation_name(5) == 'RUSH')
+        assert eval (formations[5]['back'] == {1: ('+', [kallen])}) # a save from when robots had an id, 12 here
         assert eval (formations[10]['pawns'] == {3: nunnally} and formations[11] is None) # 6 wide: their a and h columns are gone
         assert eval (all(formation is None for formation in formations[12:]) and formation_name(19) == 'Formation 20')
 

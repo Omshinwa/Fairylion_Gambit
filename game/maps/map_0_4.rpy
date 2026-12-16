@@ -117,7 +117,7 @@ label l_map_0_4:
         pause 0.3
         jagen "Alright, now..."
 
-    $ game.custom_objective = _("Draw against the enemy.")
+    $ game.primary_objective = _("Draw against the enemy.")
     jump l_start_battle
     
 label l_map_0_4_start:

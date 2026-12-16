@@ -18,15 +18,10 @@
 #   TEAM = [penny, gp]
 #
 # Penny has can_drive = {'*': 'q'}  (drive_q skill → queen-type only).
-# She CANNOT drive '^' (pawn type), so pawn-rank squares must stay None.
 #
-# Key behaviours under test:
-#   1. Penny's moves on pawn rank (y=1) are all None.
-#   2. Penny's moves on innermost rank (y=0) include queen squares.
-#   3. Clicking a deployed queen twice undeployies it (penny.deployed → False).
-#   4. Two deployed pieces can be swapped by f_deploy_click_sq_swap.
-#   5. Dropping penny on an empty queen works: queen.pilot == penny.
-#   6. Dropping penny on an occupied queen ejects the old pilot.
+# Key behaviours under test (swaps and greyed squares: test_story_deployment.rpy):
+#   1. Dropping penny on an empty queen works, then clicking the queen twice undeploys both (penny.deployed → False).
+#   2. Dropping penny on an occupied queen ejects the old pilot.
 
 testsuite roguelite:
     setup:
@@ -36,6 +31,9 @@ testsuite roguelite:
         $ g.money = 10
         $ g.items['undo'] = 3
         $ rogue = Roguelike()
+
+    teardown:
+        $ g.state = {'cutscene'} # not {'deployment'}: l_start_battle would run its deployment checks in the next suites
 
     # Run before every testcase in this suite: rebuild a fresh board,
     # reset penny, and jump into l_deployment. Keeps testcases free of
@@ -62,42 +60,8 @@ testsuite roguelite:
         run Jump('l_deployment')
         pause until screen 's_battlefield'
 
-    testcase penny_cannot_drop_pawn_rank:
-        description "Penny (drive_q only) has no valid moves on the pawn rank"
-
-        # Select penny by clicking her portrait in the reserve
-        click until id "penny"
-        click id "penny"
-
-        # All six pawn-rank squares must be None (penny has no drive_^)
-        assert eval (chess.ui['moves'].get(chess.TO_POS('a2')) is None) timeout 1.0
-        assert eval (chess.ui['moves'].get(chess.TO_POS('b2')) is None) timeout 1.0
-        assert eval (chess.ui['moves'].get(chess.TO_POS('c2')) is None) timeout 1.0
-        assert eval (chess.ui['moves'].get(chess.TO_POS('d2')) is None) timeout 1.0
-        assert eval (chess.ui['moves'].get(chess.TO_POS('e2')) is None) timeout 1.0
-        assert eval (chess.ui['moves'].get(chess.TO_POS('f2')) is None) timeout 1.0
-
-        $ f_dismiss()
-
-    testcase penny_can_drop_innermost_rank:
-        description "Penny can target queen squares on rank 1 (innermost)"
-
-        # Select penny by clicking her portrait in the reserve
-        click until id "penny"
-        click id "penny"
-
-        # a1 (empty queen) and b1 (queen with gp) are both valid targets
-        assert eval (chess.ui['moves'].get(chess.TO_POS('a1')) is not None) timeout 10.0
-        assert eval (chess.ui['moves'].get(chess.TO_POS('b1')) is not None) timeout 1.0
-
-        # Empty squares on rank 1 (c1-f1) must be None — no lone pilot (infantry) in the deployment phase
-        assert eval (chess.ui['moves'].get(chess.TO_POS('c1')) is None) timeout 1.0
-
-        $ f_dismiss()
-
-
     testcase undeploy_penny_by_clicking:
-        description "Clicking a deployed piece twice undeployies it (penny.deployed → False)"
+        description "Penny is dropped on an empty queen, then clicking the deployed queen twice undeploys it (penny.deployed → False)"
 
         # Deploy penny into queen_a by click-click:
         #   1. click penny in reserve — selects her, populates chess.ui['moves']
@@ -120,49 +84,6 @@ testsuite roguelite:
 
         assert eval (not penny.deployed) timeout 1.0
         assert eval (not queen_a.deployed) timeout 1.0
-
-
-    testcase swap_two_deployed_pieces:
-        description "f_deploy_click_sq_swap swaps two pieces on the board"
-
-        $ pos_a1 = chess.TO_POS('a1')
-        $ pos_b1 = chess.TO_POS('b1')
-
-        # Verify starting positions
-        assert eval (chess.board[pos_a1] == queen_a) timeout 1.0
-        assert eval (chess.board[pos_b1] == queen_b) timeout 1.0
-
-        # Drag queen_a onto queen_b triggers a swap in f_chessboard_dragged.
-        # We call the swap function directly (drag targets have no widget id).
-        $ f_deploy_click_sq_swap(pos_a1, pos_b1)
-        $ renpy.restart_interaction()
-
-        # After swap, pieces must have exchanged board positions
-        assert eval (chess.board[pos_b1] == queen_a) timeout 1.0
-        assert eval (chess.board[pos_a1] == queen_b) timeout 1.0
-        # Piece objects carry their updated .pos
-        assert eval (queen_a.pos == pos_b1) timeout 1.0
-        assert eval (queen_b.pos == pos_a1) timeout 1.0
-
-
-    testcase drop_penny_on_empty_queen:
-        description "Dropping penny on a pilotless queen installs her inside"
-
-        # Preconditions
-        assert eval (queen_a.pilot is None) timeout 1.0
-        assert eval (not penny.deployed) timeout 1.0
-
-        # Deploy penny onto the empty queen by click-click:
-        #   1. click penny — selects her, populates moves with queen squares
-        #   2. click piece_a1 — target is a valid move, routes through
-        #      f_click_on_move_sq → f_deploy_drop_piece
-        click until id "penny"
-        click id "penny"
-        click until id "piece_a1"
-        click id "piece_a1"
-
-        assert eval (penny.deployed) timeout 1.0
-        assert eval (queen_a.pilot == penny) timeout 1.0
 
 
     testcase drop_penny_on_occupied_queen:

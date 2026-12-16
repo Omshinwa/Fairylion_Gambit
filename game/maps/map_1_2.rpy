@@ -1,7 +1,7 @@
 # MAP 1-2 (draft): rendezvous point A, a hidden hangar.
 # lelouch, kallen and kaworu meet nunnally, the scientist and the mercenary. They join the team (TEAM), with the
-# hangar's BISHOP and PAWN: the player's first robots (ROBOTS).
-# Then soldiers of the Holy Empire find the hangar: the first fight with a deployment (story_map_setup).
+# hangar's BISHOP and PAWN, and the convoy's PAWN: ROBOTS had only map 1-1's KING and ROOK.
+# Then soldiers of the Holy Empire find the hangar: a fight with a deployment (story_map_setup).
 # Win: checkmate their KING. Lose: lelouch's KING is checkmated.
 
 label l_map_1_2:
@@ -164,7 +164,7 @@ label l_map_1_2:
         $ story_map_setup('l_map_1_2', "1n2kb2/4p3/8/8/8/8 w - - 0 1", bg='bunker', bg_board='metal')
     else:
         $ story_map_setup('l_map_1_2', "1n2kb2/3pp3/8/8/8/8 w - - 0 1", bg='bunker', bg_board='metal')
-    $ game.custom_objective = _("Checkmate the enemy KING.")
+    $ game.primary_objective = _("Checkmate the enemy KING.")
     show screen s_battlefield(chess)
     hide black onlayer screens with dissolve
     show soldier_empire at right

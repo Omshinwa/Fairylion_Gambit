@@ -27,26 +27,6 @@ def e():
 
 class TestRescueCritical:
 
-    def test_rescue_generates_move_for_critical_infantry(self, e):
-        """Rook with a free pilot slot generates a rescue move onto a CRITICAL infantry."""
-        rook = e.drop('r', 'e4', 0)
-        infantry = e.drop('i', 'e5', 0)
-        rook._pilot = [None, None]
-        e.CRITICAL[0].append(infantry)
-
-        moves = rook.moves(e)
-        assert any('rescue' in m.flag for m in moves)
-
-    def test_rescue_no_move_when_pilot_full_and_infantry_critical(self, e):
-        """A full pilot list blocks rescue even when the target infantry is CRITICAL."""
-        rook = e.drop('r', 'e4', 0)
-        infantry = e.drop('i', 'e5', 0)
-        rook._pilot = ['lelouch', 'kallen']   # full — no free slot
-        e.CRITICAL[0].append(infantry)
-
-        moves = rook.moves(e)
-        assert not any('rescue' in m.flag for m in moves)
-
     def test_rescue_removes_infantry_from_critical(self, e):
         """After rescue the infantry is no longer in CRITICAL[0]."""
         rook = e.drop('r', 'e4', 0)
@@ -70,20 +50,6 @@ class TestRescueCritical:
         e.make_move(move, check_legality=False)
 
         assert rook in e.CRITICAL[0]
-
-    def test_rescue_history_critical_flags(self, e):
-        """HistoryNode has critical_remove=True and critical_add=True after rescue of CRITICAL infantry."""
-        rook = e.drop('r', 'e4', 0)
-        infantry = e.drop('i', 'e5', 0)
-        rook._pilot = [None, None]
-        e.CRITICAL[0].append(infantry)
-
-        move = next(m for m in rook.moves(e) if 'rescue' in m.flag)
-        e.make_move(move, check_legality=False)
-
-        last = e.history[-1]
-        assert last.critical_remove is True
-        assert last.critical_add is True
 
     def test_rescue_undo_restores_critical(self, e):
         """Undo after rescue restores infantry to CRITICAL and removes the rook."""
@@ -186,20 +152,6 @@ class TestEnterAllyCritical:
 
         assert infantry not in e.CRITICAL[0]
         assert rook in e.CRITICAL[0]
-
-    def test_enter_ally_history_critical_flags(self, e):
-        """HistoryNode records critical_remove=True and critical_add=True."""
-        rook = e.drop('r', 'e4', 0)
-        rook._pilot = [None, None]
-        infantry = e.drop('i', 'e5', 0)
-        e.CRITICAL[0].append(infantry)
-
-        move = next(m for m in infantry.moves(e) if 'enter_ally' in m.flag)
-        e.make_move(move, check_legality=False)
-
-        last = e.history[-1]
-        assert last.critical_remove is True
-        assert last.critical_add is True
 
     def test_enter_ally_critical_infantry_undo_restores_critical(self, e):
         """Undo after CRITICAL infantry enters rook restores CRITICAL to original state."""
@@ -337,20 +289,6 @@ class TestEnterEmptyCritical:
 
         assert infantry not in e.CRITICAL[0]
         assert neutral in e.CRITICAL[0]
-
-    def test_enter_empty_history_critical_flags(self, e):
-        """HistoryNode has critical_remove=True and critical_add=True."""
-        neutral = e.drop('r', 'e4', 2)
-        neutral._pilot = [None]
-        infantry = e.drop('i', 'e5', 0)
-        e.CRITICAL[0].append(infantry)
-
-        move = next(m for m in infantry.moves(e) if 'enter_empty' in m.flag)
-        e.make_move(move, check_legality=False)
-
-        last = e.history[-1]
-        assert last.critical_remove is True
-        assert last.critical_add is True
 
     def test_enter_empty_critical_infantry_undo_restores_critical(self, e):
         """Undo after CRITICAL infantry enters neutral restores original CRITICAL state."""

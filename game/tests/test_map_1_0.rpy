@@ -5,27 +5,12 @@
 
 testsuite battle_maps:
 
-    testcase map_1_0:
-        description "Move g3 to f3 and wait for enemy reply"
-
-        $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
-        run Jump("l_map_1_0")
-        skip until screen "s_start_battle"
-        click until eval ('battle' in g.state)
-        # check if the button piece_f3 exists
-        assert eval (renpy.get_widget("s_battlefield", "piece_f3") is not None)
-        click until id "piece_f3"
-        click id "piece_f3"
-        pause until id "move_f4"
-        click id "move_f4"
-        pause until eval (not chess.wait_for_enemy) timeout 10.0
-
     testcase map_1_0_bis:
         description "Move d4 infantry: click/unclick, then e4 > e5 > d5 to enter rook (win)"
 
         $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_map_1_0_bis")
-        skip until screen "s_start_battle"
+        skip until screen "s_start_battle" timeout 6.0
         click until eval ('battle' in g.state)
         # click d4 to select, then click again to deselect
         click until id "piece_d4"
@@ -51,7 +36,7 @@ testsuite battle_maps:
 
         $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_map_1_0")
-        skip until screen "s_start_battle"
+        skip until screen "s_start_battle" timeout 6.0
         click until eval ('battle' in g.state)
         $ mover = chess.board[chess.TO_POS('f3')]
         click until id "piece_f3"

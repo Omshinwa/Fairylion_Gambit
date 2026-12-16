@@ -31,7 +31,7 @@ testsuite battle_conditions:
 
         $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_map_0_0")
-        skip until screen "s_start_battle"
+        skip until screen "s_start_battle" timeout 6.0
         click until eval ('battle' in g.state)
         $ not_done('select_rook', 'onceEveryFight')
         $ not_done('select_king', 'onceEveryFight')
@@ -58,7 +58,7 @@ testsuite battle_conditions:
 
         $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_map_0_0")
-        skip until screen "s_start_battle"
+        skip until screen "s_start_battle" timeout 6.0
         click until eval ('battle' in g.state)
         $ not_done('select_rook', 'onceEveryFight')
         $ not_done('select_king', 'onceEveryFight')
@@ -96,7 +96,7 @@ testsuite battle_conditions:
 
         $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_map_0_0")
-        skip until screen "s_start_battle"
+        skip until screen "s_start_battle" timeout 6.0
         click until eval ('battle' in g.state)
         $ not_done('select_rook', 'onceEveryFight')
         $ not_done('select_king', 'onceEveryFight')

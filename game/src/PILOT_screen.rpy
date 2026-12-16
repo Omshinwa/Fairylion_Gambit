@@ -43,7 +43,8 @@ screen s_character_info(pilot):
         ypos 20
         vbox:
             spacing 10
-            $ tabs = [(tab_id, tab_name) for tab_id, tab_name in [('stats', _("STATS")), ('skills', _("SKILLS")), ('relationships', _("RELATIONSHIPS"))] if tab_id != 'relationships' or not rogue] # no affinity in roguelite
+            $ show_relationships = pilot in TEAM and not rogue # no affinity in roguelite
+            $ tabs = [('stats', _("STATS")), ('skills', _("SKILLS"))] + ([('relationships', _("RELATIONSHIPS"))] if show_relationships else [])
             use s_tab_bar(tabs)
 
             vbox:
@@ -51,7 +52,7 @@ screen s_character_info(pilot):
                 spacing 10
                 if tab == 'skills':
                     use s_pilot_tab_skills(pilot)
-                elif tab == 'relationships' and not rogue:
+                elif tab == 'relationships' and show_relationships:
                     use s_pilot_relationships(pilot) # see src/affinity.rpy
                 else:
                     use s_pilot_tab_stats(pilot)
@@ -296,9 +297,7 @@ screen s_pilot_tab_skills(pilot):
                                         add 'skill [skill]' xysize 112,112 alpha 0.8 nearest True
                                     else:
                                         add 'skill none' xysize 112,112 nearest True
-                                    $ cost = SKILLLIST[skill].cost
-                                    if 'bad_pilot' in pilot.skills['once'] and skill.startswith('drive_'):
-                                        $ cost += 1
+                                    $ cost = skill_cost(pilot, skill)
                                     text "[cost]" style 'style_purple_text' color COLOR_HIGHLIGHT() align 0.5,0.5 text_align 0.5
                                 fixed:
                                     xysize 380,112

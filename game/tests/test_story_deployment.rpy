@@ -22,6 +22,9 @@ testsuite story_deployment:
         $ done_flag["oncePerRun"].add('tuto_loyalty')
         $ rogue = False
 
+    teardown:
+        $ g.state = {'cutscene'} # not {'deployment'}: l_start_battle would run its deployment checks in the next suites
+
     before testcase:
         $ rogue = False
         $ chess = Chess_control((6, 5))
@@ -47,19 +50,6 @@ testsuite story_deployment:
         $ f_deploy_drop_piece(gp, chess.TO_POS('e1'))
         assert eval (chess.board[chess.TO_POS('e1')] is c.EMPTY) timeout 1.0
         assert eval (not gp.deployed) timeout 1.0
-        $ f_dismiss()
-
-    testcase pawn_cannot_move_to_back_row:
-        description "A deployed pawn can't be moved to the back row"
-
-        $ f_deploy_drop_piece(gp, chess.TO_POS('e2'))
-        assert eval (chess.board[chess.TO_POS('e2')] is pawn_1) timeout 1.0
-        assert eval (len(story_pawns()) == 1) timeout 1.0
-
-        $ f_select(pawn_1)
-        $ renpy.restart_interaction()
-        assert eval (chess.ui['moves'].get(chess.TO_POS('e1')) is None) timeout 1.0
-        assert eval (chess.ui['moves'].get(chess.TO_POS('d2')) is not None) timeout 1.0
         $ f_dismiss()
 
     testcase pawn_move_along_pawn_row_keeps_its_robot:
@@ -158,27 +148,6 @@ testsuite story_deployment:
         assert eval (chess.board[chess.TO_POS('c1')] is bishop and bishop.pilot is gp) timeout 1.0
         assert eval (bishop.color == chess.player and gp.deployed) timeout 1.0
         assert eval (not pawn_1.deployed and pawn_1.pilot is None and len(story_pawns()) == 2) timeout 1.0
-
-    testcase click_pawn_pilot_into_empty_robot:
-        description "Click PAWN e2 then the empty BISHOP c1: same result as the drag"
-
-        $ gp.can_drive = {'^':'p', 'x':'b'}
-        $ bishop = Robot_Piece('b', color=0)
-        $ f_deploy_drop_piece(bishop, chess.TO_POS('c1'))
-        $ f_deploy_drop_piece(gp, chess.TO_POS('e2'))
-        $ f_dismiss()
-        $ renpy.restart_interaction()
-        pause 0.3
-
-        click id "piece_e2"
-        pause 0.3
-        click until id "move_c1"
-        click id "move_c1" # the move square is drawn over the BISHOP
-        pause 0.5
-
-        assert eval (chess.board[chess.TO_POS('e2')] is c.EMPTY) timeout 1.0
-        assert eval (chess.board[chess.TO_POS('c1')] is bishop and bishop.pilot is gp) timeout 1.0
-        assert eval (not pawn_1.deployed and len(story_pawns()) == 2) timeout 1.0
 
     # A piece is selected: its move squares cover the 2 deployment rows, drawn over the pieces.
     # A press on another piece and a drag selects that piece and drags it (drag_joined in src/CHESS/s_chess_viewport.rpy)

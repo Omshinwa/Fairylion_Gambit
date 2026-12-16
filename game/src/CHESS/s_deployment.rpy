@@ -19,8 +19,8 @@ label l_deployment():
 
     if not_done('tuto_deployment'):
         pause
-        call l_tutorial('deployment')
-    if not_done('tuto_loyalty'): # see src/loyalty.rpy
+        call l_tutorial('deployment' if rogue else 'story_deployment')
+    if game.level != 'l_map_1_1' and not_done('tuto_loyalty'): # see src/loyalty.rpy. Map 1-1 already has the deployment's and HEALTH
         call l_tutorial('loyalty')
 
     play music "music/deployment.mp3"
@@ -61,12 +61,11 @@ label l_start_battle():
     scene onlayer characters
     $ chess_camera.reset_dezoom_view(2.0)
     $ g.state = {'cutscene'} # allow the zoomin in at the beginning of the screen
-    show screen s_start_battle
+    show screen s_start_battle(optional=game.optional_objective)
     with dissolve
     pause
     $ chess.start()
     $ character_rules_battle_start() # see src/character_rules.rpy
-    $ rewards_battle_start() # see src/battle_rewards.rpy
     $ done_flag["onceEveryFight"] = Set()
 
     # _START LABEL HAPPENS AFTER CHESS.START AND THE BATTLE SCREEN
@@ -80,7 +79,7 @@ label l_start_battle():
     $ remove_blur_master()
     jump l_gameLoop
 
-screen s_start_battle():
+screen s_start_battle(optional=None): # optional: the text of an optional mission, see map 1-1
     on "show" action Function(renpy.layer_at_list, [t_blur], layer="master")
     dismiss:
         action Hide(None, Dissolve(.2)),Function(remove_blur_master), Return()
@@ -88,12 +87,15 @@ screen s_start_battle():
         align 0.5,0.4
         # add 'i_start'
         null height 20
-        if game.custom_objective:
-            text "Objective:\n\n" + game.custom_objective size 100 style 'style_3d_txt' xalign 0.5 xsize 1000
+        if game.primary_objective:
+            text "Objective:\n\n" + game.primary_objective size 100 style 'style_3d_txt' xalign 0.5 xsize 1000
         elif chess.goal == None:
             text "Objective:\n\n Checkmate the KING" size 100 style 'style_3d_txt' xalign 0.5 xsize 1000
         elif chess.goal == 'kill':
             text "Objective:\n\n Eliminate the enemy." size 100 style 'style_3d_txt' xalign 0.5 xsize 1000
+        if optional:
+            null height 60
+            text "OPTIONAL: " + optional size 70 style 'style_3d_txt' xalign 0.5 xsize 1500
 
 screen s_deployment_overlay():
     use s_inventories()

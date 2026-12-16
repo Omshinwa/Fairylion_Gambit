@@ -51,7 +51,7 @@ screen s_chess_dismiss():
                 matrixcolor ColorizeMatrix(prefs.style.gradient_color[1],prefs.style.gradient_color[0])
 
     # objective    
-    if hasattr(store, 'game') and game.custom_objective and 'battle' in g.state:
+    if hasattr(store, 'game') and game.primary_objective and 'battle' in g.state:
         frame:
             style 'empty'
             align (1.0,0)
@@ -61,7 +61,7 @@ screen s_chess_dismiss():
                 xalign 1.0
                 spacing -120
                 text 'GOAL :\n' size 50 font "Trattatello.ttf" color "#fff" outlines [(4, "#696969",0,0)] xalign .5
-                text _(game.custom_objective) size 50 color "#fff" outlines [(4, "#696969",0,0)] font 'FONT_normal'
+                text _(game.primary_objective) size 50 color "#fff" outlines [(4, "#696969",0,0)] font 'FONT_normal'
    
     button: # DISMISS
         xysize (1.0, 1.0)

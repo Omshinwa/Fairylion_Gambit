@@ -5,7 +5,7 @@ testsuite map_0_4_tests:
 
         $ _preferences.skip_unseen = True # a fresh savedir has no seen dialogue to skip
         run Jump("l_map_0_4")
-        skip until screen "s_start_battle"
+        skip until screen "s_start_battle" timeout 6.0
         assert "Draw against the enemy"
         click until eval ('battle' in g.state)
 

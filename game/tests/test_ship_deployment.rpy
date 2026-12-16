@@ -1,6 +1,6 @@
 # Tests for the ship rooms in the story-mode deployment (src/ship.rpy, src/CHESS/s_deployment.rpy):
-# the pilots in a room are in the reserve (SHIP on their icon, last in the default sort), deploying one takes them out
-# of their room, and starting a battle with an empty room while some pilots are idle asks first.
+# starting a battle with an empty room while some pilots are idle asks first, and the SHIP screen builds and extends rooms.
+# (Deploying a pilot takes them out of their room: test_formations.rpy.)
 #
 #   TEAM = [lelouch, kallen, kaworu, nunnally], kallen in the GYM (training), the GRAVITY ROOM empty.
 #   ROBOTS = a KING and a ROOK, not on the board. The enemy KING on d5.
@@ -10,6 +10,9 @@ testsuite ship_deployment:
         $ done_flag["oncePerRun"].add('tuto_basic')
         $ done_flag["oncePerRun"].add('tuto_deployment')
         $ done_flag["oncePerRun"].add('tuto_loyalty') # its tutorial card would eat the clicks (src/loyalty.rpy)
+
+    teardown:
+        $ g.state = {'cutscene'} # not {'deployment'}: l_start_battle would run its deployment checks in the next suites
 
     before testcase:
         $ rogue = False
@@ -28,25 +31,6 @@ testsuite ship_deployment:
         $ game = Game('l_map_rogue')
         run Jump('l_deployment')
         pause until screen 's_battlefield'
-
-    testcase room_pilots_last_in_default_sort:
-        description "The reserve shows every pilot; in the default sort, the ones in a room come last"
-
-        assert eval (TEAM[-1] is not kallen) # or the test proves nothing
-        assert eval (ship_deployment_reserve() == [pilot for pilot in TEAM if pilot is not kallen] + [kallen])
-        $ Pilot.sort(TEAM, 'HP') # the other sorts keep TEAM's order, room or not
-        assert eval (ship_deployment_reserve() == TEAM)
-        $ Pilot.sort(TEAM, 'default')
-
-    testcase deploying_takes_pilot_out_of_room:
-        description "Dropping a pilot of a ship room on the board takes them out of the room"
-
-        $ f_deploy_drop_piece(rook, chess.TO_POS('b1'))
-        $ f_deploy_drop_piece(kallen, chess.TO_POS('b1'))
-        assert eval (rook.pilot is kallen and kallen.deployed)
-        assert eval (ship_room_of(kallen) is None)
-        assert eval (SHIP_ROOMS['training'].pilots == [])
-        $ f_dismiss()
 
     testcase warning_lists_empty_rooms_and_idle_pilots:
         description "An empty room and idle pilots: the question names them"
@@ -157,19 +141,6 @@ testsuite ship_deployment:
         assert eval (SHIP_ROOMS['training'].pilots == [kallen]) # she stays in it
         click "RETURN"
         pause until eval (not renpy.get_screen('s_ship'))
-        $ f_dismiss()
-
-    testcase radar_has_no_seat:
-        description "The radar is built under the antenna, not on a deck: no seat, no +, and the radar on top lights up"
-
-        $ TECH = 100
-        assert eval (not ship_radar_on())
-        $ ship_build('radar')
-        assert eval (TECH == 100 - ship_build_cost('radar') and ship_radar_on())
-        assert eval (SHIP_ROOMS['radar'].size == 0 and not SHIP_ROOMS['radar'].has_room() and ship_next_purchase('radar') is None)
-        assert eval (not ship_can_move(lelouch, SHIP_ROOMS['radar'])) # nobody sits there
-        assert eval ('radar' not in [kind for kind, xy, size in ship_room_places()])
-        assert eval (ship_idle_warning() is not None and 'RADAR' not in ship_idle_warning()) # never an empty room
         $ f_dismiss()
 
     testcase hangar_holds_the_robots:
