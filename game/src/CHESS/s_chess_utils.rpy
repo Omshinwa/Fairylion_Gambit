@@ -229,7 +229,7 @@ init python:
                 del IF_ACTIVATED
             renpy.call('l_gameLoop_everyInteraction') # maybe only on battle
         else:
-            if not IF_ACTIVATED: #if we're doing only a click
+            if not drag.draggable or not IF_ACTIVATED: #if we're doing only a click (a piece that can't be dragged is never activated)
                 pos = drag.drag_name.pos
                 if pos in chess.ui['moves'] and chess.ui['moves'][pos]:
                     f_click_on_move_sq(get_drags('battle', child=drag.drag_name.pos))

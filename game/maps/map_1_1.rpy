@@ -22,7 +22,6 @@ label l_map_1_1:
     show kallen at right
     show lelouch at left
     kallen "So, what's the plan? You really know where the prince is?"
-
     lelouch "I do."
     kallen "So he's safe! Thank God."
     lelouch "But maybe not for long. If I got this intel, it's possible [name('the Holy Empire')] also got it."
@@ -34,10 +33,10 @@ label l_map_1_1:
     hide lelouch
     with dissolve
 
-    $ TEAM = [p for p in TEAM if p is not kaworu] or [kallen, lelouch] # kaworu is added below
+    $ TEAM = [kallen, lelouch]
     $ ROBOTS = [story_new_robot(fen) for fen in 'kr']
+    $ ROBOTS[0]._pilot = [None, None]
     $ story_map_setup('l_map_1_1', "8/8/8/8/8/8/8/8 w - - 0 1", bg='desert', bg_board='sand') 
-    play sound 'sound/board/tank.wav'
     show screen s_battlefield(chess) with dissolve
     pause 0.3
 
@@ -45,57 +44,19 @@ label l_map_1_1:
     move kaworu 1 down time 1.0
     $ chess.drop_with('k', 'e8')
     $ chess.drop_with('b', 'd8')
-    python:
-        get(kaworu).unmovable = True # the deployment can't move kaworu
-        TEAM.append(kaworu) # to die like any pilot if taken (l_pilot_death), and come back with an undo
-        kaworu.deployed = True # on the board: not in the deployment's reserve
-        kaworu.health = 1 # on foot: taken once is dead. Back to full health once rescued (l_map_1_1_Win)
-
-    show kaworu at left
-    show kallen at right
+    $ kaworu.health = 1 # on foot: taken once is dead. Back to full health once rescued (l_map_1_1_Win)
+    
     kaworu "Ah... Ah..."
-    kallen "?"
+    move kaworu 1 down time 1.0
+    lelouch "Some enemies are blocking the road. And they're pursuing someone."
     kallen "[kaworu()]!"
-    kaworu "[kallen()]!"
-    lelouch "A friend?"
-    kallen "Yea! [kaworu()], what are you doing here, arent you in the _backfront_?"
-    kaworu "There were rumors about your squadron, as soon as I heard I came to the battlefield."
-    kallen "You're always act so thoughtlessly, but I'm glad you're here!"
-    kaworu "Who's that? Piloting the King?"
-    kallen "An ally... I think."
-    kaworu "?"
-    hide kaworu
-    hide kallen
-    with dissolve
+    
+    lelouch "You know her?"
+    kallen "She's a friend, let's save her!"
+    lelouch "(We're a bit short-handed, she might prove useful)"
+    lelouch "Fine I'll try but I can't guarantee anything."
 
-    lelouch "Introductions can wait. The road is blocked."
-    $ chess_camera.center_on()
-    play sound 'sound/board/tank.wav'
-    $ chess.drop_with('k', 'e8')
-    pause 0.2
-    play sound 'sound/board/tank.wav'
-    $ chess.drop_with('b', 'c8')
-    with dissolve
-
-    show soldier_kingdom at right
-    soldier_kingdom "There they are! The KING and the Lion's ROOK."
-    soldier_kingdom "[oghi()] wants the Lion alive. Nobody said anything about the others."
-    hide soldier_kingdom
-    show kallen at right
-    kallen "Tch. [oghi()]'s dogs, already."
-    show kaworu at left
-    kaworu "I'll fight too!"
-    kallen "On foot? They'll crush you!"
-    hide kaworu
-    hide kallen
-    with dissolve
-    lelouch "My KING has a second seat. Your friend can ride with me, if we get there in time."
-    lelouch "But we can't win a long fight here. As soon as my KING is across, we leave."
-    show kallen at right
-    kallen "I'm not leaving without [kaworu()]!"
-    hide kallen with dissolve
-
-    $ game.primary_objective = _("Bring the KING to the other side.")
+    $ game.primary_objective = _("Bring the KING to the top row.")
     $ game.optional_objective = _("Rescue [kaworu()].")
     $ chess_camera.center_on()
     jump l_deployment
@@ -111,7 +72,11 @@ init python:
 label l_map_1_1_start:
     $ chess.goal = eval_map_1_1
     $ chess.stalemate_flag = 2 # the one who gets stalemated loses
-    call l_tutorial('story_health') # kaworu has 1 HP: one hit is death
+    python:
+        TEAM.append(kaworu) # to die like any pilot if taken (l_pilot_death), and come back with an undo
+        kaworu.deployed = True # kaworu fought too, for the day's rewards (src/battle_rewards.rpy)
+    kaworu "[kallen()]! Is that you?"
+    kallen "Don't worry, we're coming!"
     return
 
 label l_map_1_1_endTurn:
@@ -142,7 +107,7 @@ label l_map_1_1_Win:
 
     if get(kaworu).fen == 'i': # still on foot: left behind
         show kaworu at left
-        kaworu "[kallen.name!u]! WAIT."
+        kaworu "[kallen()!u]! WAIT."
         show lelouch at right
         lelouch "We can't wait on useless pilots."
         hide kaworu

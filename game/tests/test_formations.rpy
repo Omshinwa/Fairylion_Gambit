@@ -179,7 +179,7 @@ testsuite formations:
 
         $ formations[2] = {'back': {1: ('+', [kallen]), 4: ('#', [lelouch]), 6: ('L', [kaworu])}, 'pawns': {2: nunnally}}
         $ story_map_setup('l_map_1_test', '3k4/8/8/8/8/8/8/8 w - - 0 1')
-        run Jump('l_deployment')
+        run Jump('l_deployment.deploy')
         pause until screen 's_battlefield'
 
         click id "formations_button" # FORMATIONS, in the middle of the top
@@ -205,7 +205,7 @@ testsuite formations:
 
         $ formations[4] = {'back': {}, 'pawns': {3: kaworu}}
         $ story_map_setup('l_map_1_test', '3k4/8/8/8/8/8/8/8 w - - 0 1')
-        run Jump('l_deployment')
+        run Jump('l_deployment.deploy')
         pause until screen 's_battlefield'
         $ rook = [robot for robot in ROBOTS if robot.type == '+'][0]
         $ f_deploy_drop_piece(rook, chess.TO_POS('b1'))
@@ -228,7 +228,7 @@ testsuite formations:
         description "The deployment's WORLDMAP: the world map over the battlefield, without a new day; its flag hides it, the same deployment is there"
 
         $ story_map_setup('l_map_1_test', '3k4/8/8/8/8/8/8/8 w - - 0 1')
-        run Jump('l_deployment')
+        run Jump('l_deployment.deploy')
         pause until screen 's_battlefield'
         $ rook = [robot for robot in ROBOTS if robot.type == '+'][0]
         $ f_deploy_drop_piece(rook, chess.TO_POS('b1'))
@@ -266,7 +266,7 @@ testsuite formations:
 
         $ formations[1] = {'back': {0: ('+', [kallen]), 4: ('#', [lelouch]), 6: ('L', [kaworu])}, 'pawns': {7: nunnally}}
         $ story_map_setup('l_map_1_test', '2k3/6/6/6/6/6 w - - 0 1')
-        run Jump('l_deployment')
+        run Jump('l_deployment.deploy')
         pause until screen 's_battlefield'
         assert eval (tuple(chess.size) == (6, 6))
 
@@ -283,7 +283,7 @@ testsuite formations:
         description "A click on a formation, or RENAME, names it; an empty name gives the default back"
 
         $ story_map_setup('l_map_1_test', '3k4/8/8/8/8/8/8/8 w - - 0 1')
-        run Jump('l_deployment')
+        run Jump('l_deployment.deploy')
         pause until screen 's_battlefield'
         click id "formations_button" # FORMATIONS, in the middle of the top
         pause until screen 's_formations'
@@ -320,7 +320,7 @@ testsuite formations:
         $ TEAM.remove(kallen) # she left
         $ ROBOTS = [robot for robot in ROBOTS if robot.type != 'L'] # no KNIGHT anymore
         $ story_map_setup('l_map_1_test', '3k4/8/8/8/8/8/8/8 w - - 0 1')
-        run Jump('l_deployment')
+        run Jump('l_deployment.deploy')
         pause until screen 's_battlefield'
 
         $ missing = formation_put(formations[0])
@@ -345,7 +345,7 @@ testsuite formations:
         pause until eval (formation_test_closed)
 
         $ story_map_setup('l_map_1_test', '3k4/8/8/8/8/8/8/8 w - - 0 1')
-        run Jump('l_deployment')
+        run Jump('l_deployment.deploy')
         pause until screen 's_battlefield'
         assert eval (formation_put(formations[0]) == [nunnally.name])
         assert eval (chess.board[chess.TO_POS('c2')] is c.EMPTY and not nunnally.deployed)
@@ -354,7 +354,7 @@ testsuite formations:
         description "5 formations a page, 4 pages; SAVE goes in the one picked on P3, FORMATION 12, which is 6 wide: it leaves out the board's edge columns, and so does its preview; changing page drops the selection; a click beside the panel closes it"
 
         $ story_map_setup('l_map_1_test', '3k4/8/8/8/8/8/8/8 w - - 0 1')
-        run Jump('l_deployment')
+        run Jump('l_deployment.deploy')
         pause until screen 's_battlefield'
         $ f_deploy_drop_piece(nunnally, chess.TO_POS('c2'))
         $ f_deploy_drop_piece(kaworu, chess.TO_POS('h2')) # an edge column

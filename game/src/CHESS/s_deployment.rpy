@@ -11,9 +11,21 @@
 #   the PAWN goes back to the reserve (f_deploy_pawn_pilot_out)
 
 label l_deployment():
+    # the objective first, over the board without the deployment's panels
+    $ renpy.stop_skipping()
+    $ g.state = {'cutscene'}
+    show screen s_battlefield(chess)
+    call l_objective
+
+    label .deploy: # l_chess_undo_start comes back here: the objective isn't shown again
     $ g.state = {'deployment'}
     $ chess.side = 'move_first'
     $ chess.ui['moves'] = {}
+
+    # a written story map: the player's KING only comes now, in the middle of the back row, not during the dialogue before
+    $ new_king = story_king() # src/story_battles.rpy
+    if new_king:
+        $ chess.drop(new_king, chess.XY_TO_POS[chess.size[0] // 2][0])
 
     show screen s_battlefield(chess) with dissolve
 
@@ -60,10 +72,12 @@ label l_start_battle():
     $ f_dismiss()
     scene onlayer characters
     $ chess_camera.reset_dezoom_view(2.0)
-    $ g.state = {'cutscene'} # allow the zoomin in at the beginning of the screen
-    show screen s_start_battle(optional=game.optional_objective)
-    with dissolve
-    pause
+    if 'deployment' in g.state: # the objective was shown before the deployment
+        $ g.state = {'cutscene'}
+        with dissolve
+    else:
+        $ g.state = {'cutscene'} # allow the zoomin in at the beginning of the screen
+        call l_objective
     $ chess.start()
     $ character_rules_battle_start() # see src/character_rules.rpy
     $ done_flag["onceEveryFight"] = Set()
@@ -74,10 +88,16 @@ label l_start_battle():
         call expression game.level + '_start'
 
     $ engine.copy(chess)
-
-    hide screen s_start_battle with Dissolve(.2)
-    $ remove_blur_master()
     jump l_gameLoop
+
+# before the deployment, or at the start of a battle that has none
+label l_objective():
+    show screen s_start_battle(optional=game.optional_objective)
+    with dissolve
+    pause
+    hide screen s_start_battle with Dissolve(.2) # already hidden by a click, not by the auto-forward
+    $ remove_blur_master()
+    return
 
 screen s_start_battle(optional=None): # optional: the text of an optional mission, see map 1-1
     on "show" action Function(renpy.layer_at_list, [t_blur], layer="master")

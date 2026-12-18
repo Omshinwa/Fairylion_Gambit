@@ -201,7 +201,8 @@ screen s_chess_main(chess, demo=False, *args, **kwargs):
                     hovered Function(f_inspect, piece)
                     unhovered Function(f_uninspect)
 
-                    draggable not chess.wait_for_enemy
+                    # the deployment only moves what's on its 2 rows, not the enemies or a piece the map put further (kaworu in map 1-1)
+                    draggable not chess.wait_for_enemy and not ('deployment' in g.state and chess.POS_TO_XY_POV(piece.pos)[1] > 1)
                     drag_raise True
                     drag_name piece # we use .drag_name to reference the piece back
                     droppable False

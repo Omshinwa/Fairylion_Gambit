@@ -31,32 +31,14 @@ init python:
 
     def story_map_setup(level, fen, **kwargs):
         """A written story map with a deployment (map 1-1 and on), like a random battle (story_battle_setup):
-        the enemies of the fen (always 6 or 8 wide, see BOARD_WIDTHS), the player's KING in the middle of the back row,
-        and TEAM and ROBOTS in the reserve. kwargs go to Chess_control (bg, bg_board). Then jump to l_deployment."""
-        global game, chess
-        chess = Chess_control(**kwargs)
-        chess.set_fen(fen)
-        story_reserve_reset()
-        chess.drop(story_king(), chess.XY_TO_POS[chess.size[0] // 2][0])
+        the enemies of the fen (always 6 or 8 wide, see BOARD_WIDTHS), and TEAM and ROBOTS in the reserve.
+        kwargs go to Chess_control (bg, bg_board). Then jump to l_deployment, which puts the player's KING on the board."""
+        global game
+        reset_board(fen, **kwargs)
         game = Game(level)
 
-    def story_reserve_reset():
-        """Before a deployment, once its board is made: TEAM and ROBOTS are all back in the reserve, sorted."""
-        for pilot in TEAM:
-            pilot.deployed = False
-        for robot in ROBOTS:
-            robot.engine = chess # this battle's board, not the last one's: a robot's moves depend on the board's width
-            robot.pilot = None
-            robot.deployed = False
-            robot.pos = None
-            robot.fen = DEFAULT_ROBOT[robot.type]
-            robot.color = 2 if robot.type == '#' else 0 # like in story_new_robot
-            robot.setup_piece()
-        Pilot.sort(TEAM, 'default')
-        ROBOTS.sort(key=lambda element: (-element.value, element.fen == 'n'))
-
     def story_king():
-        """Story mode: the player's KING robot, for the generator to put on the board (None: the generator makes one)."""
+        """Story mode: the player's KING robot, to put on the board (None: it's already there, or the roguelite's generator makes one)."""
         if rogue:
             return None
         for robot in ROBOTS:
@@ -80,7 +62,7 @@ init python:
         if story_battles is None: # the first random battle
             story_battles = Roguelike()
             story_battles.round = 1
-        story_reserve_reset()
+        reset_board()
         story_battles.setup_rogue() # board and enemies; the KING comes from ROBOTS (story_king)
         game = Game(STORY_BATTLE_LABEL, random_battle=True) # random_battle: rewards, and no g.progress (src/game_manager.rpy)
 

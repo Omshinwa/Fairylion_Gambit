@@ -35,7 +35,7 @@ testsuite story_deployment:
         $ ROBOTS = [pawn_1, pawn_2]
         $ chess.drop(Robot_Piece('k', color=1), chess.TO_POS('d5'))
         $ game = Game('l_map_rogue')
-        run Jump('l_deployment')
+        run Jump('l_deployment.deploy')
         pause until screen 's_battlefield'
 
     testcase pilot_cannot_drop_on_empty_back_row:
@@ -237,3 +237,14 @@ testsuite story_deployment:
         pause 0.5
         assert eval (chess.board[chess.TO_POS('a1')] is c.EMPTY and not queen.deployed) timeout 1.0
         assert eval (chess.board[chess.TO_POS('b1')] is knight and knight.deployed) timeout 1.0
+
+    testcase enemy_cant_be_dragged:
+        description "A piece beyond the 2 deployment rows can't be dragged off the board, but a click still selects it"
+
+        $ enemy_king = chess.board[chess.TO_POS('d5')]
+        click id "piece_d5"
+        assert eval (chess.ui['selected'] is enemy_king) timeout 1.0
+        pause 0.3
+        drag id "piece_d5" pos (0.5, 0.5) to id "piece_d5" pos (6.0, 0.5) # right of the board: it moves the camera, like from an empty square
+        pause 0.5
+        assert eval (chess.board[chess.TO_POS('d5')] is enemy_king) timeout 1.0

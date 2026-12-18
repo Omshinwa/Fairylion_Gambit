@@ -1,9 +1,23 @@
 init python:
-    def reset_board():
-        """Back on the map: an empty board, and nobody sits in a robot anymore."""
+    def reset_board(fen=None, **kwargs):
+        """A new board (kwargs go to Chess_control), with TEAM and ROBOTS all back in the reserve, sorted."""
         global chess
-        chess = Chess_control()
+        chess = Chess_control(**kwargs)
+        if fen:
+            chess.set_fen(fen)
         board_unlink_pilots()
+        for pilot in TEAM:
+            pilot.deployed = False
+        for robot in ROBOTS:
+            robot.engine = chess # this battle's board, not the last one's: a robot's moves depend on the board's width
+            robot.pilot = None
+            robot.deployed = False
+            robot.pos = None
+            robot.fen = DEFAULT_ROBOT[robot.type]
+            robot.color = 2 if robot.type == '#' else 0 # like in story_new_robot
+            robot.setup_piece()
+        Pilot.sort(TEAM, 'default')
+        ROBOTS.sort(key=lambda element: (-element.value, element.fen == 'n'))
 
     def board_unlink_pilots():
         """The say screen shows the cockpit mugshot of a character still linked to a piece: on the map, nobody is.
@@ -15,7 +29,8 @@ init python:
 
 label l_map_select:
     $ g.items['undo'] += 3
-    $ reset_board()
+    $ chess = Chess_control() # not reset_board(): the day's rewards need to know who fought (pilot.deployed)
+    $ board_unlink_pilots()
     if story_random_part(): # the written maps are over: random battles (src/story_battles.rpy) and the ship
         $ ship_unlocked = True
     scene onlayer screens

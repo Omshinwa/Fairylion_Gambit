@@ -237,12 +237,11 @@ init python:
     ### THE PREPARATION MENU
 
     def formation_board(width):
-        """The menu's board: the 2 rows of a deployment, with the player's KING in the middle of the back row (like story_map_setup)."""
-        global chess, game
-        chess = Chess_control((width, 2))
+        """The menu's board: the 2 rows of a deployment, with the player's KING in the middle of the back row (like l_deployment)."""
+        global game
+        reset_board(size=(width, 2)) # maps/s_map_select.rpy
         chess.side = 'move_first'
         chess.ui['moves'] = {}
-        story_reserve_reset() # src/story_battles.rpy
         king = story_king()
         if king:
             chess.drop(king, chess.XY_TO_POS[width // 2][0])
@@ -281,8 +280,6 @@ init python:
     def formation_close():
         formation_keep()
         store.formation_editing = False
-        for pilot in TEAM:
-            pilot.deployed = False
         reset_board() # maps/s_map_select.rpy
 
 init 1 python: # after the define of config.after_load_callbacks (src/debug.rpy)

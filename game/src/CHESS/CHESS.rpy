@@ -229,5 +229,5 @@ label l_chess_undo_start:
         g.state = {'deployment'}
         chess.state = 'idle'
         chess.ui['selected'] = None
-    jump l_deployment
+    jump l_deployment.deploy
     return

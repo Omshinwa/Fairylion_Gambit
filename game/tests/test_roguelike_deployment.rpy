@@ -57,7 +57,7 @@ testsuite roguelite:
         $ queen_b.check_for_pilot()
         $ queen_b.setup_piece()
         $ game = Game('l_map_rogue')
-        run Jump('l_deployment')
+        run Jump('l_deployment.deploy')
         pause until screen 's_battlefield'
 
     testcase undeploy_penny_by_clicking:

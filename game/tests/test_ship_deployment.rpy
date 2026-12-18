@@ -3,7 +3,7 @@
 # (Deploying a pilot takes them out of their room: test_formations.rpy.)
 #
 #   TEAM = [lelouch, kallen, kaworu, nunnally], kallen in the GYM (training), the GRAVITY ROOM empty.
-#   ROBOTS = a KING and a ROOK, not on the board. The enemy KING on d5.
+#   ROBOTS = a KING, put on d1 by l_deployment, and a ROOK, in the reserve. The enemy KING on d5.
 
 testsuite ship_deployment:
     setup:
@@ -29,14 +29,13 @@ testsuite ship_deployment:
         $ Pilot.sort(TEAM, 'default')
         $ chess.drop(Robot_Piece('k', color=1), chess.TO_POS('d5'))
         $ game = Game('l_map_rogue')
-        run Jump('l_deployment')
+        run Jump('l_deployment.deploy')
         pause until screen 's_battlefield'
 
     testcase warning_lists_empty_rooms_and_idle_pilots:
         description "An empty room and idle pilots: the question names them"
 
-        $ f_deploy_drop_piece(king, chess.TO_POS('a1'))
-        $ f_deploy_drop_piece(lelouch, chess.TO_POS('a1'))
+        $ f_deploy_drop_piece(lelouch, chess.TO_POS('d1')) # in the KING, that l_deployment put there
         assert eval (bool(chess.PIECELIST[chess.player]['K']))
         assert eval (ship_idle_warning() == "GRAVITY ROOM is empty and {} and {} are idle, start anyway?".format(nunnally.name, kaworu.name)) # TEAM's order
 
@@ -56,8 +55,7 @@ testsuite ship_deployment:
     testcase warning_no_cancels_the_start:
         description "START with an empty room and idle pilots asks; No stays in the deployment"
 
-        $ f_deploy_drop_piece(king, chess.TO_POS('a1'))
-        $ f_deploy_drop_piece(lelouch, chess.TO_POS('a1'))
+        $ f_deploy_drop_piece(lelouch, chess.TO_POS('d1')) # in the KING, that l_deployment put there
         $ f_dismiss()
         run Call('l_start_battle')
         pause until screen 'choice'
